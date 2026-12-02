@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Install as a root-owned, non-writable /usr/local/sbin/fluxer-jedi-deploy.
+set -euo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin DOCKER_CONFIG=/root/.docker
+unset DOCKER_HOST DOCKER_CONTEXT COMPOSE_ENV_FILES
+base=/opt/fluxer-jedi
+registry=ghcr.io/kayzidev/fluxer-jedi
+[[ $EUID -eq 0 ]] || { echo "Exécution réservée à root." >&2; exit 1; }
+[[ $# -eq 0 ]] || { echo "Le digest doit arriver sur stdin." >&2; exit 1; }
+IFS= read -r digest
+[[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "Digest invalide." >&2; exit 1; }
+cd "$base"
+exec 9>.deploy.lock
+flock -w 30 9
+docker_compose=(docker compose --project-name fluxer-jedi --file "$base/compose.yaml")
+current=
+if [[ -f current-image ]]; then
+  read -r current < current-image
+  [[ "$current" =~ ^ghcr\.io/kayzidev/fluxer-jedi@sha256:[0-9a-f]{64}$ ]]
+fi
+next="$registry@$digest"
+if [[ "$next" == "$current" ]] && FLUXER_IMAGE="$current" "${docker_compose[@]}" exec -T fluxer fluxerd health; then
+  echo "Cette image est déjà déployée et saine."
+  exit 0
+fi
+docker pull "$next"
+if [[ -n "$current" ]]; then
+  install -d -m 0700 backups
+  stamp="$(date -u +%Y%m%dT%H%M%S)-${digest:7:12}"
+  tmp="$(mktemp "backups/.predeploy-$stamp.XXXXXX")"
+  trap 'rm -f -- "$tmp"' EXIT
+  FLUXER_IMAGE="$current" "${docker_compose[@]}" exec -T fluxer fluxerd backup --out - > "$tmp"
+  test -s "$tmp"
+  mv -- "$tmp" "backups/predeploy-$stamp.tar.zst"
+  trap - EXIT
+  printf '%s\n' "$current" > previous-image
+fi
+if ! FLUXER_IMAGE="$next" "${docker_compose[@]}" up -d --pull never --wait --wait-timeout 480; then
+  echo "Instance non saine. Dernière image saine : ${current:-aucune}. Aucune restauration automatique." >&2
+  FLUXER_IMAGE="$next" "${docker_compose[@]}" ps >&2 || true
+  exit 1
+fi
+printf '%s\n' "$next" > .current-image.new
+mv -- .current-image.new current-image
+printf 'Image active : %s\n' "$next"
