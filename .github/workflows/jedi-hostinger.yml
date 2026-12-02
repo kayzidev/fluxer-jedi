@@ -1,0 +1,115 @@
+name: Fluxer Jedi · Hostinger
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fluxer-jedi-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: |
+          bash -n deploy/hostinger/deploy.sh
+          bash -n deploy/hostinger/ssh-entrypoint.sh
+          cp deploy/hostinger/fluxer.env.example deploy/hostinger/fluxer.env
+          FLUXER_IMAGE=ghcr.io/kayzidev/fluxer-jedi:test docker compose -f deploy/hostinger/compose.yaml config --quiet
+  image:
+    needs: validate
+    if: github.repository == 'kayzidev/fluxer-jedi' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ${{ vars.FLUXER_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
+    env:
+      IMAGE: ghcr.io/kayzidev/fluxer-jedi
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Build from this commit
+        run: |
+          df -h /
+          docker buildx build --load --file packaging/monolith/Dockerfile \
+            --build-arg "SOURCE_SHA=$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --tag "$IMAGE:sha-$GITHUB_SHA" .
+      - name: Start an isolated instance and wait for Docker health
+        env:
+          FLUXER_IMAGE: ${{ env.IMAGE }}:sha-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          cp deploy/hostinger/fluxer.env.example deploy/hostinger/fluxer.env
+          compose=(docker compose -p fluxer-jedi-ci -f deploy/hostinger/compose.yaml)
+          finish() {
+            status=$?
+            if ((status != 0)); then
+              "${compose[@]}" ps || true
+              "${compose[@]}" logs --tail=80 || true
+            fi
+            "${compose[@]}" down -v || true
+          }
+          trap finish EXIT
+          "${compose[@]}" up -d --wait --wait-timeout 480
+          curl --retry 4 --retry-connrefused --max-time 10 --fail --silent --show-error \
+            -H 'Host: fluxer.kayzi.fr' http://127.0.0.1:18080/ -o /dev/null
+      - name: Publish tested image and capture registry digest
+        id: publish
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:sha-$GITHUB_SHA"
+          digest="$(docker buildx imagetools inspect "$IMAGE:sha-$GITHUB_SHA" | awk '/^Digest:/ { print $2 }')"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: image
+    if: vars.FLUXER_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      packages: read
+      contents: read
+    environment: fluxer-production
+    steps:
+      - name: Deploy exact tested image over restricted SSH
+        env:
+          PULL_TOKEN: ${{ github.token }}
+          DEPLOY_KEY: ${{ secrets.FLUXER_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.FLUXER_KNOWN_HOSTS }}
+          DIGEST: ${{ needs.image.outputs.digest }}
+          SSH_HOST: ${{ vars.FLUXER_SSH_HOST }}
+          SSH_PORT: ${{ vars.FLUXER_SSH_PORT }}
+        run: |
+          set -euo pipefail
+          [[ -n "$DEPLOY_KEY" && -n "$KNOWN_HOSTS" && "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          [[ "$SSH_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ && "$SSH_PORT" =~ ^[1-9][0-9]{0,4}$ && "$SSH_PORT" -le 65535 ]]
+          latest="$(git ls-remote --exit-code "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)"
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo 'Un commit plus récent est sur main : déploiement ignoré.'
+            exit 0
+          fi
+          umask 077
+          ssh_dir="$(mktemp -d)"
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          printf '%s\n' "$GITHUB_ACTOR" "$PULL_TOKEN" | ssh -i "$ssh_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            -o ConnectTimeout=15 -p "$SSH_PORT" "fluxer-deploy@$SSH_HOST" "$DIGEST"

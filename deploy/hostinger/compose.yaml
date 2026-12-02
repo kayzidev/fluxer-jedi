@@ -1,0 +1,15 @@
+services:
+  fluxer:
+    image: ${FLUXER_IMAGE:?Définis le digest de l image Fluxer Jedi}
+    restart: unless-stopped
+    stop_grace_period: 130s
+    env_file: fluxer.env
+    environment:
+      FLUXER_INSTALL_METHOD: compose
+    ports:
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - data:/var/lib/fluxer
+
+volumes:
+  data:

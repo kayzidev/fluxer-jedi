@@ -1,0 +1,66 @@
+# Fluxer Jedi sur Hostinger
+
+Le workflow **Fluxer Jedi · Hostinger** valide les fichiers dans les PR. Sur
+`main`, il construit et démarre une instance Docker jetable pour vérifier son
+état avant de publier le résultat dans GHCR. Le VPS reçoit uniquement le digest
+de cette image. Le déploiement est désactivé tant que la variable de dépôt
+`FLUXER_DEPLOY_ENABLED` n'est pas à `true`.
+
+## Préparer le VPS
+
+1. Vérifier l'architecture (x86-64 ou ARM64), l'espace disque, la RAM, les ports
+   et le proxy en place. Installer Docker Engine et le plugin Compose v2 si
+   nécessaire. Choisir `FLUXER_RUNNER=ubuntu-24.04-arm` si le VPS est ARM64.
+2. Installer `compose.yaml` et une copie de `fluxer.env.example` appelée
+   `fluxer.env` dans `/opt/fluxer-jedi`, contrôlé par root. Installer
+   `deploy.sh` dans `/usr/local/sbin/fluxer-jedi-deploy` et
+   `ssh-entrypoint.sh` dans `/usr/local/sbin/fluxer-jedi-ssh`, root:root, mode
+   0755. Ne pas donner ce répertoire ou le groupe Docker au compte CI.
+3. Ajouter le vhost HTTPS `fluxer.kayzi.fr` au proxy existant, vers
+   `127.0.0.1:18080` si le proxy tourne directement sur l'hôte. Si le proxy
+   est conteneurisé, adapter la topologie réseau plutôt que d'utiliser
+   `127.0.0.1` depuis le proxy. Autoriser les WebSockets. Ne pas remplacer
+   le proxy ou ouvrir de ports avant d'avoir vérifié les services en place.
+   L'audio/vidéo est désactivé par défaut dans cet exemple : l'activer
+   séparément après vérification de la configuration LiveKit et des ports.
+4. Le package GHCR peut rester privé. Le pipeline transmet sur SSH un jeton
+   GitHub Actions éphémère, limité à la lecture des packages. Docker le reçoit
+   sur stdin et n'en conserve pas la configuration après le pull.
+
+## Activer le déploiement
+
+Créer un compte de service SSH dédié `fluxer-deploy`, sans mot de passe
+utilisable pour l'authentification, avec un shell autorisant l'exécution de
+la commande forcée. Faire installer une **clé dédiée au CI**, distincte de
+la clé personnelle. Limiter sa ligne `authorized_keys` :
+
+```text
+restrict,command="/usr/local/sbin/fluxer-jedi-ssh" ssh-ed25519 CLE_PUBLIQUE_CI
+```
+
+Autoriser seulement la commande sans argument (le digest, validé, arrive sur
+stdin). Valider le fichier avec `visudo` :
+
+```sudoers
+fluxer-deploy ALL=(root) NOPASSWD: /usr/local/sbin/fluxer-jedi-deploy ""
+```
+
+Dans l'environnement GitHub `fluxer-production`, définir
+`FLUXER_DEPLOY_KEY` et `FLUXER_KNOWN_HOSTS`. La seconde valeur est la ligne
+de clé publique de l'hôte vérifiée par un canal indépendant (format
+`[hôte]:port ssh-ed25519 …` pour un port non standard), pas une confiance
+aveugle au premier contact. Restreindre l'environnement à `main`. Dans les
+variables du dépôt, définir `FLUXER_SSH_HOST` et `FLUXER_SSH_PORT`, puis
+`FLUXER_DEPLOY_ENABLED=true` seulement une fois l'accès et le proxy validés.
+
+Après le premier run, vérifier le digest réellement lancé, la santé
+conteneur, HTTPS et l'assistant d'installation. Le volume du projet Compose
+est conservé, et une sauvegarde locale est prise avant chaque remplacement.
+Ces sauvegardes peuvent contenir des secrets, les garder protégées et gérer
+leur rétention selon l'espace disponible. Le script ne restaure jamais une
+base automatiquement ; si le nouveau conteneur ne démarre pas, vérifier le
+schéma et la sauvegarde avant de restaurer ou relancer une ancienne image.
+
+Sources : [construction Fluxer](https://docs.fluxer.com/operator/build-from-source/),
+[reverse proxy](https://docs.fluxer.com/operator/reverse-proxy/) et
+[sauvegardes](https://docs.fluxer.com/operator/backups/).
