@@ -23,9 +23,9 @@ de cette image. Le déploiement est désactivé tant que la variable de dépôt
    le proxy ou ouvrir de ports avant d'avoir vérifié les services en place.
    L'audio/vidéo est désactivé par défaut dans cet exemple : l'activer
    séparément après vérification de la configuration LiveKit et des ports.
-4. Si le package GHCR reste privé, connecter Docker sur le VPS comme root avec
-   un identifiant dédié en lecture seule (`read:packages`) via
-   `--password-stdin`. Ne pas placer le jeton dans le dépôt ni dans les logs.
+4. Le package GHCR peut rester privé. Le pipeline transmet sur SSH un jeton
+   GitHub Actions éphémère, limité à la lecture des packages. Docker le reçoit
+   sur stdin et n'en conserve pas la configuration après le pull.
 
 ## Activer le déploiement
 

@@ -24,7 +24,21 @@ if [[ "$next" == "$current" ]] && FLUXER_IMAGE="$current" "${docker_compose[@]}"
   echo "Cette image est déjà déployée et saine."
   exit 0
 fi
-docker pull "$next"
+# GitHub Actions forwards its short-lived, read-only package token over SSH.
+# Do not retain registry credentials or pass the token as an argument.
+if IFS= read -r ghcr_user; then
+  IFS= read -r ghcr_token
+  [[ "$ghcr_user" =~ ^[a-zA-Z0-9_-]+(\[bot\])?$ && -n "$ghcr_token" ]]
+  auth_dir="$(mktemp -d)"
+  trap 'rm -rf -- "$auth_dir"' EXIT
+  printf '%s' "$ghcr_token" | docker --config "$auth_dir" login ghcr.io -u "$ghcr_user" --password-stdin >/dev/null
+  unset ghcr_token
+  docker --config "$auth_dir" pull "$next"
+  rm -rf -- "$auth_dir"
+  trap - EXIT
+else
+  docker pull "$next"
+fi
 if [[ -n "$current" ]]; then
   install -d -m 0700 backups
   stamp="$(date -u +%Y%m%dT%H%M%S)-${digest:7:12}"

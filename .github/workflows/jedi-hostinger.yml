@@ -83,10 +83,14 @@ jobs:
     if: vars.FLUXER_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    permissions:
+      packages: read
+      contents: read
     environment: fluxer-production
     steps:
       - name: Deploy exact tested image over restricted SSH
         env:
+          PULL_TOKEN: ${{ github.token }}
           DEPLOY_KEY: ${{ secrets.FLUXER_DEPLOY_KEY }}
           KNOWN_HOSTS: ${{ secrets.FLUXER_KNOWN_HOSTS }}
           DIGEST: ${{ needs.image.outputs.digest }}
@@ -106,6 +110,6 @@ jobs:
           trap 'rm -rf "$ssh_dir"' EXIT
           printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key"
           printf '%s\n' "$KNOWN_HOSTS" > "$ssh_dir/known_hosts"
-          ssh -i "$ssh_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+          printf '%s\n' "$GITHUB_ACTOR" "$PULL_TOKEN" | ssh -i "$ssh_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
             -o ConnectTimeout=15 -p "$SSH_PORT" "fluxer-deploy@$SSH_HOST" "$DIGEST"
