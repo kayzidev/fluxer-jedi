@@ -17,7 +17,7 @@ docker_compose=(docker compose --project-name fluxer-jedi --file "$base/compose.
 current=
 if [[ -f current-image ]]; then
   read -r current < current-image
-  [[ "$current" =~ ^ghcr\.io/kayzidev/fluxer-jedi@sha256:[0-9a-f]{64}$ ]]
+  [[ "$current" =~ ^(ghcr\.io/kayzidev/fluxer-jedi@sha256:[0-9a-f]{64}|localhost/fluxer-jedi:sha-[0-9a-f]{40})$ ]]
 fi
 next="$registry@$digest"
 if [[ "$next" == "$current" ]] && FLUXER_IMAGE="$current" "${docker_compose[@]}" exec -T fluxer fluxerd health; then
