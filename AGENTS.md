@@ -1,0 +1,93 @@
+# AGENTS.md — Fluxer Jedi (`kayzidev/fluxer-jedi`)
+
+Guide de référence pour tout agent IA développant sur ce dépôt.
+
+## 1. Contexte et cadre de développement
+
+- **`kayzidev/fluxer-jedi`** est un **fork autonome** basé sur Fluxer (licence `AGPL-3.0-or-later`), développé et hébergé en propre sur VPS Hostinger (`fluxer.kayzi.fr`).
+- **Développement 100 % sur ce fork** : aucun développement ni PR n'est destiné au dépôt officiel `fluxerapp/fluxer`. Les règles administratives upstream (`fluxer_docs/src/content/docs/contributing.md` : interdiction IA, `feedback.fluxer.com`, DCO/signatures upstream) ne s'appliquent pas ici.
+- **Liberté technique** : les agents IA peuvent librement modifier le code applicatif, le frontend, l'API, les services Rust/Go/Gleam, les Dockerfiles et les workflows CI pour répondre aux besoins de Fluxer Jedi et réduire la dette technique.
+- **Règle de sécurité production** : `FLUXER_DEPLOY_ENABLED=true` sur `main`. Toujours travailler sur une branche, vérifier les changements localement/en PR, et ne jamais pousser de code non vérifié directement sur `main`.
+
+## 2. Carte du monorepo
+
+### Stacks principales
+
+| Stack | Emplacements | Rôle |
+| :--- | :--- | :--- |
+| **TypeScript / Node 26 / pnpm 11** | `fluxer_api`, `fluxer_app`, `fluxer_desktop`, `fluxer_docs`, `packages/*` (`pnpm-workspace.yaml`) | API HTTP (Hono) + worker, client Web (React 19, MobX, Rspack, Tailwind 4, Lingui), app Desktop Electron, doc Astro/Starlight, 20 packages partagés |
+| **Rust 1.98.1 (Edition 2024)** | `Cargo.toml`, `rust-toolchain.toml` | Services backend (`fluxer_users`, `fluxer_messages`, `fluxer_snowflakes`, `fluxer_unfurl`, `fluxer_gifs`, `fluxer_push`, `fluxer_admin`, `fluxer_app_proxy`, `fluxer_media_proxy`) regroupés dans le binaire unifié `fluxer_server` ; crates WASM (`fluxer_app/rust/*`) ; outils `tools/dev` & `tools/ci` |
+| **Gleam + Erlang/OTP 28.5 + Rust** | `fluxer_gateway` | Passerelle WebSocket temps réel (+ `bouncer`, `bouncer_proto`, NIF `fluxer_gateway/rust`) |
+| **Go 1.27** | `fluxer_native`, `fluxer_rexctl`, `fluxer_stage_relay` | Superviseur `fluxerd` (Caddy + NATS + orchestration de toute l'instance), CLI `rexctl`, relais Stage |
+| **Déploiement Hostinger** | `deploy/hostinger/`, `.github/workflows/jedi-hostinger.yml`, `packaging/monolith/Dockerfile` | Image Docker monolithique avec cache GHCR + rebuild incrémental (`patched`), smoke test Docker isolé, push GHCR par digest, déploiement SSH restreint avec sauvegarde pré-déploiement |
+
+### Points d'entrée utiles au quotidien
+
+- **API (`fluxer_api/src/`)** : `AppEntrypoint.ts`, `WorkerEntrypoint.ts`, `MigrateEntrypoint.ts`, modules métier par domaine dans `fluxer_api/src/api/` (`auth`, `channel`, `guild`, `message`, `user`, `voice`, `database`, `migrate`, `middleware`, `openapi`, `worker`, etc.).
+- **Web App (`fluxer_app/src/`)** : `index.tsx` / `indexMain.tsx`, architecture par fonctionnalités dans `fluxer_app/src/features/` (`auth`, `channel`, `guild`, `messaging`, `voice`, `theme`, `theme_settings`, `i18n`, `gateway`, `ui`, `user`, etc.).
+- **Packages partagés (`packages/`)** : `schema` (contrats Zod + Protobuf/Buf), `openapi`, `voice_engine_v2`, `i18n`, `markdown_parser` (Rust/WASM), `snowflake`, `hono`, `limits`, `errors`, `config`, `constants`, `logger`.
+- **Services Rust unifiés (`fluxer_server/`)** : exécute les 8 services Rust en un seul processus dans l'image monolithique (`fluxer_svc` et `fluxer_common` pour le code partagé).
+
+## 3. Conventions obligatoires et pièges CI fréquents
+
+### Formatage & style (`biome.json`, `.editorconfig`)
+- **TypeScript / JS / JSON / CSS** : indentation par **tabulations**, largeur max `120`, quotes simples (`'...'`), JSX en doubles quotes, `bracketSpacing: false`, `semicolons: always`, `trailingCommas: all`.
+- **Rust** : 4 espaces (max 100). **Gleam** : 2 espaces (max 80). **YAML / Markdown / MDX** : 2 espaces.
+- **Tableaux TypeScript** : syntaxe générique obligatoire (`Array<T>`, jamais `T[]`).
+- **Ternaires** : pas de ternaires imbriqués (`noNestedTernary: error`).
+- **Tailwind** : classes triées (`useTailwindSortedClasses: error`).
+- **Licence** : inclure `SPDX-License-Identifier: AGPL-3.0-or-later` sur les nouveaux fichiers sources.
+
+### Règles strictes spécifiques à `fluxer_app`
+- **Sécurité Google Translate en JSX** (`tools/lint/no-adjacent-jsx-text.grit` & `eslint.config.mjs`) :
+  - Ne jamais placer de texte JSX nu à côté d'un élément frère (envelopper le texte dans un `<span>` ou n'avoir qu'un seul enfant texte).
+  - Ne jamais retourner directement un nœud texte conditionnel adjacent à des frères (`react-google-translate/no-conditional-text-nodes-with-siblings`, `no-return-text-nodes`).
+  - Ne jamais importer `I18nProvider` directement depuis `@lingui/react` : utiliser `AppI18nProvider` (`@app/features/i18n/components/AppI18nProvider`).
+- **CSS logique obligatoire pour RTL** (`tools/lint/no-physical-css.grit`) :
+  - Interdit : `margin-left`, `padding-right`, `border-left`, `border-top-left-radius`, `text-align: left`, `left`/`right` (hors centrage `50%` et `safe-area-inset`).
+  - Obligatoire : `margin-inline-start`, `padding-inline-end`, `inset-inline-start`, `border-start-start-radius`, `text-align: start`, etc.
+- **Thèmes** : vérifier les attributs `data-flx` via `pnpm --filter fluxer_app theming:data-flx:check` (correction auto avec `theming:data-flx:write`).
+
+### Code mort, i18n, schémas et dépendances
+- **Zéro code mort** (`knip.json`) : `pnpm knip` rejette tout fichier, export, type ou dépendance inutilisé. Ne jamais laisser d'exports inutilisés.
+- **i18n** : après modification de chaînes traduisibles, exécuter `pnpm i18n:compile` et commiter les catalogues générés.
+- **OpenAPI / Schémas** : après modification des contrats dans `packages/schema` ou routes API, vérifier `pnpm openapi:generate` / `pnpm openapi:validate` si applicable.
+- **Dépendances JS** : centraliser les versions dans le catalogue (`catalog:`) de `pnpm-workspace.yaml` (`strictDepBuilds: true`, `blockExoticSubdeps: true`).
+- **Dépendances Rust** : respecter `deny.toml` (`cargo deny --locked check -D warnings`).
+
+### Git et Pull Requests
+- **Titres de PR** (`.github/workflows/validate.yaml`) : format Conventional Commits strict avec sujet ≤ 72 caractères :
+  `type(scope-optionnel): sujet impératif` (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, ou `revert: ...`).
+
+## 4. Environnement local et vérifications
+
+Environnement complet dans `.devcontainer/` (`pnpm dev:bootstrap` puis `pnpm dev` → `http://localhost:8088`).
+
+Exécuter les vérifications correspondant aux fichiers touchés avant tout commit/PR :
+
+| Zone modifiée | Commandes à exécuter |
+| :--- | :--- |
+| **TypeScript / React / CSS** | `pnpm lint` (Biome + ESLint + `data-flx`), `pnpm typecheck`, `pnpm test` (ou `pnpm --filter <pkg> test`), `pnpm knip` |
+| **Textes i18n** | `pnpm i18n:compile` (vérifier l'absence de drift sur les catalogues générés) |
+| **Rust** | `cargo fmt --all -- --check`, `cargo clippy --all-targets --all-features --locked -- -D warnings`, `cargo test --all-features --locked` |
+| **Gateway (`fluxer_gateway`)** | `tools/ci/run.sh gateway --step all_checks` |
+| **Documentation (`fluxer_docs`)** | `pnpm docs:build` et `cd fluxer_rexctl && go run ./internal/lint/doclinks ..` |
+| **Déploiement Hostinger** | `bash -n deploy/hostinger/deploy.sh deploy/hostinger/ssh-entrypoint.sh deploy/hostinger/plan-build.sh` et `FLUXER_IMAGE=ghcr.io/kayzidev/fluxer-jedi:test docker compose -f deploy/hostinger/compose.yaml config --quiet` |
+
+> Note CI héritée d'upstream : le job `rust` de `.github/workflows/tests.yaml` référence un runner custom upstream (`blacksmith-4vcpu-ubuntu-2404`) non disponible sur ce fork (il reste en file d'attente si non adapté sur `ubuntu-24.04`).
+
+## 5. Pipeline Docker & déploiement Hostinger (`.github/workflows/jedi-hostinger.yml`)
+
+Le pipeline évite les recompilations monolithiques inutiles :
+
+1. **Planification automatique (`deploy/hostinger/plan-build.sh`)** :
+   - **`skip`** : aucun fichier impactant l'image Docker n'a changé (`AGENTS.md`, `README.md`, `fluxer_docs/**`, `deploy/**`, `.github/**`, etc.) → aucun build ni redéploiement.
+   - **`patched`** : seuls des composants incrémentaux ont changé depuis `base-<arch>` (`fluxerd`, `gateway`, `api`, `app`, `server`, `share`) → reconstruit uniquement ces composants via `--target patched --build-arg BASE=ghcr.io/kayzidev/fluxer-jedi:base-<arch> --build-arg ONLY=...` en réutilisant le cache `toolchain`.
+   - **`full`** : premier build, ou changement de `fluxer_media_proxy/**`, `Cargo.toml`/`Cargo.lock`, `packaging/monolith/**`, `packaging/runtime-packages`, `tools/dist/**` (ou `workflow_dispatch` avec `build_mode=full`) → construit l'image complète et rafraîchit `base-<arch>`.
+2. **Cache BuildKit dans GHCR** :
+   - `buildcache-native-<arch>` met en cache `toolchain` (OpenSSL, Erlang/OTP, Rust, Node, Go, Gleam) et `native` (FFmpeg, libheif, libvips, etc.).
+   - `buildcache-runtime-<arch>` met en cache les couches `runtime` (Debian + PostgreSQL 17).
+3. **Profil Rust `release-fast` par défaut** :
+   - Utilise `PROFILE=release-fast` (`lto = "thin"`, `codegen-units = 16`) au lieu de `release` (`lto = "fat"`, `codegen-units = 1`), surchargeable via `FLUXER_BUILD_PROFILE` ou `workflow_dispatch`.
+4. **Validation avant mise en production** :
+   - Toute image (`full` ou `patched`) est démarrée dans un `docker compose` jetable et vérifiée en HTTP (`fluxer.kayzi.fr`) avant push GHCR (`sha-<commit>`, `latest-<arch>`, `base-<arch>`) et déploiement SSH restreint par digest `sha256` avec sauvegarde pré-déploiement.
