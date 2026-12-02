@@ -1,10 +1,28 @@
 # Fluxer Jedi sur Hostinger
 
 Le workflow **Fluxer Jedi · Hostinger** valide les fichiers dans les PR. Sur
-`main`, il construit et démarre une instance Docker jetable pour vérifier son
-état avant de publier le résultat dans GHCR. Le VPS reçoit uniquement le digest
-de cette image. Le déploiement est désactivé tant que la variable de dépôt
-`FLUXER_DEPLOY_ENABLED` n'est pas à `true`.
+`main`, un job `plan` (`deploy/hostinger/plan-build.sh`) choisit la stratégie de
+build minimale :
+
+- **`skip`** : si aucun fichier impactant l'image Docker n'a changé (docs,
+  `AGENTS.md`, `deploy/`, workflows CI…), aucun build ni redéploiement n'est
+  lancé.
+- **`patched`** : si seuls des composants incrémentaux ont changé depuis l'image
+  de base `ghcr.io/kayzidev/fluxer-jedi:base-<arch>` (`fluxerd`, `gateway`,
+  `api`, `app`, `server`, `share`), seuls ces composants sont recompilés par-dessus
+  `base-<arch>` en réutilisant le cache `toolchain` dans GHCR.
+- **`full`** : lors du premier build ou lorsque les dépendances natives / Cargo /
+  `packaging/monolith/` / `tools/dist/` changent, l'image complète est construite
+  avec les caches BuildKit GHCR (`buildcache-native-<arch>` pour OpenSSL, OTP,
+  Rust, Node, Go, Gleam, FFmpeg et libheif ; `buildcache-runtime-<arch>` pour la
+  couche Debian/PostgreSQL) puis publiée comme nouvelle `base-<arch>`.
+
+Par défaut, les builds CI utilisent `PROFILE=release-fast` (`lto = "thin"`,
+`codegen-units = 16`, surchargeable via `FLUXER_BUILD_PROFILE` ou
+`workflow_dispatch`). Avant toute publication dans GHCR, l'image est démarrée
+dans une instance Docker jetable pour vérifier son état. Le VPS reçoit uniquement
+le digest de cette image. Le déploiement est désactivé tant que la variable de
+dépôt `FLUXER_DEPLOY_ENABLED` n'est pas à `true`.
 
 ## Préparer le VPS
 
