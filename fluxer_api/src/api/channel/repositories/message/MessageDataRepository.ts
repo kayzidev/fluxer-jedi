@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type {ChannelID, MessageID} from '@app/api/BrandedTypes';
+import type {ChannelID, MessageID, UserID} from '@app/api/BrandedTypes';
 import {BucketScanDirection, scanBucketsWithIndex} from '@app/api/channel/repositories/message/BucketScanEngine';
 import {
 	advanceRow,
@@ -802,6 +802,40 @@ export class MessageDataRepository {
 				},
 			),
 		);
+	}
+
+	async reattributeImportedMessage(
+		channelId: ChannelID,
+		messageId: MessageID,
+		targetUserId: UserID,
+	): Promise<'reattributed' | 'already' | 'missing' | 'skipped'> {
+		const message = await this.getMessage(channelId, messageId);
+		if (!message) return 'missing';
+		if (message.authorId === targetUserId && message.webhookId === null) return 'already';
+		if (message.authorId !== null || message.webhookId === null) return 'skipped';
+		await upsertOne(
+			Messages.patchByPk(
+				{
+					channel_id: message.channelId,
+					bucket: message.bucket,
+					message_id: message.id,
+				},
+				{
+					author_id: Db.set(targetUserId),
+					webhook_id: Db.set(null),
+					webhook_name: Db.set(null),
+					webhook_avatar_hash: Db.set(null),
+				},
+			),
+		);
+		await upsertOne(
+			MessagesByAuthorV2.upsertAll({
+				author_id: targetUserId,
+				channel_id: message.channelId,
+				message_id: message.id,
+			}),
+		);
+		return 'reattributed';
 	}
 
 	private async attemptBucketReadRepair(

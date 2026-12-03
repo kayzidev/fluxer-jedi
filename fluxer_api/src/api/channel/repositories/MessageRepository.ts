@@ -113,4 +113,12 @@ export class MessageRepository {
 	async updateEmbeds(message: Message): Promise<void> {
 		return this.dataRepo.updateEmbeds(message);
 	}
+
+	async reattributeImportedMessage(
+		channelId: ChannelID,
+		messageId: MessageID,
+		targetUserId: UserID,
+	): Promise<'reattributed' | 'already' | 'missing' | 'skipped'> {
+		return this.dataRepo.reattributeImportedMessage(channelId, messageId, targetUserId);
+	}
 }

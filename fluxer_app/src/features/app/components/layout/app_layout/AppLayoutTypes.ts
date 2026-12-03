@@ -21,6 +21,7 @@ export const NagbarType = {
 	DESKTOP_DOWNLOAD: 'desktop-download',
 	MOBILE_APP: 'mobile-app',
 	GUILD_MEMBERSHIP_CTA: 'guild-membership-cta',
+	DISCORD_CLAIM: 'discord-claim',
 	VISIONARY_MFA: 'visionary-mfa',
 	VOICE_SESSION_RESTORE: 'voice-session-restore',
 	STAGE_SPEAKER_INVITE: 'stage-speaker-invite',
@@ -64,6 +65,7 @@ export interface NagbarConditions {
 	canShowDesktopDownload: boolean;
 	canShowMobileApp: boolean;
 	canShowGuildMembershipCta: boolean;
+	canShowDiscordClaim: boolean;
 	canShowVisionaryMfa: boolean;
 	canShowVoiceSessionRestore: boolean;
 	canShowStageSpeakerInvite: boolean;

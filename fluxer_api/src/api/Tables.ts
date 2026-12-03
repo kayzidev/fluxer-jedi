@@ -133,6 +133,14 @@ import {
 import {USER_CONNECTION_STORAGE_COLUMNS, type UserConnectionStorageRow} from '@app/api/database/types/ConnectionTypes';
 import {CUSTOM_BADGE_COLUMNS, type CustomBadgeRow} from '@app/api/database/types/CustomBadgeTypes';
 import {
+	DISCORD_CLAIM_COLUMNS,
+	DISCORD_CLAIM_GUILD_COLUMNS,
+	DISCORD_CLAIM_MESSAGE_CHUNK_COLUMNS,
+	type DiscordClaimGuildRow,
+	type DiscordClaimMessageChunkRow,
+	type DiscordClaimRow,
+} from '@app/api/database/types/DiscordClaimTypes';
+import {
 	ENFORCEMENT_DECISION_BY_SUBJECT_COLUMNS,
 	ENFORCEMENT_DECISION_COLUMNS,
 	ENFORCEMENT_DECISION_EVIDENCE_COLUMNS,
@@ -1565,4 +1573,25 @@ export const StageInstances = defineTable<StageInstanceRow, 'guild_id' | 'channe
 	columns: STAGE_INSTANCE_COLUMNS,
 	primaryKey: ['guild_id', 'channel_id'],
 	partitionKey: ['guild_id'],
+});
+export const DiscordClaimGuilds = defineTable<DiscordClaimGuildRow, 'guild_id'>({
+	name: 'discord_claim_guilds',
+	columns: DISCORD_CLAIM_GUILD_COLUMNS,
+	primaryKey: ['guild_id'],
+});
+export const DiscordClaims = defineTable<DiscordClaimRow, 'guild_id' | 'discord_user_id', 'guild_id'>({
+	name: 'discord_claims',
+	columns: DISCORD_CLAIM_COLUMNS,
+	primaryKey: ['guild_id', 'discord_user_id'],
+	partitionKey: ['guild_id'],
+});
+export const DiscordClaimMessageChunks = defineTable<
+	DiscordClaimMessageChunkRow,
+	'guild_id' | 'discord_user_id' | 'chunk_index',
+	'guild_id' | 'discord_user_id'
+>({
+	name: 'discord_claim_message_chunks',
+	columns: DISCORD_CLAIM_MESSAGE_CHUNK_COLUMNS,
+	primaryKey: ['guild_id', 'discord_user_id', 'chunk_index'],
+	partitionKey: ['guild_id', 'discord_user_id'],
 });

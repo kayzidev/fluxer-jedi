@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {existsSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
-import {runDiscordExport} from './discordExport.ts';
+import {runDiscordClaimSync} from './claimSync.ts';
+import {runDiscordExport, runDiscordMembersExport} from './discordExport.ts';
 import {runFluxerImport} from './fluxerImport.ts';
 import type {ExportManifest} from './types.ts';
 
@@ -13,7 +15,9 @@ Fluxer Jedi — Outil de migration avancée Discord → Fluxer
 
 Usage :
   pnpm tsx tools/discord-migrator/cli.ts export [options]
+  pnpm tsx tools/discord-migrator/cli.ts export-members [options]
   pnpm tsx tools/discord-migrator/cli.ts import [options]
+  pnpm tsx tools/discord-migrator/cli.ts sync-claims [options]
   pnpm tsx tools/discord-migrator/cli.ts inspect --archive <dossier>
 
 Sous-commande "export" (Discord → archive locale) :
@@ -28,6 +32,12 @@ Sous-commande "export" (Discord → archive locale) :
   --skip-threads                   Ne pas exporter les threads/posts de forum
   --resume                         Ignorer les salons déjà exportés dans le dossier cible
 
+Sous-commande "export-members" (membres, rôles et surnoms Discord → members.json) :
+  --archive <dossier>              Dossier d'archive existant (défaut : ./discord-export, alias --out)
+  --guild-id <id>                  ID du serveur Discord (défaut : lu depuis manifest.json ou DISCORD_GUILD_ID)
+  --bot-token <token>              Token Bot Discord (ou env DISCORD_BOT_TOKEN, nécessite Server Members Intent)
+  --skip-media                     Ne pas télécharger les avatars des membres
+
 Sous-commande "import" (archive locale → Fluxer) :
   --archive <dossier>              Dossier d'archive produit par "export" (défaut : ./discord-export)
   --fluxer-url <url>               URL de l'instance Fluxer (ou env FLUXER_URL, ex. https://fluxer.kayzi.fr)
@@ -41,6 +51,15 @@ Sous-commande "import" (archive locale → Fluxer) :
   --include-managed-roles          Inclure les rôles gérés par des bots Discord
   --keep-webhooks                  Conserver les webhooks temporaires d'import après la fin
   --dry-run                        Afficher le plan sans rien modifier sur Fluxer
+
+Sous-commande "sync-claims" (archive + import-state.json → récupération de comptes sur Fluxer) :
+  --archive <dossier>              Dossier d'archive contenant import-state.json (défaut : ./discord-export)
+  --fluxer-url <url>               URL de l'instance Fluxer (ou env FLUXER_URL)
+  --fluxer-token <token>           Token utilisateur admin Fluxer (MANAGE_GUILD, ou env FLUXER_TOKEN)
+  --target-guild-id <id>           Forcer l'ID du serveur Fluxer cible (défaut : lu depuis import-state.json)
+  --include-bots                   Inclure les anciens comptes bots Discord
+  --skip-avatars                   Ne pas envoyer les avatars locaux en base64 (utilise l'URL CDN Discord)
+  --dry-run                        Afficher le résumé des profils sans rien envoyer à Fluxer
 
 Sous-commande "inspect" :
   --archive <dossier>              Afficher le résumé d'une archive exportée
@@ -150,6 +169,33 @@ async function main(): Promise<void> {
 		return;
 	}
 
+	if (command === 'export-members') {
+		const outDir = resolve(stringFlag(flags, 'archive') ?? stringFlag(flags, 'out') ?? './discord-export');
+		let guildId = stringFlag(flags, 'guild-id', 'DISCORD_GUILD_ID');
+		if (!guildId) {
+			const manifestPath = join(outDir, 'manifest.json');
+			if (existsSync(manifestPath)) {
+				const manifest = JSON.parse(await readFile(manifestPath, 'utf8')) as ExportManifest;
+				guildId = manifest.sourceGuildId;
+			}
+		}
+		const botToken = stringFlag(flags, 'bot-token', 'DISCORD_BOT_TOKEN');
+		if (!guildId || !botToken) {
+			console.error(
+				'Erreur : --bot-token (ou DISCORD_BOT_TOKEN) et --guild-id (ou manifest.json dans --archive) sont requis.',
+			);
+			process.exitCode = 1;
+			return;
+		}
+		await runDiscordMembersExport({
+			botToken,
+			guildId,
+			outDir,
+			skipMedia: boolFlag(flags, 'skip-media'),
+		});
+		return;
+	}
+
 	if (command === 'import') {
 		const fluxerUrl = stringFlag(flags, 'fluxer-url', 'FLUXER_URL');
 		const token = stringFlag(flags, 'fluxer-token', 'FLUXER_TOKEN');
@@ -174,6 +220,30 @@ async function main(): Promise<void> {
 			keepWebhooks: boolFlag(flags, 'keep-webhooks'),
 			includeManagedRoles: boolFlag(flags, 'include-managed-roles'),
 			onlyChannels: parseChannelSet(stringFlag(flags, 'channels')),
+			dryRun,
+		});
+		return;
+	}
+
+	if (command === 'sync-claims') {
+		const fluxerUrl = stringFlag(flags, 'fluxer-url', 'FLUXER_URL');
+		const token = stringFlag(flags, 'fluxer-token', 'FLUXER_TOKEN');
+		const archiveDir = resolve(stringFlag(flags, 'archive') ?? './discord-export');
+		const dryRun = boolFlag(flags, 'dry-run');
+
+		if (!dryRun && (!fluxerUrl || !token)) {
+			console.error('Erreur : --fluxer-url (ou FLUXER_URL) et --fluxer-token (ou FLUXER_TOKEN) sont requis.');
+			process.exitCode = 1;
+			return;
+		}
+
+		await runDiscordClaimSync({
+			archiveDir,
+			fluxerUrl: fluxerUrl ?? 'https://fluxer.kayzi.fr',
+			token: token ?? '',
+			targetGuildId: stringFlag(flags, 'target-guild-id') ?? null,
+			includeBots: boolFlag(flags, 'include-bots'),
+			skipAvatars: boolFlag(flags, 'skip-avatars'),
 			dryRun,
 		});
 		return;

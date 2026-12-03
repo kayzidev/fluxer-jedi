@@ -4,18 +4,14 @@ import {existsSync} from 'node:fs';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {downloadToFile, HttpError, requestJson} from './http.ts';
-import {
-	DISCORD_CHANNEL_TYPES,
-	isMessageHistoryChannelType,
-	isThreadParentChannelType,
-	sanitizeFilename,
-} from './transform.ts';
+import {isMessageHistoryChannelType, isThreadParentChannelType, sanitizeFilename} from './transform.ts';
 import type {
 	ExportedAttachment,
 	ExportedChannel,
 	ExportedEmbed,
 	ExportedEmoji,
 	ExportedGuild,
+	ExportedGuildMember,
 	ExportedMessage,
 	ExportedRole,
 	ExportedSticker,
@@ -550,9 +546,7 @@ export async function runDiscordExport(options: DiscordExportOptions): Promise<E
 							localFile = rel;
 							channelMediaDownloaded += 1;
 							if (channelMediaDownloaded % 100 === 0) {
-								console.log(
-									`[export] #${label} : ${channelMediaDownloaded} pièces jointes téléchargées...`,
-								);
+								console.log(`[export] #${label} : ${channelMediaDownloaded} pièces jointes téléchargées...`);
 							}
 						}
 					}
@@ -641,4 +635,108 @@ export async function runDiscordExport(options: DiscordExportOptions): Promise<E
 	return manifest;
 }
 
-export {DISCORD_CHANNEL_TYPES};
+export interface DiscordMembersExportOptions {
+	botToken: string;
+	guildId: string;
+	outDir: string;
+	skipMedia?: boolean;
+}
+
+interface DiscordApiGuildMember {
+	user?: DiscordApiUser;
+	nick?: string | null;
+	avatar?: string | null;
+	roles?: Array<string>;
+	joined_at?: string | null;
+}
+
+function discordGuildMemberAvatarUrl(guildId: string, userId: string, hash: string | null | undefined): string | null {
+	if (!hash) return null;
+	const ext = hash.startsWith('a_') ? 'gif' : 'png';
+	return `${DISCORD_CDN_BASE}/guilds/${guildId}/users/${userId}/avatars/${hash}.${ext}?size=256`;
+}
+
+export async function runDiscordMembersExport(
+	options: DiscordMembersExportOptions,
+): Promise<Array<ExportedGuildMember>> {
+	const headers = discordHeaders(options.botToken);
+	const outDir = options.outDir;
+	await mkdir(outDir, {recursive: true});
+
+	console.log(`[export-members] Récupération des membres du serveur Discord ${options.guildId}...`);
+	const rawMembers: Array<DiscordApiGuildMember> = [];
+	let after = '0';
+
+	for (let page = 0; page < 500; page++) {
+		const params = new URLSearchParams({limit: '1000', after});
+		const url = `${DISCORD_API_BASE}/guilds/${options.guildId}/members?${params.toString()}`;
+		let batch: Array<DiscordApiGuildMember>;
+		try {
+			batch = await requestJson<Array<DiscordApiGuildMember>>(url, {headers});
+		} catch (error) {
+			if (error instanceof HttpError && error.status === 403) {
+				throw new Error(
+					'Discord a refusé la lecture des membres (403). Active "Server Members Intent" dans le Discord Developer Portal (Bot → Privileged Gateway Intents) puis réessaie.',
+				);
+			}
+			throw error;
+		}
+		if (!Array.isArray(batch) || batch.length === 0) break;
+		rawMembers.push(...batch);
+		const lastUserId = batch[batch.length - 1]?.user?.id;
+		if (!lastUserId || batch.length < 1000) break;
+		after = lastUserId;
+	}
+
+	const exportedMembers: Array<ExportedGuildMember> = [];
+	for (const raw of rawMembers) {
+		const user = raw.user;
+		if (!user?.id) continue;
+		const avatarUrl = discordAvatarUrl(user);
+		let avatarFile: string | null = null;
+		if (avatarUrl && !options.skipMedia) {
+			const ext = user.avatar?.startsWith('a_') ? 'gif' : 'png';
+			const rel = `avatars/${user.id}.${ext}`;
+			const fullPath = join(outDir, rel);
+			if (existsSync(fullPath)) {
+				avatarFile = rel;
+			} else {
+				const dl = await downloadToFile(avatarUrl, fullPath, 4 * 1024 * 1024);
+				if (dl.downloaded) avatarFile = rel;
+			}
+		}
+
+		const guildAvatarUrl = discordGuildMemberAvatarUrl(options.guildId, user.id, raw.avatar);
+		let guildAvatarFile: string | null = null;
+		if (guildAvatarUrl && !options.skipMedia) {
+			const ext = raw.avatar?.startsWith('a_') ? 'gif' : 'png';
+			const rel = `avatars/guild_${user.id}.${ext}`;
+			const fullPath = join(outDir, rel);
+			if (existsSync(fullPath)) {
+				guildAvatarFile = rel;
+			} else {
+				const dl = await downloadToFile(guildAvatarUrl, fullPath, 4 * 1024 * 1024);
+				if (dl.downloaded) guildAvatarFile = rel;
+			}
+		}
+
+		exportedMembers.push({
+			id: user.id,
+			username: user.username,
+			displayName: user.global_name || user.username,
+			nick: raw.nick ?? null,
+			roles: raw.roles ?? [],
+			joined_at: raw.joined_at ?? null,
+			bot: user.bot ?? false,
+			avatarUrl,
+			avatarFile,
+			guildAvatarUrl,
+			guildAvatarFile,
+		});
+	}
+
+	const membersPath = join(outDir, 'members.json');
+	await writeJson(membersPath, exportedMembers);
+	console.log(`[export-members] ${exportedMembers.length} membres enregistrés dans ${membersPath}.`);
+	return exportedMembers;
+}

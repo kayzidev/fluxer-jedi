@@ -20,8 +20,11 @@ import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import Accounts from '@app/features/auth/state/Accounts';
 import Authentication from '@app/features/auth/state/Authentication';
 import Channels from '@app/features/channel/state/Channels';
+import UserConnection from '@app/features/connection/state/UserConnection';
 import DeveloperOptions from '@app/features/devtools/state/DeveloperOptions';
 import GatewaySessions from '@app/features/gateway/transport/GatewaySessionPool';
+import DiscordClaimState from '@app/features/guild/state/DiscordClaimState';
+import SelectedGuild from '@app/features/navigation/state/SelectedGuild';
 import * as NotificationUtils from '@app/features/notification/utils/NotificationUtils';
 import {resolvePriceAnnouncementCampaign} from '@app/features/premium/config/PriceAnnouncementCampaign';
 import {resolvePurchaseAccountState} from '@app/features/premium/hooks/usePurchaseAccountGate';
@@ -56,7 +59,7 @@ import {ChannelTypes} from '@fluxer/constants/src/ChannelConstants';
 import {PRIVACY_POLICY_LAST_UPDATED, TERMS_OF_SERVICE_LAST_UPDATED} from '@fluxer/constants/src/PolicyConstants';
 import {UserPremiumTypes} from '@fluxer/constants/src/UserConstants';
 import {MS_PER_DAY} from '@fluxer/date_utils/src/DateConstants';
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 
 function sortNagbarsByPriority(a: NagbarState, b: NagbarState): number {
 	return a.priority - b.priority;
@@ -370,6 +373,31 @@ export const useNagbarConditions = (): NagbarConditions => {
 		canShowDesktopNotification =
 			shouldShowDesktopNotification && syncedDismissalsLoaded && !nagbarState.desktopNotificationDismissed;
 	}
+	const selectedGuildId = SelectedGuild.selectedGuildId;
+	const discordConnectionSignature = UserConnection.getConnections()
+		.filter((connection) => connection.providerId === 'discord')
+		.map((connection) => connection.id)
+		.join(',');
+	const previousDiscordConnectionSignatureRef = useRef(discordConnectionSignature);
+	useEffect(() => {
+		const connectionsChanged = previousDiscordConnectionSignatureRef.current !== discordConnectionSignature;
+		previousDiscordConnectionSignatureRef.current = discordConnectionSignature;
+		if (!currentUserId || !selectedGuildId) return;
+		void DiscordClaimState.fetchStatus(currentUserId, selectedGuildId, connectionsChanged);
+	}, [currentUserId, selectedGuildId, discordConnectionSignature]);
+	const discordClaimStatus = DiscordClaimState.getStatus(currentUserId, selectedGuildId);
+	const waitingForDiscordLink = Boolean(discordClaimStatus?.enabled && !discordClaimStatus.discord_connected);
+	useEffect(() => {
+		if (!currentUserId || !selectedGuildId || !waitingForDiscordLink) return;
+		const handleFocus = () => {
+			void DiscordClaimState.fetchStatus(currentUserId, selectedGuildId, true);
+		};
+		window.addEventListener('focus', handleFocus);
+		return () => {
+			window.removeEventListener('focus', handleFocus);
+		};
+	}, [currentUserId, selectedGuildId, waitingForDiscordLink]);
+	const canShowDiscordClaim = DiscordClaimState.shouldShowNagbar(currentUserId, selectedGuildId);
 	return {
 		canShowBuildEnvironment,
 		canShowConnection,
@@ -389,6 +417,7 @@ export const useNagbarConditions = (): NagbarConditions => {
 		canShowDesktopDownload,
 		canShowMobileApp,
 		canShowGuildMembershipCta,
+		canShowDiscordClaim,
 		canShowVisionaryMfa,
 		canShowVoiceSessionRestore,
 		canShowStageSpeakerInvite,
@@ -503,6 +532,12 @@ export const useActiveNagbars = (conditions: NagbarConditions): Array<NagbarStat
 				type: NagbarType.PRICE_ANNOUNCEMENT,
 				priority: 5.5,
 				visible: conditions.canShowPriceAnnouncement,
+				dismissible: true,
+			},
+			{
+				type: NagbarType.DISCORD_CLAIM,
+				priority: 1.5,
+				visible: conditions.canShowDiscordClaim,
 				dismissible: true,
 			},
 			{

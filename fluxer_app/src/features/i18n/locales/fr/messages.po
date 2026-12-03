@@ -1632,6 +1632,11 @@ msgstr "{count, plural, one {Vous avez atteint le nombre maximal de communautés
 msgid "{count} × {price}, including tax, paid once."
 msgstr "{count} × {price}, taxes comprises, paiement unique."
 
+#. Summary text showing how many imported Discord messages matched the user. count is a number.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "{count} imported messages found"
+msgstr "{count} messages importés trouvés"
+
 #. Character counter next to the stage topic field. {count} is the current length and {max} the limit.
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "{count}/{max}"
@@ -5794,6 +5799,11 @@ msgctxt "us-state"
 msgid "Arkansas"
 msgstr "Arkansas"
 
+#. Nagbar body inviting users in a migrated guild to link their Discord OAuth account.
+#: src/features/app/components/layout/app_layout/nagbars/DiscordClaimNagbar.tsx
+msgid "Arriving from Discord? Link your Discord account to reclaim your imported messages, roles, and profile."
+msgstr "Tu arrives depuis Discord ? Lie ton compte Discord pour récupérer tes messages importés, tes rôles et ton profil."
+
 #. Screen-reader instructions describing keyboard navigation in the desktop quick switcher result list.
 #. Screen-reader instructions describing keyboard navigation in the quick switcher result list.
 #: src/features/search/components/bottomsheets/QuickSwitcherBottomSheet.tsx
@@ -5849,6 +5859,11 @@ msgstr "Ressource"
 msgid "Assets"
 msgstr "Ressources"
 
+#. Switch description for restoring mapped Discord roles. count is the number of roles.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Assign your {count} roles from Discord."
+msgstr "Attribuer tes {count} rôles depuis Discord."
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AccessibilityIndex.ts
 msgid "Assistive technology"
@@ -5857,6 +5872,11 @@ msgstr "Technologies d’assistance"
 #: src/features/guild/components/modals/guild_tabs/GuildVanityURLTab.tsx
 msgid "At least one channel must have \"{viewChannelPermissionLabel}\" permission enabled for {EVERYONE_MENTION} in order for the vanity URL to work. Currently, no channels are viewable to {EVERYONE_MENTION}."
 msgstr "Pour que l’URL personnalisée fonctionne, au moins un salon doit accorder la permission « {viewChannelPermissionLabel} » à {EVERYONE_MENTION}. Actuellement, aucun salon n’est visible par {EVERYONE_MENTION}."
+
+#. Switch description for reclaiming imported messages. count is the number of imported messages.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Attach {count} imported messages to your Fluxer account so they show as yours and can be edited."
+msgstr "Rattacher {count} messages importés à ton compte Fluxer pour qu’ils s’affichent comme les tiens et puissent être modifiés."
 
 #. Error shown when the user sends a new media channel post without an image or video attachment.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -9079,6 +9099,11 @@ msgstr "Choisissez les badges que les autres voient sur votre profil."
 msgid "Choose which conversation kinds, communities, and time window to include in the archive."
 msgstr "Choisissez les types de conversations, les communautés et la période à inclure dans l’archive."
 
+#. Modal description explaining what will be restored. guildName is the community name.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Choose which imported data from Discord to restore to your account in {guildName}."
+msgstr "Choisis les données importées depuis Discord à restaurer sur ton compte dans {guildName}."
+
 #. Button or menu action label in the search engines tab. Keep it concise.
 #: src/features/user/components/modals/tabs/chat_settings_tab/SearchEnginesTab.tsx
 msgid "Choose which reverse image search service is used by default when searching an image."
@@ -11487,6 +11512,11 @@ msgstr "Impossible de fermer la conversation privée"
 #: src/features/auth/flow/auth_login_core/useDesktopHandoffFlow.ts
 msgid "Couldn't complete sign-in. Try again."
 msgstr "Impossible de terminer la connexion. Veuillez réessayer."
+
+#. Fallback error message when Discord account recovery fails.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Couldn't complete the Discord account recovery."
+msgstr "Impossible de terminer la récupération du compte Discord."
 
 #. Error title shown when starting to connect single sign-on from account settings fails.
 #. Heading on the SSO callback page when connecting single sign-on from account settings failed.
@@ -14397,6 +14427,16 @@ msgstr "Déconnecté"
 msgctxt "voice-connection-status"
 msgid "Disconnected"
 msgstr "Déconnecté"
+
+#. Nagbar body when a linked Discord account matches roles/nickname without messages. username is inserted.
+#: src/features/app/components/layout/app_layout/nagbars/DiscordClaimNagbar.tsx
+msgid "Discord profile \"{username}\" matched on this community. Restore your roles and profile?"
+msgstr "Profil Discord « {username} » trouvé sur cette communauté. Restaurer tes rôles et ton profil ?"
+
+#. Nagbar body when a linked Discord account matches imported messages. username and count are inserted.
+#: src/features/app/components/layout/app_layout/nagbars/DiscordClaimNagbar.tsx
+msgid "Discord profile \"{username}\" matched with {count} imported messages. Reclaim your messages and roles?"
+msgstr "Profil Discord « {username} » trouvé avec {count} messages importés. Récupérer tes messages et tes rôles ?"
 
 #. Short label in the bot profile section. Keep it concise.
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/BotProfileSection.tsx
@@ -22316,6 +22356,11 @@ msgstr "Lien copié dans le presse-papiers"
 msgid "Link copied."
 msgstr "Lien copié."
 
+#. Nagbar button label to start Discord OAuth connection for account recovery.
+#: src/features/app/components/layout/app_layout/nagbars/DiscordClaimNagbar.tsx
+msgid "Link Discord"
+msgstr "Lier Discord"
+
 #. Line in the gift list when the gift link has stopped working. The gift itself can still be sent again.
 #: src/features/gift/utils/GiftMessageDescriptors.ts
 msgid "Link expired"
@@ -30164,6 +30209,21 @@ msgstr "Récemment actif"
 msgid "Recipients will be taken to {0} <0>{1}</0>"
 msgstr "Les destinataires seront redirigés vers {0} <0>{1}</0>"
 
+#. Nagbar button label that opens the Discord account recovery modal.
+#: src/features/app/components/layout/app_layout/nagbars/DiscordClaimNagbar.tsx
+msgid "Reclaim account"
+msgstr "Récupérer mon compte"
+
+#. Switch label to reattribute imported Discord webhook messages to the current user.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Reclaim imported messages"
+msgstr "Récupérer mes messages importés"
+
+#. Modal title for reclaiming imported Discord messages, roles, and profile settings in a guild.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Reclaim your Discord account"
+msgstr "Récupérer ton compte Discord"
+
 #. Spellcheck engine option in the language tab. Lets the app choose the best available spellcheck engine.
 #. Spellcheck engine option in the textarea spellcheck submenu. Lets the app choose the best available engine.
 #: src/features/channel/components/textarea/TextareaContextMenu.tsx
@@ -31867,10 +31927,40 @@ msgstr "Redémarrage pour terminer la mise à jour…"
 msgid "Restore account"
 msgstr "Restaurer le compte"
 
+#. Switch label to restore the user nickname from Discord in this community.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Restore community nickname"
+msgstr "Restaurer le surnom sur le serveur"
+
+#. Switch label to restore mapped Discord roles on this community.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Restore community roles"
+msgstr "Restaurer les rôles sur le serveur"
+
+#. Switch label to copy the Discord global display name to the user Fluxer profile.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Restore global display name"
+msgstr "Restaurer le nom d’affichage global"
+
+#. Switch label to copy the Discord avatar to the user Fluxer profile.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Restore profile avatar"
+msgstr "Restaurer l’avatar du profil"
+
+#. Primary submit button label in the Discord account claim modal.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Restore selected data"
+msgstr "Restaurer la sélection"
+
 #. Short label in the app layout native titlebar.
 #: src/features/app/components/layout/NativeWindowControls.tsx
 msgid "Restore window"
 msgstr "Restaurer la fenêtre"
+
+#. Success toast shown after reclaiming a Discord account. messages and roles are counts.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Restored {messages} messages and {roles} roles from Discord."
+msgstr "{messages} messages et {roles} rôles restaurés depuis Discord."
 
 #. Billing button for restarting a subscription during the grace period.
 #. Billing button for starting a new subscription after premium ended.
@@ -34269,9 +34359,19 @@ msgstr "Configurer plus tard"
 msgid "Set voice region"
 msgstr "Définir la région vocale"
 
+#. Switch description showing the display name that will be restored. displayName is the Discord display name.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Set your Fluxer display name to \"{displayName}\"."
+msgstr "Définir ton nom d’affichage Fluxer sur « {displayName} »."
+
 #: src/features/auth/components/pages/ResetPasswordPage.tsx
 msgid "Set your new password."
 msgstr "Définissez votre nouveau mot de passe."
+
+#. Switch description showing the nickname that will be restored. nick is the Discord nickname.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Set your nickname in this community to \"{nick}\"."
+msgstr "Définir ton surnom sur cette communauté sur « {nick} »."
 
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
@@ -42620,6 +42720,11 @@ msgstr "Utiliser ce thème"
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
 msgid "Use voice activity"
 msgstr "Utiliser l’activité vocale"
+
+#. Switch description for restoring the Discord avatar.
+#: src/features/guild/components/modals/DiscordClaimModal.tsx
+msgid "Use your imported Discord avatar as your Fluxer profile picture."
+msgstr "Utiliser ton avatar Discord importé comme photo de profil Fluxer."
 
 #. Description for the recommended spellcheck engine option in the language tab. Preserve {productName}; it is inserted by code and must appear verbatim in the translation.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
