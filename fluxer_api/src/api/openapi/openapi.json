@@ -12442,6 +12442,281 @@
 				]
 			}
 		},
+		"/instance/nameplates": {
+			"get": {
+				"operationId": "list_instance_nameplates",
+				"summary": "List available member list nameplates",
+				"tags": ["Instance"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/NameplateCatalogResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Lists all built-in and custom member list nameplate styles configured on this instance."
+			},
+			"post": {
+				"operationId": "create_instance_nameplate",
+				"summary": "Create a custom member list nameplate style",
+				"tags": ["Instance"],
+				"responses": {
+					"201": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/NameplateDefinitionSchema"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Creates a new custom nameplate style (CSS gradient/animation, uploaded image/GIF, or video URL). Staff only.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreateNameplateRequest"}}}
+				}
+			}
+		},
+		"/instance/nameplates/import/elwey": {
+			"post": {
+				"operationId": "import_elwey_nameplates",
+				"summary": "Import nameplates catalog from elwey.fr",
+				"tags": ["Instance"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ImportNameplatesResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Fetches the latest nameplates catalog (WebM animations, static PNG fallbacks, categories, and palettes) from https://elwey.fr/api/collectibles and merges them idempotently into this instance catalog. Staff only.",
+				"security": [{"sessionToken": []}]
+			}
+		},
+		"/instance/nameplates/{nameplate_id}": {
+			"patch": {
+				"operationId": "update_instance_nameplate",
+				"summary": "Update a custom member list nameplate style",
+				"tags": ["Instance"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/NameplateDefinitionSchema"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Updates an existing custom nameplate style on this instance. Staff only.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "nameplate_id",
+						"in": "path",
+						"required": true,
+						"schema": {"$ref": "#/components/schemas/NameplateIdTypeInput"},
+						"description": "Identifier of the member list nameplate style"
+					}
+				],
+				"requestBody": {
+					"required": false,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UpdateNameplateRequest"}}}
+				}
+			},
+			"delete": {
+				"operationId": "delete_instance_nameplate",
+				"summary": "Delete a custom member list nameplate style",
+				"tags": ["Instance"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Deletes a custom nameplate style from this instance. Staff only.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "nameplate_id",
+						"in": "path",
+						"required": true,
+						"schema": {"$ref": "#/components/schemas/NameplateIdTypeInput"},
+						"description": "Identifier of the member list nameplate style"
+					}
+				]
+			}
+		},
 		"/instance/setup/account-identity": {
 			"put": {
 				"operationId": "set_instance_account_identity",
@@ -29930,6 +30205,10 @@
 						"anyOf": [{"$ref": "#/components/schemas/Int32Type"}, {"type": "null"}],
 						"description": "The dominant avatar color of the user as an integer"
 					},
+					"nameplate_id": {
+						"description": "The member list nameplate style ID selected by the user",
+						"anyOf": [{"$ref": "#/components/schemas/NameplateIdType"}, {"type": "null"}]
+					},
 					"bot": {"description": "Whether the user is a bot account", "type": "boolean"},
 					"system": {"description": "Whether the user is an official system user", "type": "boolean"},
 					"flags": {"$ref": "#/components/schemas/PublicUserFlags"},
@@ -30090,6 +30369,10 @@
 					"avatar_color": {
 						"anyOf": [{"$ref": "#/components/schemas/Int32Type"}, {"type": "null"}],
 						"description": "The dominant avatar color of the user as an integer"
+					},
+					"nameplate_id": {
+						"description": "The member list nameplate style ID selected by the user",
+						"anyOf": [{"$ref": "#/components/schemas/NameplateIdType"}, {"type": "null"}]
 					},
 					"bot": {"description": "Whether the user is a bot account", "type": "boolean"},
 					"system": {"description": "Whether the user is an official system user", "type": "boolean"},
@@ -33751,6 +34034,10 @@
 						"description": "Profile accent color as integer",
 						"anyOf": [{"$ref": "#/components/schemas/ColorType"}, {"type": "null"}]
 					},
+					"nameplate_id": {
+						"description": "Member list nameplate style ID, or null to clear",
+						"anyOf": [{"$ref": "#/components/schemas/NameplateIdTypeInput"}, {"type": "null"}]
+					},
 					"timezone": {
 						"description": "IANA timezone identifier saved for profile local time",
 						"type": ["string", "null"]
@@ -33834,6 +34121,10 @@
 					"avatar_color": {
 						"anyOf": [{"$ref": "#/components/schemas/Int32Type"}, {"type": "null"}],
 						"description": "The dominant avatar color of the user as an integer"
+					},
+					"nameplate_id": {
+						"description": "The member list nameplate style ID selected by the user",
+						"anyOf": [{"$ref": "#/components/schemas/NameplateIdType"}, {"type": "null"}]
 					},
 					"bot": {"description": "Whether the user is a bot account", "type": "boolean"},
 					"system": {"description": "Whether the user is an official system user", "type": "boolean"},
@@ -36774,6 +37065,184 @@
 				"required": ["mode", "tag_style"],
 				"additionalProperties": false
 			},
+			"NameplateIdTypeInput": {"description": "Identifier of the member list nameplate style", "type": "string"},
+			"UpdateNameplateRequest": {
+				"type": "object",
+				"properties": {
+					"name": {"type": "string"},
+					"category": {"type": "string"},
+					"kind": {"$ref": "#/components/schemas/NameplateKindSchema"},
+					"accent_color": {"anyOf": [{"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}, {"type": "null"}]},
+					"fade_mask": {"type": "boolean"},
+					"colors": {
+						"minItems": 2,
+						"maxItems": 4,
+						"type": "array",
+						"items": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}
+					},
+					"angle": {"type": "integer", "minimum": 0, "maximum": 360},
+					"animation": {"$ref": "#/components/schemas/NameplateAnimationSchema"},
+					"image": {"anyOf": [{"$ref": "#/components/schemas/Base64ImageType"}, {"type": "null"}]},
+					"asset_url": {"anyOf": [{"type": "string", "minLength": 1, "maxLength": 1024}, {"type": "null"}]},
+					"static_url": {"anyOf": [{"type": "string", "minLength": 1, "maxLength": 1024}, {"type": "null"}]},
+					"animated": {"type": "boolean"}
+				}
+			},
+			"NameplateDefinitionSchema": {
+				"type": "object",
+				"properties": {
+					"id": {"$ref": "#/components/schemas/NameplateIdType"},
+					"name": {
+						"description": "Display name of the nameplate style",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64
+					},
+					"category": {
+						"description": "Category label used to group nameplates",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 48
+					},
+					"kind": {
+						"description": "Rendering kind of the nameplate: css, image, or video",
+						"$ref": "#/components/schemas/NameplateKindSchema"
+					},
+					"builtin": {"type": "boolean", "description": "Whether this nameplate is built into the instance"},
+					"accent_color": {
+						"anyOf": [{"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}, {"type": "null"}],
+						"description": "Optional hex tint color rendered behind the nameplate"
+					},
+					"fade_mask": {
+						"type": "boolean",
+						"description": "Whether a soft directional fade mask is applied over the nameplate"
+					},
+					"colors": {
+						"description": "Gradient stops for CSS nameplates",
+						"minItems": 2,
+						"maxItems": 4,
+						"type": "array",
+						"items": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}
+					},
+					"angle": {
+						"description": "Gradient angle in degrees for CSS nameplates",
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 360
+					},
+					"animation": {
+						"description": "Animation preset for CSS nameplates",
+						"$ref": "#/components/schemas/NameplateAnimationSchema"
+					},
+					"asset_url": {
+						"description": "Resolved image or video URL",
+						"anyOf": [{"type": "string", "maxLength": 1024}, {"type": "null"}]
+					},
+					"static_url": {
+						"description": "Optional static fallback image URL for video nameplates",
+						"anyOf": [{"type": "string", "maxLength": 1024}, {"type": "null"}]
+					},
+					"animated": {"description": "Whether the nameplate asset is animated", "type": "boolean"},
+					"created_at": {"description": "ISO8601 creation timestamp for custom nameplates", "type": "string"}
+				},
+				"required": ["id", "name", "category", "kind", "builtin", "accent_color", "fade_mask"],
+				"additionalProperties": false
+			},
+			"ImportNameplatesResponse": {
+				"type": "object",
+				"properties": {
+					"imported": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991,
+						"description": "Number of new nameplates added from the source catalog"
+					},
+					"updated": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991,
+						"description": "Number of existing imported nameplates refreshed"
+					},
+					"total": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991,
+						"description": "Total number of custom nameplates stored after import"
+					},
+					"catalog": {
+						"description": "Updated full nameplate catalog",
+						"$ref": "#/components/schemas/NameplateCatalogResponse"
+					}
+				},
+				"required": ["imported", "updated", "total", "catalog"],
+				"additionalProperties": false
+			},
+			"CreateNameplateRequest": {
+				"type": "object",
+				"properties": {
+					"name": {"description": "Display name of the nameplate style", "type": "string"},
+					"category": {"default": "Custom", "description": "Category label used to group nameplates", "type": "string"},
+					"kind": {
+						"description": "Style kind: css, image, or video",
+						"$ref": "#/components/schemas/NameplateKindSchema"
+					},
+					"accent_color": {
+						"description": "Optional hex tint color like #38bdf8",
+						"anyOf": [{"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}, {"type": "null"}]
+					},
+					"fade_mask": {
+						"default": true,
+						"description": "Whether to fade the nameplate smoothly towards the username",
+						"type": "boolean"
+					},
+					"colors": {
+						"description": "Gradient colors for css kind",
+						"minItems": 2,
+						"maxItems": 4,
+						"type": "array",
+						"items": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}
+					},
+					"angle": {
+						"description": "Gradient angle in degrees for css kind",
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 360
+					},
+					"animation": {"description": "CSS animation style", "$ref": "#/components/schemas/NameplateAnimationSchema"},
+					"image": {
+						"description": "Base64 data URI for an uploaded PNG/GIF/WebP/APNG nameplate image",
+						"anyOf": [{"$ref": "#/components/schemas/Base64ImageType"}, {"type": "null"}]
+					},
+					"asset_url": {
+						"description": "External public URL for an image or WebM/MP4 video",
+						"anyOf": [{"type": "string", "minLength": 1, "maxLength": 1024}, {"type": "null"}]
+					},
+					"static_url": {
+						"description": "Optional static PNG/WebP fallback URL for videos",
+						"anyOf": [{"type": "string", "minLength": 1, "maxLength": 1024}, {"type": "null"}]
+					},
+					"animated": {"description": "Whether an external image asset is animated", "type": "boolean"}
+				},
+				"required": ["name", "kind"]
+			},
+			"NameplateCatalogResponse": {
+				"type": "object",
+				"properties": {
+					"version": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991,
+						"description": "Monotonic catalog revision for custom nameplates"
+					},
+					"nameplates": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/NameplateDefinitionSchema"},
+						"description": "All available built-in and custom nameplate styles"
+					}
+				},
+				"required": ["version", "nameplates"],
+				"additionalProperties": false
+			},
 			"CustomBadgeCursorType": {
 				"type": "string",
 				"pattern": "^[gu]-?[0-9]{1,19}$",
@@ -37287,6 +37756,10 @@
 						"description": "The accent color for the member guild profile as an integer",
 						"anyOf": [{"$ref": "#/components/schemas/ColorType"}, {"type": "null"}]
 					},
+					"nameplate_id": {
+						"description": "The guild-specific member list nameplate style ID, or null to clear",
+						"anyOf": [{"$ref": "#/components/schemas/NameplateIdTypeInput"}, {"type": "null"}]
+					},
 					"profile_flags": {
 						"anyOf": [
 							{
@@ -37342,6 +37815,10 @@
 					"accent_color": {
 						"description": "The accent colour of the member guild profile as an integer",
 						"anyOf": [{"$ref": "#/components/schemas/Int32Type"}, {"type": "null"}]
+					},
+					"nameplate_id": {
+						"description": "The guild-specific member list nameplate style ID",
+						"anyOf": [{"$ref": "#/components/schemas/NameplateIdType"}, {"type": "null"}]
 					},
 					"roles": {
 						"maxItems": 250,
@@ -37405,6 +37882,10 @@
 					"accent_color": {
 						"description": "The accent color for the member guild profile as an integer",
 						"anyOf": [{"$ref": "#/components/schemas/ColorType"}, {"type": "null"}]
+					},
+					"nameplate_id": {
+						"description": "The guild-specific member list nameplate style ID, or null to clear",
+						"anyOf": [{"$ref": "#/components/schemas/NameplateIdTypeInput"}, {"type": "null"}]
 					},
 					"profile_flags": {
 						"anyOf": [
@@ -42372,6 +42853,12 @@
 					{"name": "SPAMMER", "value": "64", "description": "User is flagged as a spammer"}
 				]
 			},
+			"NameplateIdType": {
+				"description": "Identifier of the member list nameplate style",
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 128
+			},
 			"RefreshedAttachmentUrl": {
 				"type": "object",
 				"properties": {
@@ -46275,7 +46762,8 @@
 				"format": "int32",
 				"x-bitflagValues": [
 					{"name": "AVATAR_UNSET", "value": "1", "description": "Guild member avatar is unset"},
-					{"name": "BANNER_UNSET", "value": "2", "description": "Guild member banner is unset"}
+					{"name": "BANNER_UNSET", "value": "2", "description": "Guild member banner is unset"},
+					{"name": "NAMEPLATE_UNSET", "value": "4", "description": "Guild member nameplate is unset"}
 				]
 			},
 			"GuildStickerWithUserResponse": {
@@ -46306,6 +46794,8 @@
 				"required": ["id", "name", "description", "tags", "animated", "nsfw", "user"],
 				"additionalProperties": false
 			},
+			"NameplateAnimationSchema": {"type": "string", "enum": ["none", "shimmer", "aurora", "pulse", "wave", "cyber"]},
+			"NameplateKindSchema": {"type": "string", "enum": ["css", "image", "video"]},
 			"GroupDmInviteResponse": {
 				"type": "object",
 				"properties": {

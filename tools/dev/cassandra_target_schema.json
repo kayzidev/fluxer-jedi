@@ -4622,6 +4622,10 @@
 					"type": "text"
 				},
 				{
+					"name": "nameplate_id",
+					"type": "text"
+				},
+				{
 					"name": "join_source_type",
 					"type": "int"
 				},
@@ -9177,6 +9181,10 @@
 				{
 					"name": "accent_color",
 					"type": "int"
+				},
+				{
+					"name": "nameplate_id",
+					"type": "text"
 				},
 				{
 					"name": "date_of_birth",

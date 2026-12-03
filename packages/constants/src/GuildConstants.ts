@@ -85,10 +85,12 @@ export const GuildOperationsDescriptions: Record<keyof typeof GuildOperations, s
 export const GuildMemberProfileFlags = {
 	AVATAR_UNSET: 1 << 0,
 	BANNER_UNSET: 1 << 1,
+	NAMEPLATE_UNSET: 1 << 2,
 } as const;
 export const GuildMemberProfileFlagsDescriptions: Record<keyof typeof GuildMemberProfileFlags, string> = {
 	AVATAR_UNSET: 'Guild member avatar is unset',
 	BANNER_UNSET: 'Guild member banner is unset',
+	NAMEPLATE_UNSET: 'Guild member nameplate is unset',
 };
 export const GuildExplicitContentFilterTypes = {
 	DISABLED: 0,

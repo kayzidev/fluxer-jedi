@@ -20,6 +20,7 @@ interface GuildProfilePatch {
 	bio?: string | null;
 	pronouns?: string | null;
 	accent_color?: number | null;
+	nameplate_id?: string | null;
 	nick?: string | null;
 	profile_flags?: number | null;
 	mention_flags?: number | null;
