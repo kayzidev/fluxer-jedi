@@ -118,6 +118,7 @@ fn carried_request(user: Int, session: scn.FakeSession) -> StartRequest {
       bot: False,
     ),
     custom_status: None,
+    activities: <<"[]":utf8>>,
     settings_invisible: False,
     guilds: id_set.empty(),
     targets: id_set.empty(),
@@ -125,12 +126,18 @@ fn carried_request(user: Int, session: scn.FakeSession) -> StartRequest {
     carried: Some(
       Carried(
         version: current_version,
-        last: Some(Published(shown, <<"null":utf8>>, <<"null":utf8>>)),
+        last: Some(Published(
+          shown,
+          <<"null":utf8>>,
+          <<"null":utf8>>,
+          <<"[]":utf8>>,
+        )),
         current: Some(event.status_changed(
           user:,
           version: current_version,
           display: shown,
           custom_status: <<"null":utf8>>,
+          activities: <<"[]":utf8>>,
           user_wire: raw_json.to_bits(scn.wire_for(user)),
         )),
         temporary_guilds: id_set.empty(),

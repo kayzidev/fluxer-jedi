@@ -843,6 +843,12 @@ export class NoopGatewayService implements IGatewayService {
 		return false;
 	}
 
+	async listActivePresenceUsers(): Promise<Array<UserID>> {
+		return [];
+	}
+
+	async setPresenceActivities(_userId: UserID, _activities: ReadonlyArray<unknown>): Promise<void> {}
+
 	async addTemporaryGuild(_params: {userId: UserID; guildId: GuildID}): Promise<void> {}
 
 	async removeTemporaryGuild(_params: {userId: UserID; guildId: GuildID}): Promise<void> {}

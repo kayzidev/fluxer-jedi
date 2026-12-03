@@ -3,7 +3,14 @@
 import {getStatusTypeLabel} from '@app/features/app/constants/AppConstants';
 import Authentication from '@app/features/auth/state/Authentication';
 import {UserTag} from '@app/features/channel/components/ChannelUserTag';
-import {CompactMemberCustomStatus} from '@app/features/channel/components/CompactMemberCustomStatus';
+import {
+	CompactMemberActivity,
+	resolveMemberListActivities,
+} from '@app/features/channel/components/CompactMemberActivity';
+import {
+	CompactMemberCustomStatus,
+	hasVisibleCompactMemberCustomStatus,
+} from '@app/features/channel/components/CompactMemberCustomStatus';
 import styles from '@app/features/channel/components/MemberListItem.module.css';
 import {PreloadableUserPopout} from '@app/features/channel/components/PreloadableUserPopout';
 import Guilds from '@app/features/guild/state/Guilds';
@@ -13,6 +20,7 @@ import {useMemberListPresence} from '@app/features/member/hooks/useMemberListPre
 import type {GuildMember} from '@app/features/member/models/GuildMember';
 import {NameplateLayer} from '@app/features/nameplates/components/NameplateLayer';
 import NameplateCatalog from '@app/features/nameplates/state/NameplateCatalog';
+import Presence from '@app/features/presence/state/Presence';
 import RollingTypingStore from '@app/features/typing/rolling/RollingTypingStore';
 import {GroupDMMemberContextMenu} from '@app/features/ui/action_menu/GroupDMContextMenu';
 import {GuildMemberContextMenu} from '@app/features/ui/action_menu/GuildMemberContextMenu';
@@ -193,6 +201,17 @@ export const MemberListItem: React.FC<MemberListItemProps> = observer((props) =>
 			size: MEMBER_AVATAR_SIZE * getAppRemScale(),
 		});
 	}, [guildId, guildMember, user]);
+	let effectiveCustomStatus: CustomStatus | null;
+	if (memberListCustomStatus !== undefined) {
+		effectiveCustomStatus = memberListCustomStatus;
+	} else if (isOfflineStatus(status)) {
+		effectiveCustomStatus = null;
+	} else {
+		effectiveCustomStatus = Presence.getCustomStatus(user.id);
+	}
+	const hasCustomStatus = hasVisibleCompactMemberCustomStatus(effectiveCustomStatus);
+	const memberActivities = resolveMemberListActivities({guildId, channelId, userId: user.id, status});
+	const primaryActivity = memberActivities[0] ?? null;
 	const nameContent = (
 		<span
 			ref={nameRef}
@@ -270,12 +289,30 @@ export const MemberListItem: React.FC<MemberListItemProps> = observer((props) =>
 									/>
 								)}
 							</div>
-							<CompactMemberCustomStatus
-								customStatus={memberListCustomStatus}
-								userId={user.id}
-								className={styles.memberCustomStatus}
-								data-flx="channel.member-list-item.member-custom-status"
-							/>
+							{hasCustomStatus && (
+								<div className={styles.statusRow} data-flx="channel.member-list-item.status-row">
+									<CompactMemberCustomStatus
+										customStatus={memberListCustomStatus}
+										userId={user.id}
+										className={styles.memberCustomStatus}
+										data-flx="channel.member-list-item.member-custom-status"
+									/>
+									{primaryActivity && (
+										<CompactMemberActivity
+											activity={primaryActivity}
+											iconOnly
+											data-flx="channel.member-list-item.compact-member-activity-icon"
+										/>
+									)}
+								</div>
+							)}
+							{!hasCustomStatus && primaryActivity && (
+								<CompactMemberActivity
+									activity={primaryActivity}
+									className={styles.memberCustomStatus}
+									data-flx="channel.member-list-item.compact-member-activity"
+								/>
+							)}
 							{status != null && (
 								<span className={styles.statusLabel} data-flx="channel.member-list-item.status-label">
 									{`, ${getStatusTypeLabel(i18n, status)}`}

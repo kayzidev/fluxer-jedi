@@ -142,4 +142,18 @@ export interface GatewayMentionSourcesPage {
 	nextCursor: string | null;
 }
 
+export interface GatewayActivity {
+	type: number;
+	name: string;
+	provider_id: string;
+	details?: string | null;
+	state?: string | null;
+	album?: string | null;
+	url?: string | null;
+	image_url?: string | null;
+	started_at?: number | null;
+	ends_at?: number | null;
+	viewer_count?: number | null;
+}
+
 export type IGatewayService = Omit<GatewayService, 'destroy'>;

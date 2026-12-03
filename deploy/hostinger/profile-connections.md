@@ -46,7 +46,7 @@ node deploy/hostinger/sync-connections.mjs --env-file deploy/hostinger/connectio
 | **ID** | `spotify` |
 | **NAME** | `Spotify` |
 | **KIND** | `OAuth 2.0` |
-| **SCOPE** | `user-read-private` |
+| **SCOPE** | `user-read-private user-read-currently-playing user-read-playback-state` |
 | **ISSUER URL** | *(laisser vide)* |
 | **AUTHORIZATION URL** | `https://accounts.spotify.com/authorize` |
 | **TOKEN URL** | `https://accounts.spotify.com/api/token` |
@@ -60,9 +60,9 @@ node deploy/hostinger/sync-connections.mjs --env-file deploy/hostinger/connectio
 | **ICON URL** | `https://open.spotifycdn.com/cdn/images/icons/Spotify_128.45316d66.png` |
 
 > [!TIP]
-> **Points d'attention Spotify** :
+> **Points d'attention Spotify (Rich Presence)** :
 > - En mode *Development*, Spotify limite la connexion aux comptes ajoutés dans *User Management* de l'app (jusqu'à 25 utilisateurs) tant qu'une demande *Extended Quota Mode* n'est pas validée.
-> - **Préparation Rich Presence** : plus tard, quand on ajoutera le stockage des `refresh_token` et le polling « Écoute actuellement », il faudra étendre `SCOPE` à `user-read-private user-read-currently-playing user-read-playback-state`.
+> - Les scopes `user-read-currently-playing user-read-playback-state` permettent à Fluxer Jedi de stocker les tokens chiffrés (AES-256-GCM) et d'afficher la Rich Presence « Écoute sur Spotify » en direct. Si un utilisateur avait déjà lié son compte avec l'ancien scope `user-read-private`, il doit simplement reconnecter Spotify une fois.
 
 ---
 
@@ -363,26 +363,42 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 
 ---
 
-## 2. Services Discord qui nécessitent du développement dédié
+## 2. Steam (OpenID 2.0 + Steam Web API — natif sur `fluxer-jedi`)
 
-Ces services **ne peuvent pas** être ajoutés via le formulaire OAuth 2.0 / OIDC standard :
+- **Clé Steam Web API** : https://steamcommunity.com/dev/apikey (domaine : `fluxer.kayzi.fr`)
+- **Preset 1-clic disponible** dans Admin → *Profile connections* → **Steam** (ou variable `STEAM_API_KEY` dans `connections.env`)
 
-| Service | Pourquoi ça bloque actuellement | Ce qu'il faut développer sur `fluxer-jedi` |
-| :--- | :--- | :--- |
-| **Steam** | Utilise **OpenID 2.0** (`https://steamcommunity.com/openid/login`), pas OAuth 2.0 ni OIDC. Aucun `access_token` n'est émis ; l'identité `steamid64` est renvoyée signée puis le pseudo se lit via la **Steam Web API**. | Ajouter un connecteur Steam OpenID 2.0 dans `fluxer_api/src/api/connection/` + clé API Steam (`https://steamcommunity.com/dev/apikey`) via `ISteamUser/GetPlayerSummaries/v2`. **Bonus** : cette même API renvoie `gameextrainfo` / `gameid` (jeu en cours) pour la future Rich Presence Steam. |
-| **Xbox Live** | L'OAuth Microsoft ne retourne pas le *Gamertag* Xbox directement : il faut enchaîner 2 échanges de jetons propriétaires (`user.auth.xboxlive.com` → `xsts.auth.xboxlive.com`). | Adaptateur dédié dans `fluxer_api` (chaîne MSA → XBL → XSTS). |
-| **Riot Games (LoL / Valorant)** | Riot Sign-On (RSO) est bien OIDC (`https://auth.riotgames.com`), mais **strictement réservé aux partenaires approuvés** (impossible de créer un client OAuth public librement). | Alternative communautaire : vérification par Riot ID + icône/code temporaire via Riot API standard (sans RSO). |
-| **PlayStation Network (PSN)** | Aucune API OAuth publique officielle ouverte aux instances auto-hébergées. | Pas d'intégration officielle possible sans API partenaire Sony. |
+| Champ du formulaire | Valeur exacte |
+| :--- | :--- |
+| **ID** | `steam` |
+| **NAME** | `Steam` |
+| **KIND** | `Steam (OpenID 2.0)` |
+| **SCOPE** | `openid` |
+| **AUTHORIZATION URL** | `https://steamcommunity.com/openid/login` |
+| **USER URL** | `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/` |
+| **CLIENT ID** | `steam` |
+| **CLIENT SECRET** | *(ta Steam Web API Key)* |
+| **PROFILE LINK** | `https://steamcommunity.com/profiles/{id}` |
+| **ICON URL** | `https://store.steampowered.com/public/shared/images/responsive/share_steam_logo.png` |
+
+> [!NOTE]
+> Pour que la Rich Presence Steam (« Joue à… ») s'affiche, le joueur doit avoir réglé la visibilité de ses « Détails du jeu » sur **Public** dans ses paramètres de confidentialité Steam.
 
 ---
 
-## 3. Ce qu'il faut anticiper avant de bâtir la Rich Presence
+## 3. Rich Presence active sur `fluxer-jedi`
 
-Aujourd'hui, [`OAuthConnectionService.ts`](../../fluxer_api/src/api/connection/OAuthConnectionService.ts) utilise le jeton OAuth **une seule fois** au moment du lien pour vérifier l'identité, puis ne conserve pas le `refresh_token` pour interroger l'activité en continu.
+Le worker `syncRichPresence` interroge automatiquement toutes les **20 secondes** l'activité des membres en ligne pour leurs connexions compatibles (sauf si l'utilisateur a désactivé **Afficher comme activité** dans **Paramètres → Connexions**) :
 
-Pour bâtir une vraie **Rich Presence** ensuite sur `fluxer-jedi`, il faudra :
+1. **Spotify (« Écoute sur Spotify »)** : tokens chiffrés (AES-256-GCM) + refresh automatique, pochette d'album via media proxy, barre de progression temps réel, bouton *Écouter sur Spotify*.
+2. **Twitch (« En live sur Twitch »)** : polling par lots (`/helix/streams`, jusqu'à 100 comptes par requête via App Access Token), miniature du stream, catégorie/jeu, compteur de viewers et bouton *Regarder sur Twitch*.
+3. **Steam (« Joue à… »)** : polling par lots (`GetPlayerSummaries/v2`, jusqu'à 100 SteamIDs par requête), jaquette du jeu, durée de session écoulée et bouton *Voir sur Steam*.
 
-1. **Spotify (« Écoute en ce moment »)** : sauvegarder `access_token` + `refresh_token` chiffrés (dans [`ConnectionCredentialRepository.ts`](../../fluxer_api/src/api/connection/ConnectionCredentialRepository.ts)), ajouter les scopes `user-read-currently-playing user-read-playback-state`, et poller `GET https://api.spotify.com/v1/me/player/currently-playing`.
-2. **Steam (« Joue à… »)** : implémenter le connecteur **Steam OpenID 2.0** + clé Steam Web API, puis poller `GetPlayerSummaries` (par lots jusqu'à 100 SteamIDs en une seule requête) pour lire `gameextrainfo` / `gameid` des membres en ligne.
-3. **Twitch / Kick (« En live »)** : utiliser les `id` déjà stockés par la connexion profil pour interroger `/helix/streams` (Twitch) ou `/public/v1/livestreams` (Kick) par lots côté serveur (avec un App Access Token, aucun refresh token utilisateur requis).
-4. **Détection locale de jeux (PC)** : côté app Desktop (`fluxer_desktop`) via scan des processus locaux / RPC local (comme Discord RPC).
+### Autres services non encore implémentés
+
+| Service | Raison |
+| :--- | :--- |
+| **Xbox Live** | Nécessite la chaîne d'échange propriétaire MSA → XBL → XSTS. |
+| **Riot Games (LoL / Valorant)** | Riot Sign-On (RSO) est réservé aux partenaires approuvés. |
+| **PlayStation Network (PSN)** | Aucune API OAuth publique officielle. |
+| **Détection locale PC (`fluxer_desktop`)** | À venir côté app Desktop (scan de processus / RPC local). |

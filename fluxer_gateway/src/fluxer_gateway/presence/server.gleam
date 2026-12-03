@@ -301,7 +301,7 @@ fn input_kind(input: Input(Monitor)) -> counters.InputKind {
     protocol.RepointSession(..) | protocol.Repoint(..) -> counters.RepointInput
     protocol.SessionDown(..) | protocol.Disconnect(..) ->
       counters.DisconnectInput
-    protocol.Update(..) -> counters.UpdateInput
+    protocol.Update(..) | protocol.SetActivities(..) -> counters.UpdateInput
     protocol.SubscribeTargets(..)
     | protocol.UnsubscribeTargets(..)
     | protocol.SubscribeAfterStart(..) -> counters.SubscriptionInput

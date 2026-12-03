@@ -163,6 +163,9 @@ function registerCronJobs(cron: CronScheduler, jobsStreamMaxAgeMs: number, kvCli
 		enabled: () =>
 			Config.voice.enabled && Boolean(Config.voice.stageRelayUrl) && Boolean(Config.voice.stageRelaySecret),
 	});
+	cron.upsert('syncRichPresence', 'syncRichPresence', {}, '*/20 * * * * *', {
+		ledger: false,
+	});
 	cron.upsert('syncDiscoveryIndex', 'syncDiscoveryIndex', {}, '0 */15 * * * *', {ledger: false});
 	if (Config.blocklistFeeds.enabled) {
 		cron.upsert('syncUrlBlocklists', 'syncUrlBlocklists', {}, '0 0 */6 * * *', {ledger: true});

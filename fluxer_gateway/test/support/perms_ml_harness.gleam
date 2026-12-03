@@ -257,6 +257,7 @@ pub fn status(user: Int, found: presence.Status) -> presence.Presence {
     mobile: False,
     afk: False,
     custom_status: None,
+    activities: None,
     wire: raw_json.wrap(<<wire:utf8>>),
   )
 }

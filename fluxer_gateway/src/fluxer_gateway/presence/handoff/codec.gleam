@@ -140,6 +140,7 @@ fn blob_v1(request: StartRequest) -> PresenceBlobV1 {
     user_id: request.user,
     profile: profile_v1(request.profile),
     custom_status: option.map(request.custom_status, custom_status_v1),
+    activities: request.activities,
     settings_invisible: request.settings_invisible,
     guilds: id_set.to_list(request.guilds),
     targets: id_set.to_list(request.targets),
@@ -159,6 +160,7 @@ fn start_request(wire: PresenceBlobV1) -> Result(StartRequest, String) {
     user: wire.user_id,
     profile:,
     custom_status: option.map(wire.custom_status, custom_status_of),
+    activities: wire.activities,
     settings_invisible: wire.settings_invisible,
     guilds: id_set.from_list(wire.guilds),
     targets: id_set.from_list(wire.targets),
@@ -178,6 +180,7 @@ fn carried_v1(carried: Carried) -> CarriedV1 {
         display: display.to_int(published.display),
         custom_status_key: published.custom_status_key,
         custom_status_wire: published.custom_status_wire,
+        activities_wire: published.activities_wire,
       )
     }),
     current: option.map(carried.current, event_v1),
@@ -245,6 +248,7 @@ fn published_of(wire: PublishedV1) -> Result(protocol.Published, String) {
     display: shown,
     custom_status_key: wire.custom_status_key,
     custom_status_wire: wire.custom_status_wire,
+    activities_wire: wire.activities_wire,
   )
 }
 
@@ -365,6 +369,7 @@ fn event_v1(found: PresenceEvent) -> EventV1 {
     version: version_v1(found.version),
     display: display.to_int(found.display),
     custom_status: found.custom_status,
+    activities: found.activities,
     user_wire: found.user_wire,
     wire: found.wire,
   )
@@ -383,6 +388,7 @@ fn event_of(wire: EventV1) -> Result(PresenceEvent, String) {
     version: version_of(wire.version),
     display: shown,
     custom_status: wire.custom_status,
+    activities: wire.activities,
     user_wire: wire.user_wire,
     wire: wire.wire,
     facts: Some(event.scan(wire.wire)),
@@ -588,6 +594,8 @@ fn inbox_v1(value: Input(a)) -> Result(InboxV1, Nil) {
         mobile:,
         custom_status: op_value_v1(custom_status),
       ))
+    protocol.SetActivities(activities) ->
+      Ok(wire_v1.SetActivitiesV1(activities:))
     protocol.SubscribeTargets(users) ->
       Ok(wire_v1.SubscribeTargetsV1(id_set.to_list(users)))
     protocol.UnsubscribeTargets(users) ->
@@ -674,6 +682,8 @@ fn input(wire: InboxV1) -> Result(Input(Nil), String) {
         custom_status: op_value_of(custom_status),
       )
     }
+    wire_v1.SetActivitiesV1(activities:) ->
+      Ok(protocol.SetActivities(activities:))
     wire_v1.SubscribeTargetsV1(users) ->
       Ok(protocol.SubscribeTargets(id_set.from_list(users)))
     wire_v1.UnsubscribeTargetsV1(users) ->
@@ -766,14 +776,16 @@ fn event_decoder() -> Decoder(EventV1) {
   use version <- decode.field(3, version_decoder())
   use display <- decode.field(4, decode.int)
   use custom_status <- decode.field(5, decode.bit_array)
-  use user_wire <- decode.field(6, decode.bit_array)
-  use wire <- decode.field(7, decode.bit_array)
+  use activities <- decode.field(6, decode.bit_array)
+  use user_wire <- decode.field(7, decode.bit_array)
+  use wire <- decode.field(8, decode.bit_array)
   decode.success(wire_v1.EventV1(
     user_updated:,
     user:,
     version:,
     display:,
     custom_status:,
+    activities:,
     user_wire:,
     wire:,
   ))
@@ -784,10 +796,12 @@ fn published_decoder() -> Decoder(PublishedV1) {
   use display <- decode.field(1, decode.int)
   use custom_status_key <- decode.field(2, decode.bit_array)
   use custom_status_wire <- decode.field(3, decode.bit_array)
+  use activities_wire <- decode.field(4, decode.bit_array)
   decode.success(wire_v1.PublishedV1(
     display:,
     custom_status_key:,
     custom_status_wire:,
+    activities_wire:,
   ))
 }
 
@@ -872,16 +886,18 @@ fn blob_decoder() -> Decoder(PresenceBlobV1) {
   use user_id <- decode.field(1, decode.int)
   use profile <- decode.field(2, profile_decoder())
   use custom_status <- decode.field(3, terms.option(custom_status_decoder()))
-  use settings_invisible <- decode.field(4, decode.bool)
-  use guilds <- decode.field(5, int_list())
-  use targets <- decode.field(6, int_list())
-  use push_max_entries <- decode.field(7, decode.int)
-  use push_max_bytes <- decode.field(8, decode.int)
-  use carried <- decode.field(9, terms.option(carried_decoder()))
+  use activities <- decode.field(4, decode.bit_array)
+  use settings_invisible <- decode.field(5, decode.bool)
+  use guilds <- decode.field(6, int_list())
+  use targets <- decode.field(7, int_list())
+  use push_max_entries <- decode.field(8, decode.int)
+  use push_max_bytes <- decode.field(9, decode.int)
+  use carried <- decode.field(10, terms.option(carried_decoder()))
   decode.success(wire_v1.PresenceBlobV1(
     user_id:,
     profile:,
     custom_status:,
+    activities:,
     settings_invisible:,
     guilds:,
     targets:,
@@ -1069,6 +1085,10 @@ fn tagged_inbox_decoder() -> Decoder(InboxV1) {
         mobile:,
         custom_status:,
       ))
+    }
+    "set_activities_v1" -> {
+      use activities <- decode.field(1, decode.bit_array)
+      decode.success(wire_v1.SetActivitiesV1(activities:))
     }
     "subscribe_targets_v1" -> {
       use users <- decode.field(1, int_list())

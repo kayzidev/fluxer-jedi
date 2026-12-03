@@ -19,6 +19,7 @@ pub opaque type Presence {
     mobile: Bool,
     afk: Bool,
     custom_status: Option(RawJson),
+    activities: Option(RawJson),
     wire: RawJson,
   )
 }
@@ -64,9 +65,10 @@ pub fn new(
   mobile mobile: Bool,
   afk afk: Bool,
   custom_status custom_status: Option(RawJson),
+  activities activities: Option(RawJson),
   wire wire: RawJson,
 ) -> Presence {
-  Presence(user:, status:, mobile:, afk:, custom_status:, wire:)
+  Presence(user:, status:, mobile:, afk:, custom_status:, activities:, wire:)
 }
 
 pub fn offline(user: UserId, wire: RawJson) -> Presence {
@@ -76,6 +78,7 @@ pub fn offline(user: UserId, wire: RawJson) -> Presence {
     mobile: False,
     afk: False,
     custom_status: None,
+    activities: None,
     wire:,
   )
 }
@@ -98,6 +101,10 @@ pub fn afk(presence: Presence) -> Bool {
 
 pub fn custom_status(presence: Presence) -> Option(RawJson) {
   presence.custom_status
+}
+
+pub fn activities(presence: Presence) -> Option(RawJson) {
+  presence.activities
 }
 
 pub fn wire(presence: Presence) -> RawJson {

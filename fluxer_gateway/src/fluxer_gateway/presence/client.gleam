@@ -86,6 +86,7 @@ fn start_request(request: SessionConnect) -> protocol.StartRequest {
     user: id.user_id_to_int(user.id(request.user)),
     profile: profile.from_user(request.user),
     custom_status: custom_status.initial(request.custom_status),
+    activities: <<"[]":utf8>>,
     settings_invisible: request.settings_invisible,
     guilds: id_set.from_list(list.map(request.guilds, id.guild_id_to_int)),
     targets: targets_of(request),

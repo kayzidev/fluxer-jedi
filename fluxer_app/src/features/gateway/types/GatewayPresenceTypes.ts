@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import type {GatewayActivityPayload} from '@app/features/presence/types/PresenceActivity';
 import type {GatewayCustomStatusPayload} from '@app/features/user/state/CustomStatus';
 import type {UserPartial} from '@fluxer/schema/src/domains/user/UserResponseSchemas';
 
@@ -10,6 +11,7 @@ export interface PresenceRecord {
 	readonly afk?: boolean;
 	readonly mobile?: boolean;
 	readonly custom_status?: GatewayCustomStatusPayload | null;
+	readonly activities?: ReadonlyArray<GatewayActivityPayload> | null;
 }
 
 export type Presence = PresenceRecord;

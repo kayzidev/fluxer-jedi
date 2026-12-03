@@ -108,6 +108,7 @@ pub opaque type State(monitor) {
     sessions: Sessions(monitor),
     settings_invisible: Bool,
     custom_status: Option(CustomStatus),
+    activities: BitArray,
     validation: Validation,
     generation: Int,
     expiry: Option(Int),
@@ -134,6 +135,8 @@ pub opaque type State(monitor) {
 }
 
 const json_null = <<"null":utf8>>
+
+const empty_activities = <<"[]":utf8>>
 
 fn noconnection_grace_ms() -> Int {
   durations.presence().state_noconnection_grace_ms
@@ -173,6 +176,7 @@ pub fn init(
       sessions: sessions.empty(),
       settings_invisible: request.settings_invisible,
       custom_status: request.custom_status,
+      activities: request.activities,
       validation: Idle,
       generation: 0,
       expiry: None,
@@ -301,6 +305,7 @@ fn while_moving(
     | protocol.SessionDown(..)
     | protocol.Disconnect(..)
     | protocol.Update(..)
+    | protocol.SetActivities(..)
     | protocol.SubscribeTargets(..)
     | protocol.UnsubscribeTargets(..)
     | protocol.Validated(..)
@@ -351,6 +356,7 @@ fn portable(state: State(a), input: Input(a)) -> Result(Input(b), Nil) {
       Ok(protocol.RepointSession(session, from))
     protocol.Update(session, status, afk, mobile, custom) ->
       Ok(protocol.Update(session, status, afk, mobile, custom))
+    protocol.SetActivities(activities) -> Ok(protocol.SetActivities(activities))
     protocol.SubscribeTargets(users) -> Ok(protocol.SubscribeTargets(users))
     protocol.UnsubscribeTargets(users) -> Ok(protocol.UnsubscribeTargets(users))
     protocol.UserDispatch(id, event, data, parsed) ->
@@ -378,6 +384,8 @@ fn dispatch(
       disconnect(state, session, owner, now_ms)
     protocol.Update(session, status, afk, mobile, custom) ->
       update(state, session, status, afk, mobile, custom, now_ms)
+    protocol.SetActivities(activities) ->
+      set_activities(state, activities, now_ms)
     protocol.SubscribeTargets(users) -> add_targets(state, users)
     protocol.UnsubscribeTargets(users) -> remove_targets(state, users)
     protocol.Foreign(incoming) -> foreign(state, incoming)
@@ -449,6 +457,7 @@ pub fn terminate(state: State(monitor)) -> List(Effect(monitor)) {
             version: version.next(state.version),
             display: display.offline(),
             custom_status: json_null,
+            activities: empty_activities,
             user_wire: profile.wire(state.profile),
           )),
         ]
@@ -578,6 +587,13 @@ fn visible_custom_status(
   }
 }
 
+fn visible_activities(state: State(monitor), shown: Display) -> BitArray {
+  case display.is_visible(shown) && !profile.restricted(state.profile) {
+    True -> state.activities
+    False -> empty_activities
+  }
+}
+
 fn publish(
   state: State(monitor),
   now_ms: Int,
@@ -588,7 +604,8 @@ fn publish(
     sessions.flatten(state.sessions, invisible: state.settings_invisible)
   let external = display.external(shown)
   let #(key, wire) = visible_custom_status(state, shown, now_ms)
-  let published = Published(external, key, wire)
+  let activities_wire = visible_activities(state, shown)
+  let published = Published(external, key, wire, activities_wire)
   let #(state, timer) = rearm(state, now_ms, fired)
   let #(state, sent) = case force || state.last != Some(published) {
     False -> #(state, [])
@@ -600,6 +617,7 @@ fn publish(
           version: next,
           display: external,
           custom_status: wire,
+          activities: activities_wire,
           user_wire: profile.wire(state.profile),
         )
       #(
@@ -616,6 +634,25 @@ fn publish(
   }
   let #(state, push) = push_eligibility(state)
   #(state, list.flatten([timer, sent, push]))
+}
+
+fn set_activities(
+  state: State(monitor),
+  activities: BitArray,
+  now_ms: Int,
+) -> #(State(monitor), List(Effect(monitor))) {
+  let changed = state.activities != activities
+  let #(state, effects) =
+    publish(State(..state, activities:), now_ms, False, False)
+  let self_notice = case changed, state.current {
+    True, Some(outgoing) ->
+      case frame(outgoing.user, outgoing.wire, event.facts(outgoing)) {
+        Ok(message) -> send_all(state, message)
+        Error(Nil) -> []
+      }
+    _, _ -> []
+  }
+  #(state, list.append(effects, self_notice))
 }
 
 fn rearm(
@@ -701,6 +738,14 @@ fn connect(
   }
   let wire = raw_json.to_bits(replace_wire(state))
   let #(state, published) = publish(state, now_ms, False, False)
+  let self_activities = case state.activities != empty_activities, state.current {
+    True, Some(outgoing) ->
+      case frame(outgoing.user, outgoing.wire, event.facts(outgoing)) {
+        Ok(message) -> send_to([request.session], message)
+        Error(Nil) -> []
+      }
+    _, _ -> []
+  }
   let #(state, snapshot) = request_snapshot(state, request.session)
   let #(state, doomed) = execute_doom(state, request.session, now_ms)
   #(
@@ -710,6 +755,7 @@ fn connect(
       first,
       [ReplyConnect(reply, ConnectReply(wire))],
       published,
+      self_activities,
       snapshot,
       doomed,
     ]),
@@ -1269,6 +1315,7 @@ fn user_update(
               version: next,
               display: published.display,
               custom_status: published.custom_status_wire,
+              activities: published.activities_wire,
               user_wire: profile.wire(change.profile),
             )
           #(
@@ -1702,6 +1749,7 @@ fn snapshot(state: State(monitor)) -> StartRequest {
     user: state.user,
     profile: state.profile,
     custom_status: state.custom_status,
+    activities: state.activities,
     settings_invisible: state.settings_invisible,
     guilds: state.guilds,
     targets: state.targets,

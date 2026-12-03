@@ -21,26 +21,35 @@ fn build_provider(form: &MultiValueForm, index: usize) -> Option<ConnectionProvi
     let id = field("id")?;
     let kind = field("kind").unwrap_or_else(|| "oidc".to_owned());
     let oidc = kind == "oidc";
+    let steam = kind == "steam";
     Some(ConnectionProviderUpdateRequest {
         name: field("name").unwrap_or_else(|| id.clone()),
         id,
         enabled: form.bool_value(&connection_provider_field(index, "enabled")),
         issuer: if oidc { field("issuer") } else { None },
         authorization_url: field("authorization_url"),
-        token_url: field("token_url"),
+        token_url: if steam { None } else { field("token_url") },
         userinfo_url: field("userinfo_url"),
-        client_id: field("client_id").unwrap_or_default(),
+        client_id: field("client_id").unwrap_or_else(|| {
+            if steam {
+                "steam".to_owned()
+            } else {
+                String::new()
+            }
+        }),
         client_secret: field("client_secret"),
         scope: field("scope").unwrap_or_else(|| {
             if oidc {
                 "openid profile".to_owned()
+            } else if steam {
+                "openid".to_owned()
             } else {
                 String::new()
             }
         }),
         name_claim: if oidc { field("name_claim") } else { None },
-        id_path: if oidc { None } else { field("id_path") },
-        name_path: if oidc { None } else { field("name_path") },
+        id_path: if oidc || steam { None } else { field("id_path") },
+        name_path: if oidc || steam { None } else { field("name_path") },
         profile_url_template: field("profile_url_template"),
         icon_url: field("icon_url"),
         kind,
@@ -129,5 +138,49 @@ mod tests {
         assert_eq!(providers[1].id_path.as_deref(), Some("data.0.id"));
         assert_eq!(providers[1].name_path.as_deref(), Some("data.0.login"));
         assert!(providers[1].enabled);
+    }
+
+    #[test]
+    fn steam_provider_applies_steam_defaults_and_clears_oauth2_fields() {
+        let body = [
+            "connection_provider_count=1",
+            "connection_provider_0_id=steam",
+            "connection_provider_0_name=Steam",
+            "connection_provider_0_kind=steam",
+            "connection_provider_0_authorization_url=https%3A%2F%2Fsteamcommunity.com%2Fopenid%2Flogin",
+            "connection_provider_0_token_url=https%3A%2F%2Fignored.example%2Ftoken",
+            "connection_provider_0_userinfo_url=https%3A%2F%2Fapi.steampowered.com%2FISteamUser%2FGetPlayerSummaries%2Fv2%2F",
+            "connection_provider_0_client_id=",
+            "connection_provider_0_client_secret=steam-web-api-key",
+            "connection_provider_0_scope=",
+            "connection_provider_0_id_path=ignored",
+            "connection_provider_0_name_path=ignored",
+            "connection_provider_0_profile_url_template=https%3A%2F%2Fsteamcommunity.com%2Fprofiles%2F%7Bid%7D",
+            "connection_provider_0_enabled=true",
+        ]
+        .join("&");
+        let form = MultiValueForm::parse(body.as_bytes());
+
+        let update = build_connection_providers_update(&form);
+        let providers = update
+            .integrations
+            .expect("integrations update")
+            .connection_providers
+            .expect("connection_providers list");
+
+        assert_eq!(providers.len(), 1);
+        assert_eq!(providers[0].id, "steam");
+        assert_eq!(providers[0].kind, "steam");
+        assert_eq!(providers[0].client_id, "steam");
+        assert_eq!(providers[0].scope, "openid");
+        assert_eq!(
+            providers[0].client_secret.as_deref(),
+            Some("steam-web-api-key")
+        );
+        assert_eq!(providers[0].issuer, None);
+        assert_eq!(providers[0].token_url, None);
+        assert_eq!(providers[0].id_path, None);
+        assert_eq!(providers[0].name_path, None);
+        assert!(providers[0].enabled);
     }
 }

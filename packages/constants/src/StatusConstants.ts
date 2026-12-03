@@ -28,3 +28,18 @@ export function isOfflineStatus(
 ): status is typeof StatusTypes.OFFLINE | typeof StatusTypes.INVISIBLE {
 	return status === StatusTypes.OFFLINE || status === StatusTypes.INVISIBLE;
 }
+
+export const ActivityTypes = {
+	PLAYING: 0,
+	STREAMING: 1,
+	LISTENING: 2,
+	WATCHING: 3,
+} as const;
+
+export type ActivityType = ValueOf<typeof ActivityTypes>;
+
+const ACTIVITY_TYPE_SET = new Set<number>(Object.values(ActivityTypes));
+
+export function isActivityType(value: unknown): value is ActivityType {
+	return typeof value === 'number' && ACTIVITY_TYPE_SET.has(value);
+}

@@ -40,6 +40,9 @@ export class ProviderExchangeError extends Error {
 export interface ProviderTokens {
 	id_token?: string;
 	access_token?: string;
+	refresh_token?: string;
+	expires_in?: number;
+	scope?: string;
 }
 
 export interface TokenClient {
@@ -226,17 +229,7 @@ async function requestTokens(
 	return {ok: true, tokens: parseTokenEndpointResponse(resp.headers.get('content-type'), rawBody)};
 }
 
-export async function exchangeAuthorizationCode(
-	client: TokenClient,
-	{code, codeVerifier, redirectUri}: {code: string; codeVerifier: string; redirectUri: string},
-): Promise<ProviderTokens> {
-	const params = {
-		grant_type: 'authorization_code',
-		code,
-		redirect_uri: redirectUri,
-		client_id: client.clientId,
-		code_verifier: codeVerifier,
-	};
+async function exchangeTokenGrant(client: TokenClient, params: Record<string, string>): Promise<ProviderTokens> {
 	const methods: Array<ClientAuthMethod | null> = client.clientSecret
 		? clientAuthMethodsToTry(client.tokenUrl, client.authMethods)
 		: [null];
@@ -268,6 +261,38 @@ export async function exchangeAuthorizationCode(
 		workingClientAuthMethods.set(client.tokenUrl, method);
 	}
 	return attempt.tokens;
+}
+
+export async function exchangeAuthorizationCode(
+	client: TokenClient,
+	{code, codeVerifier, redirectUri}: {code: string; codeVerifier: string; redirectUri: string},
+): Promise<ProviderTokens> {
+	return exchangeTokenGrant(client, {
+		grant_type: 'authorization_code',
+		code,
+		redirect_uri: redirectUri,
+		client_id: client.clientId,
+		code_verifier: codeVerifier,
+	});
+}
+
+export async function refreshAccessToken(client: TokenClient, refreshToken: string): Promise<ProviderTokens> {
+	return exchangeTokenGrant(client, {
+		grant_type: 'refresh_token',
+		refresh_token: refreshToken,
+		client_id: client.clientId,
+	});
+}
+
+export async function requestClientCredentialsToken(client: TokenClient, scope?: string): Promise<ProviderTokens> {
+	const params: Record<string, string> = {
+		grant_type: 'client_credentials',
+		client_id: client.clientId,
+	};
+	if (scope) {
+		params['scope'] = scope;
+	}
+	return exchangeTokenGrant(client, params);
 }
 
 export async function verifyIdToken({

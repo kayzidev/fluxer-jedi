@@ -10,6 +10,7 @@ import {
 	type CallCaller,
 	type CallData,
 	callCallerRpcParams,
+	type GatewayActivity,
 	type GatewayChannelMention,
 	type GatewayGuildMemoryStats,
 	type GatewayMentionSourcesPage,
@@ -1214,6 +1215,31 @@ export class GatewayService {
 			user_id: userId.toString(),
 		});
 		return result.has_active;
+	}
+
+	async listActivePresenceUsers(): Promise<Array<UserID>> {
+		const result = await this.call<{
+			user_ids: Array<string>;
+		}>('presence.list_active_users', {});
+		const users: Array<UserID> = [];
+		for (const raw of result.user_ids ?? []) {
+			try {
+				users.push(createUserID(BigInt(raw)));
+			} catch {
+				// Ignore malformed user IDs
+			}
+		}
+		return users;
+	}
+
+	async setPresenceActivities(userId: UserID, activities: ReadonlyArray<GatewayActivity>): Promise<void> {
+		if (userId === SYSTEM_USER_ID) {
+			return;
+		}
+		await this.call('presence.set_activities', {
+			user_id: userId.toString(),
+			activities,
+		});
 	}
 
 	async addTemporaryGuild({userId, guildId}: {userId: UserID; guildId: GuildID}): Promise<void> {

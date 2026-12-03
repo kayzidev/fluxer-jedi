@@ -39,6 +39,7 @@ pub type EventV1 {
     version: VersionV1,
     display: Int,
     custom_status: BitArray,
+    activities: BitArray,
     user_wire: BitArray,
     wire: BitArray,
   )
@@ -49,6 +50,7 @@ pub type PublishedV1 {
     display: Int,
     custom_status_key: BitArray,
     custom_status_wire: BitArray,
+    activities_wire: BitArray,
   )
 }
 
@@ -106,6 +108,7 @@ pub type PresenceBlobV1 {
     user_id: Int,
     profile: ProfileV1,
     custom_status: Option(CustomStatusV1),
+    activities: BitArray,
     settings_invisible: Bool,
     guilds: List(Int),
     targets: List(Int),
@@ -181,6 +184,7 @@ pub type InboxV1 {
     mobile: Bool,
     custom_status: OpValueV1,
   )
+  SetActivitiesV1(activities: BitArray)
   SubscribeTargetsV1(users: List(Int))
   UnsubscribeTargetsV1(users: List(Int))
   ForeignV1(event: EventV1)

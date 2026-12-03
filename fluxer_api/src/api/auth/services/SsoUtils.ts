@@ -65,6 +65,9 @@ export function parseTokenEndpointResponse(
 ): {
 	id_token?: string;
 	access_token?: string;
+	refresh_token?: string;
+	expires_in?: number;
+	scope?: string;
 } {
 	const contentType = contentTypeHeader?.toLowerCase() ?? '';
 	const raw = rawResponseBody;
@@ -73,15 +76,28 @@ export function parseTokenEndpointResponse(
 		if (!parsed) {
 			return {id_token: undefined, access_token: undefined};
 		}
+		const expiresInRaw = parsed['expires_in'];
+		const expiresIn =
+			typeof expiresInRaw === 'number' && Number.isFinite(expiresInRaw) && expiresInRaw > 0
+				? Math.floor(expiresInRaw)
+				: undefined;
 		return {
 			id_token: typeof parsed['id_token'] === 'string' ? parsed['id_token'] : undefined,
 			access_token: typeof parsed['access_token'] === 'string' ? parsed['access_token'] : undefined,
+			refresh_token: typeof parsed['refresh_token'] === 'string' ? parsed['refresh_token'] : undefined,
+			expires_in: expiresIn,
+			scope: typeof parsed['scope'] === 'string' ? parsed['scope'] : undefined,
 		};
 	}
 	const params = new URLSearchParams(raw);
+	const expiresInParam = params.get('expires_in');
+	const parsedExpiresIn = expiresInParam ? Number(expiresInParam) : Number.NaN;
 	return {
 		id_token: params.get('id_token') ?? undefined,
 		access_token: params.get('access_token') ?? undefined,
+		refresh_token: params.get('refresh_token') ?? undefined,
+		expires_in: Number.isFinite(parsedExpiresIn) && parsedExpiresIn > 0 ? Math.floor(parsedExpiresIn) : undefined,
+		scope: params.get('scope') ?? undefined,
 	};
 }
 

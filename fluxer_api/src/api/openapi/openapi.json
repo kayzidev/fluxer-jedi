@@ -48965,6 +48965,11 @@
 						"name": "MUTUAL_GUILDS",
 						"value": "4",
 						"description": "Allow members from mutual guilds to see this connection"
+					},
+					{
+						"name": "HIDE_ACTIVITY",
+						"value": "8",
+						"description": "Hide live Rich Presence activity from this connection"
 					}
 				]
 			},

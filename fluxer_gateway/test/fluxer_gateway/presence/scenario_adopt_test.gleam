@@ -45,6 +45,7 @@ fn carried_request(
       version: current_version,
       display: shown,
       custom_status: <<"null":utf8>>,
+      activities: <<"[]":utf8>>,
       user_wire:,
     )
   StartRequest(
@@ -57,6 +58,7 @@ fn carried_request(
       bot: False,
     ),
     custom_status: None,
+    activities: <<"[]":utf8>>,
     settings_invisible: False,
     guilds: id_set.empty(),
     targets: id_set.empty(),
@@ -64,7 +66,12 @@ fn carried_request(
     carried: Some(
       Carried(
         version: current_version,
-        last: Some(Published(shown, <<"null":utf8>>, <<"null":utf8>>)),
+        last: Some(Published(
+          shown,
+          <<"null":utf8>>,
+          <<"null":utf8>>,
+          <<"[]":utf8>>,
+        )),
         current: Some(current),
         temporary_guilds: id_set.from_list(temporary),
         push: push_buffer.new(),

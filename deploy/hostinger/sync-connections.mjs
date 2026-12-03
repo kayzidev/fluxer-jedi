@@ -16,7 +16,7 @@ const PROVIDER_PRESETS = [
 			id: 'spotify',
 			name: 'Spotify',
 			kind: 'oauth2',
-			scope: 'user-read-private',
+			scope: 'user-read-private user-read-currently-playing user-read-playback-state',
 			issuer: null,
 			authorization_url: 'https://accounts.spotify.com/authorize',
 			token_url: 'https://accounts.spotify.com/api/token',
@@ -46,6 +46,27 @@ const PROVIDER_PRESETS = [
 			name_path: 'data.0.login',
 			profile_url_template: 'https://twitch.tv/{name}',
 			icon_url: 'https://www.twitch.tv/apple-touch-icon.png',
+			enabled: true,
+		},
+	},
+	{
+		envPrefix: 'STEAM',
+		portal: 'https://steamcommunity.com/dev/apikey',
+		steamApiKeyOnly: true,
+		config: {
+			id: 'steam',
+			name: 'Steam',
+			kind: 'steam',
+			scope: 'openid',
+			issuer: null,
+			authorization_url: 'https://steamcommunity.com/openid/login',
+			token_url: null,
+			userinfo_url: 'https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/',
+			name_claim: null,
+			id_path: null,
+			name_path: null,
+			profile_url_template: 'https://steamcommunity.com/profiles/{id}',
+			icon_url: 'https://store.steampowered.com/public/shared/images/responsive/share_steam_logo.png',
 			enabled: true,
 		},
 	},
@@ -360,15 +381,24 @@ async function main() {
 			console.log(`- ${preset.config.name} (${preset.config.id})`);
 			console.log(`  Portail      : ${preset.portal}`);
 			console.log(`  Redirect URI : ${callbackUrlFor(baseUrl, preset.config.id)}`);
-			console.log(`  Variables    : ${preset.envPrefix}_CLIENT_ID / ${preset.envPrefix}_CLIENT_SECRET`);
+			const vars = preset.steamApiKeyOnly
+				? `${preset.envPrefix}_API_KEY`
+				: `${preset.envPrefix}_CLIENT_ID / ${preset.envPrefix}_CLIENT_SECRET`;
+			console.log(`  Variables    : ${vars}`);
 		}
 		return;
 	}
 
 	const selectedProviders = [];
 	for (const preset of PROVIDER_PRESETS) {
-		const clientId = env[`${preset.envPrefix}_CLIENT_ID`];
-		const clientSecret = env[`${preset.envPrefix}_CLIENT_SECRET`];
+		const clientId = preset.steamApiKeyOnly
+			? env[`${preset.envPrefix}_API_KEY`] || env[`${preset.envPrefix}_CLIENT_SECRET`]
+				? 'steam'
+				: ''
+			: env[`${preset.envPrefix}_CLIENT_ID`];
+		const clientSecret = preset.steamApiKeyOnly
+			? env[`${preset.envPrefix}_API_KEY`] || env[`${preset.envPrefix}_CLIENT_SECRET`]
+			: env[`${preset.envPrefix}_CLIENT_SECRET`];
 		if (!clientId) continue;
 		const iconOverride = env[`${preset.envPrefix}_ICON_URL`] || preset.config.icon_url;
 		const scopeOverride = env[`${preset.envPrefix}_SCOPE`] || preset.config.scope;

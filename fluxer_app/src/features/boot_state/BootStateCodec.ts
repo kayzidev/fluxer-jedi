@@ -78,6 +78,7 @@ export interface BootStateMemberRow {
 		readonly status?: string;
 		readonly mobile?: boolean;
 		readonly custom_status?: unknown;
+		readonly activities?: unknown;
 	} | null;
 }
 
