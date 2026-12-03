@@ -6,10 +6,31 @@ Ce document recense les paramètres exacts à renseigner dans **`https://fluxer.
 
 > [!NOTE]
 > **Comportement vérifié dans `fluxer_api`** ([`OAuthConnectionService.ts`](../../fluxer_api/src/api/connection/OAuthConnectionService.ts) & [`OidcClient.ts`](../../fluxer_api/src/api/auth/services/OidcClient.ts)) :
-> - **Callback URL générée automatiquement** après sauvegarde : `https://fluxer.kayzi.fr/api/v1/connections/oauth/<ID>/callback`
+> - **Callback URL générée automatiquement** après sauvegarde : `https://fluxer.kayzi.fr/api/connections/oauth/<ID>/callback`
 > - Fluxer envoie toujours **PKCE (`S256`)**, le header **`Accept: application/json`**, essaie automatiquement `client_secret_basic` puis `client_secret_post`, et inclut le header **`Client-Id: <client_id>`** sur l'appel `USER URL` (ce qui rend Twitch Helix compatible nativement).
 > - Les champs **`ACCOUNT ID PATH`** et **`ACCOUNT NAME PATH`** acceptent des chemins pointés avec index de tableau (ex. `data.0.id`, `items.0.snippet.title`).
 > - **`ICON URL`** est chargé via le media proxy Fluxer : utilise des URLs HTTPS stables en PNG (ex. icônes [Simple Icons](https://simpleicons.org/) en PNG ou tes propres PNG hébergés).
+
+---
+
+## 0. Remplissage automatique (recommandé — zéro copier-coller manuel)
+
+Au lieu de remplir les 13 champs un par un dans l'Admin UI :
+
+1. Crée une **Admin API Key** dans `https://fluxer.kayzi.fr/admin` (permissions `instance:config:view` et `instance:config:update`).
+2. Copie [`connections.env.example`](./connections.env.example) vers `deploy/hostinger/connections.env` (ignoré par git) et colle uniquement `FLUXER_ADMIN_KEY` + les couples `<PROVIDER>_CLIENT_ID` / `<PROVIDER>_CLIENT_SECRET` que tu veux activer.
+3. Lance la synchronisation (toutes les URLs, scopes, paths et templates de profil sont pré-remplis automatiquement et fusionnés avec les providers déjà présents) :
+
+```bash
+# Lister tous les presets + leurs Redirect URIs exactes :
+node deploy/hostinger/sync-connections.mjs --list
+
+# Simuler avant d'appliquer :
+node deploy/hostinger/sync-connections.mjs --env-file deploy/hostinger/connections.env --dry-run
+
+# Envoyer sur https://fluxer.kayzi.fr :
+node deploy/hostinger/sync-connections.mjs --env-file deploy/hostinger/connections.env
+```
 
 ---
 
@@ -18,7 +39,7 @@ Ce document recense les paramètres exacts à renseigner dans **`https://fluxer.
 ### 1.1 Spotify
 
 - **Portail développeur** : https://developer.spotify.com/dashboard → *Create app* → *Web API*
-- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/v1/connections/oauth/spotify/callback`
+- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/connections/oauth/spotify/callback`
 
 | Champ du formulaire | Valeur exacte |
 | :--- | :--- |
@@ -48,7 +69,7 @@ Ce document recense les paramètres exacts à renseigner dans **`https://fluxer.
 ### 1.2 Twitch
 
 - **Portail développeur** : https://dev.twitch.tv/console/apps → *Register Your Application* (Catégorie : *Chat Bot* ou *Website Integration*, Client Type : *Confidential*)
-- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/v1/connections/oauth/twitch/callback`
+- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/connections/oauth/twitch/callback`
 
 #### Option recommandée (`OAuth 2.0` via API Helix — fonctionne nativement grâce au header `Client-Id`)
 
@@ -79,7 +100,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 ### 1.3 GitHub
 
 - **Portail développeur** : https://github.com/settings/developers → *OAuth Apps* → *New OAuth App*
-- **Authorization callback URL** : `https://fluxer.kayzi.fr/api/v1/connections/oauth/github/callback`
+- **Authorization callback URL** : `https://fluxer.kayzi.fr/api/connections/oauth/github/callback`
 
 | Champ du formulaire | Valeur exacte |
 | :--- | :--- |
@@ -104,7 +125,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 ### 1.4 Discord
 
 - **Portail développeur** : https://discord.com/developers/applications → *New Application* → *OAuth2*
-- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/v1/connections/oauth/discord/callback`
+- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/connections/oauth/discord/callback`
 
 | Champ du formulaire | Valeur exacte |
 | :--- | :--- |
@@ -129,7 +150,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 ### 1.5 YouTube (via Google OAuth 2.0)
 
 - **Portail développeur** : https://console.cloud.google.com/apis/credentials → activer **YouTube Data API v3** → créer des identifiants **OAuth client ID** (*Web application*)
-- **Authorized redirect URI** : `https://fluxer.kayzi.fr/api/v1/connections/oauth/youtube/callback`
+- **Authorized redirect URI** : `https://fluxer.kayzi.fr/api/connections/oauth/youtube/callback`
 
 | Champ du formulaire | Valeur exacte |
 | :--- | :--- |
@@ -157,7 +178,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 ### 1.6 Kick
 
 - **Portail développeur** : https://kick.com/settings/developer → *Create App*
-- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/v1/connections/oauth/kick/callback`
+- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/connections/oauth/kick/callback`
 
 | Champ du formulaire | Valeur exacte |
 | :--- | :--- |
@@ -182,7 +203,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 ### 1.7 Battle.net (Blizzard)
 
 - **Portail développeur** : https://develop.battle.net/access/clients → *Create Client*
-- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/v1/connections/oauth/battlenet/callback`
+- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/connections/oauth/battlenet/callback`
 
 | Champ du formulaire | Valeur exacte |
 | :--- | :--- |
@@ -207,7 +228,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 ### 1.8 Reddit
 
 - **Portail développeur** : https://www.reddit.com/prefs/apps → *create another app* → type **`web app`**
-- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/v1/connections/oauth/reddit/callback`
+- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/connections/oauth/reddit/callback`
 
 | Champ du formulaire | Valeur exacte |
 | :--- | :--- |
@@ -232,7 +253,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 ### 1.9 X (Twitter)
 
 - **Portail développeur** : https://developer.x.com/en/portal/dashboard → *User authentication settings* → *OAuth 2.0* → *Web App (Confidential client)*
-- **Callback URI / Redirect URL** : `https://fluxer.kayzi.fr/api/v1/connections/oauth/x/callback`
+- **Callback URI / Redirect URL** : `https://fluxer.kayzi.fr/api/connections/oauth/x/callback`
 
 | Champ du formulaire | Valeur exacte |
 | :--- | :--- |
@@ -260,7 +281,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 ### 1.10 Epic Games
 
 - **Portail développeur** : https://dev.epicgames.com/portal → *Product → Epic Account Services → Clients*
-- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/v1/connections/oauth/epic/callback`
+- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/connections/oauth/epic/callback`
 
 | Champ du formulaire | Valeur exacte |
 | :--- | :--- |
@@ -288,7 +309,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 ### 1.11 GitLab
 
 - **Portail développeur** : https://gitlab.com/-/user_settings/applications
-- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/v1/connections/oauth/gitlab/callback`
+- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/connections/oauth/gitlab/callback`
 
 | Champ du formulaire | Valeur exacte |
 | :--- | :--- |
@@ -313,7 +334,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 ### 1.12 Patreon
 
 - **Portail développeur** : https://www.patreon.com/portal/registration/register-clients
-- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/v1/connections/oauth/patreon/callback`
+- **Redirect URI à enregistrer** : `https://fluxer.kayzi.fr/api/connections/oauth/patreon/callback`
 
 | Champ du formulaire | Valeur exacte |
 | :--- | :--- |
