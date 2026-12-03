@@ -32,6 +32,7 @@ import StreamerMode from '@app/features/streamer_mode/state/StreamerMode';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {modal} from '@app/features/ui/commands/ModalCommands';
+import {Switch} from '@app/features/ui/components/form/FormSwitch';
 import {BlueskyIcon} from '@app/features/ui/components/icons/BlueskyIcon';
 import {UnverifiedConnectionIcon} from '@app/features/ui/components/icons/UnverifiedConnectionIcon';
 import {VerifiedConnectionIcon} from '@app/features/ui/components/icons/VerifiedConnectionIcon';
@@ -45,7 +46,11 @@ import {
 	THIS_CONNECTION_HAS_BEEN_VERIFIED_DESCRIPTOR,
 	THIS_CONNECTION_HAS_NOT_BEEN_VERIFIED_DESCRIPTOR,
 } from '@app/features/user/utils/UserMessageDescriptors';
-import {ConnectionTypes} from '@fluxer/constants/src/ConnectionConstants';
+import {
+	ConnectionTypes,
+	ConnectionVisibilityFlags,
+	isRichPresenceProviderId,
+} from '@fluxer/constants/src/ConnectionConstants';
 import {msg, ph} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
 import {DotsSixVerticalIcon, GlobeSimpleIcon, PencilSimpleIcon, TrashIcon, UserListIcon} from '@phosphor-icons/react';
@@ -172,6 +177,28 @@ const ConnectionCard: React.FC<ConnectionCardProps> = observer(
 		);
 		const mergedRef = useMergeRefs([dropConnectorRef, cardRef]);
 		const unavailable = isConnectionUnavailable(connection);
+		const supportsRichPresence =
+			!unavailable && connection.type === ConnectionTypes.OAUTH && isRichPresenceProviderId(connection.providerId);
+		const activityEnabled =
+			(connection.visibilityFlags & ConnectionVisibilityFlags.HIDE_ACTIVITY) !==
+			ConnectionVisibilityFlags.HIDE_ACTIVITY;
+		const [updatingActivity, setUpdatingActivity] = useState(false);
+		const handleToggleActivity = useCallback(
+			async (enabled: boolean) => {
+				setUpdatingActivity(true);
+				try {
+					const nextFlags = enabled
+						? connection.visibilityFlags & ~ConnectionVisibilityFlags.HIDE_ACTIVITY
+						: connection.visibilityFlags | ConnectionVisibilityFlags.HIDE_ACTIVITY;
+					await ConnectionCommands.updateConnection(i18n, connection.type, connection.id, {
+						visibility_flags: nextFlags,
+					});
+				} finally {
+					setUpdatingActivity(false);
+				}
+			},
+			[i18n, connection.type, connection.id, connection.visibilityFlags],
+		);
 		return (
 			<div
 				ref={mergedRef}
@@ -183,95 +210,114 @@ const ConnectionCard: React.FC<ConnectionCardProps> = observer(
 				)}
 				data-flx="user.linked-accounts-tab.connection-card.card"
 			>
-				<div
-					ref={dragConnectorRef}
-					className={styles.cardDragHandle}
-					data-flx="user.linked-accounts-tab.connection-card.card-drag-handle"
-				>
-					<DotsSixVerticalIcon
-						size={remFromPx(20)}
-						weight="bold"
-						data-flx="user.linked-accounts-tab.connection-card.dots-six-vertical-icon"
-					/>
-				</div>
-				<Tooltip text={connectionLabel(i18n, connection)} data-flx="user.linked-accounts-tab.connection-card.tooltip">
+				<div className={styles.cardMain} data-flx="user.linked-accounts-tab.connection-card.card-main">
 					<div
-						className={styles.cardIconSquircle}
-						data-flx="user.linked-accounts-tab.connection-card.card-icon-squircle"
+						ref={dragConnectorRef}
+						className={styles.cardDragHandle}
+						data-flx="user.linked-accounts-tab.connection-card.card-drag-handle"
 					>
-						<ConnectionIcon
-							connection={connection}
-							size={20}
-							data-flx="user.linked-accounts-tab.connection-card.connection-icon"
+						<DotsSixVerticalIcon
+							size={remFromPx(20)}
+							weight="bold"
+							data-flx="user.linked-accounts-tab.connection-card.dots-six-vertical-icon"
 						/>
 					</div>
-				</Tooltip>
-				<div className={styles.cardInfo} data-flx="user.linked-accounts-tab.connection-card.card-info">
-					<div className={styles.cardNameRow} data-flx="user.linked-accounts-tab.connection-card.card-name-row">
-						<span className={styles.cardName} data-flx="user.linked-accounts-tab.connection-card.card-name">
-							{connection.name}
-						</span>
-						<Tooltip
-							text={
-								connection.verified
-									? i18n._(THIS_CONNECTION_HAS_BEEN_VERIFIED_DESCRIPTOR)
-									: i18n._(THIS_CONNECTION_HAS_NOT_BEEN_VERIFIED_DESCRIPTOR)
-							}
-							data-flx="user.linked-accounts-tab.connection-card.tooltip--2"
+					<Tooltip text={connectionLabel(i18n, connection)} data-flx="user.linked-accounts-tab.connection-card.tooltip">
+						<div
+							className={styles.cardIconSquircle}
+							data-flx="user.linked-accounts-tab.connection-card.card-icon-squircle"
 						>
-							<div
-								className={styles.verificationBadge}
-								data-flx="user.linked-accounts-tab.connection-card.verification-badge"
+							<ConnectionIcon
+								connection={connection}
+								size={20}
+								data-flx="user.linked-accounts-tab.connection-card.connection-icon"
+							/>
+						</div>
+					</Tooltip>
+					<div className={styles.cardInfo} data-flx="user.linked-accounts-tab.connection-card.card-info">
+						<div className={styles.cardNameRow} data-flx="user.linked-accounts-tab.connection-card.card-name-row">
+							<span className={styles.cardName} data-flx="user.linked-accounts-tab.connection-card.card-name">
+								{connection.name}
+							</span>
+							<Tooltip
+								text={
+									connection.verified
+										? i18n._(THIS_CONNECTION_HAS_BEEN_VERIFIED_DESCRIPTOR)
+										: i18n._(THIS_CONNECTION_HAS_NOT_BEEN_VERIFIED_DESCRIPTOR)
+								}
+								data-flx="user.linked-accounts-tab.connection-card.tooltip--2"
 							>
-								{connection.verified ? (
-									<VerifiedConnectionIcon
-										size={16}
-										data-flx="user.linked-accounts-tab.connection-card.verified-connection-icon"
-									/>
-								) : (
-									<UnverifiedConnectionIcon
-										size={16}
-										data-flx="user.linked-accounts-tab.connection-card.unverified-connection-icon"
-									/>
-								)}
-							</div>
-						</Tooltip>
+								<div
+									className={styles.verificationBadge}
+									data-flx="user.linked-accounts-tab.connection-card.verification-badge"
+								>
+									{connection.verified ? (
+										<VerifiedConnectionIcon
+											size={16}
+											data-flx="user.linked-accounts-tab.connection-card.verified-connection-icon"
+										/>
+									) : (
+										<UnverifiedConnectionIcon
+											size={16}
+											data-flx="user.linked-accounts-tab.connection-card.unverified-connection-icon"
+										/>
+									)}
+								</div>
+							</Tooltip>
+						</div>
+						{unavailable && (
+							<span className={styles.cardStatus} data-flx="user.linked-accounts-tab.connection-card.card-status">
+								{i18n._(UNAVAILABLE_CONNECTION_DESCRIPTOR)}
+							</span>
+						)}
 					</div>
-					{unavailable && (
-						<span className={styles.cardStatus} data-flx="user.linked-accounts-tab.connection-card.card-status">
-							{i18n._(UNAVAILABLE_CONNECTION_DESCRIPTOR)}
-						</span>
-					)}
-				</div>
-				<div className={styles.cardActions} data-flx="user.linked-accounts-tab.connection-card.card-actions">
-					{!unavailable && (
-						<Tooltip text={i18n._(EDIT_DESCRIPTOR)} data-flx="user.linked-accounts-tab.connection-card.tooltip--3">
+					<div className={styles.cardActions} data-flx="user.linked-accounts-tab.connection-card.card-actions">
+						{!unavailable && (
+							<Tooltip text={i18n._(EDIT_DESCRIPTOR)} data-flx="user.linked-accounts-tab.connection-card.tooltip--3">
+								<button
+									type="button"
+									className={styles.actionButton}
+									onClick={onEdit}
+									aria-label={i18n._(EDIT_DESCRIPTOR)}
+									data-flx="user.linked-accounts-tab.connection-card.action-button.edit"
+								>
+									<PencilSimpleIcon
+										size={remFromPx(16)}
+										data-flx="user.linked-accounts-tab.connection-card.pencil-simple-icon"
+									/>
+								</button>
+							</Tooltip>
+						)}
+						<Tooltip text={i18n._(REMOVE_DESCRIPTOR)} data-flx="user.linked-accounts-tab.connection-card.tooltip--4">
 							<button
 								type="button"
 								className={styles.actionButton}
-								onClick={onEdit}
-								aria-label={i18n._(EDIT_DESCRIPTOR)}
-								data-flx="user.linked-accounts-tab.connection-card.action-button.edit"
+								onClick={onDelete}
+								aria-label={i18n._(REMOVE_DESCRIPTOR)}
+								data-flx="user.linked-accounts-tab.connection-card.action-button.delete"
 							>
-								<PencilSimpleIcon
-									size={remFromPx(16)}
-									data-flx="user.linked-accounts-tab.connection-card.pencil-simple-icon"
-								/>
+								<TrashIcon size={remFromPx(16)} data-flx="user.linked-accounts-tab.connection-card.trash-icon" />
 							</button>
 						</Tooltip>
-					)}
-					<Tooltip text={i18n._(REMOVE_DESCRIPTOR)} data-flx="user.linked-accounts-tab.connection-card.tooltip--4">
-						<button
-							type="button"
-							className={styles.actionButton}
-							onClick={onDelete}
-							aria-label={i18n._(REMOVE_DESCRIPTOR)}
-							data-flx="user.linked-accounts-tab.connection-card.action-button.delete"
-						>
-							<TrashIcon size={remFromPx(16)} data-flx="user.linked-accounts-tab.connection-card.trash-icon" />
-						</button>
-					</Tooltip>
+					</div>
 				</div>
+				{supportsRichPresence && (
+					<div
+						className={styles.cardActivityToggle}
+						data-flx="user.linked-accounts-tab.connection-card.card-activity-toggle"
+					>
+						<Switch
+							compact
+							label={<Trans>Display as activity</Trans>}
+							value={activityEnabled}
+							disabled={updatingActivity}
+							onChange={(value) => {
+								void handleToggleActivity(value);
+							}}
+							data-flx="user.linked-accounts-tab.connection-card.activity-switch"
+						/>
+					</div>
+				)}
 			</div>
 		);
 	},

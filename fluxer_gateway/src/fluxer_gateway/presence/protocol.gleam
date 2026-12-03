@@ -38,6 +38,7 @@ pub type Published {
     display: Display,
     custom_status_key: BitArray,
     custom_status_wire: BitArray,
+    activities_wire: BitArray,
   )
 }
 
@@ -69,6 +70,7 @@ pub type StartRequest {
     user: Int,
     profile: Profile,
     custom_status: Option(CustomStatus),
+    activities: BitArray,
     settings_invisible: Bool,
     guilds: IdSet,
     targets: IdSet,
@@ -160,6 +162,7 @@ pub type Input(monitor) {
     mobile: Bool,
     custom_status: OpValue,
   )
+  SetActivities(activities: BitArray)
   SubscribeTargets(users: IdSet)
   UnsubscribeTargets(users: IdSet)
   Foreign(event: PresenceEvent)
@@ -235,6 +238,7 @@ pub fn retag(input: Input(a)) -> Result(Input(b), Nil) {
     RepointSession(session:, from:) -> Ok(RepointSession(session:, from:))
     Update(session:, status:, afk:, mobile:, custom_status:) ->
       Ok(Update(session:, status:, afk:, mobile:, custom_status:))
+    SetActivities(activities) -> Ok(SetActivities(activities))
     SubscribeTargets(users) -> Ok(SubscribeTargets(users))
     UnsubscribeTargets(users) -> Ok(UnsubscribeTargets(users))
     Foreign(event) -> Ok(Foreign(event))

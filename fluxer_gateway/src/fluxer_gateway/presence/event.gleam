@@ -22,6 +22,7 @@ pub type PresenceEvent {
     version: Version,
     display: Display,
     custom_status: BitArray,
+    activities: BitArray,
     user_wire: BitArray,
     wire: BitArray,
     facts: Option(DispatchFacts),
@@ -33,15 +34,17 @@ pub fn status_changed(
   version version: Version,
   display shown: Display,
   custom_status custom_status: BitArray,
+  activities activities: BitArray,
   user_wire user_wire: BitArray,
 ) -> PresenceEvent {
-  let wire = payload.status_wire(shown, custom_status, user_wire)
+  let wire = payload.status_wire(shown, custom_status, activities, user_wire)
   PresenceEvent(
     kind: StatusChanged,
     user:,
     version:,
     display: shown,
     custom_status:,
+    activities:,
     user_wire:,
     wire:,
     facts: Some(scan(wire)),
@@ -85,12 +88,17 @@ pub fn to_presence(event: PresenceEvent, user: UserId) -> Presence {
     <<"null":utf8>> -> None
     bytes -> Some(raw_json.wrap(bytes))
   }
+  let activities = case event.activities {
+    <<"[]":utf8>> | <<>> -> None
+    bytes -> Some(raw_json.wrap(bytes))
+  }
   presence.new(
     user:,
     status: display.status(shown),
     mobile: display.mobile(shown),
     afk: display.afk(shown),
     custom_status:,
+    activities:,
     wire: raw_json.wrap(event.wire),
   )
 }
@@ -102,6 +110,7 @@ pub type Row {
     wire: BitArray,
     user_wire: BitArray,
     custom_status: BitArray,
+    activities: BitArray,
     published_ms: Int,
   )
 }
@@ -113,6 +122,7 @@ pub fn row(event: PresenceEvent, published_ms published_ms: Int) -> Row {
     wire: event.wire,
     user_wire: event.user_wire,
     custom_status: event.custom_status,
+    activities: event.activities,
     published_ms:,
   )
 }
@@ -124,6 +134,7 @@ pub fn from_row(user: Int, row: Row) -> PresenceEvent {
     version: row.version,
     display: row.display,
     custom_status: row.custom_status,
+    activities: row.activities,
     user_wire: row.user_wire,
     wire: row.wire,
     facts: None,

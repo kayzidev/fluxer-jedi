@@ -44,6 +44,7 @@ import {ProfileCardContent} from '@app/features/user/components/profile/profile_
 import {ProfileCardFooter} from '@app/features/user/components/profile/profile_card/ProfileCardFooter';
 import {ProfileCardLayout} from '@app/features/user/components/profile/profile_card/ProfileCardLayout';
 import {ProfileCardUserInfo} from '@app/features/user/components/profile/profile_card/ProfileCardUserInfo';
+import {RichPresenceSection} from '@app/features/user/components/profile/RichPresenceSection';
 import {UserProfileLoadingSkeleton} from '@app/features/user/components/profile/UserProfileLoadingSkeleton';
 import {useProfileCardDisplayState} from '@app/features/user/components/profile/useProfileCardDisplayState';
 import {VoiceActivitySection} from '@app/features/user/components/profile/VoiceActivitySection';
@@ -337,6 +338,9 @@ export const UserProfilePopout: React.FC<UserProfilePopoutProps> = observer(
 						onNavigate={handleClosePopout}
 						data-flx="user.user-profile-popout.voice-activity-section"
 					/>
+				)}
+				{!isWebhook && (
+					<RichPresenceSection userId={user.id} data-flx="user.user-profile-popout.rich-presence-section" />
 				)}
 				{profile && (
 					<UserProfilePreviewBio

@@ -30,6 +30,7 @@ function readyPresenceRow(presence: PresenceRecord, guildIds: ReadonlyArray<stri
 	return {
 		status: presence.status ?? null,
 		customStatus: presence.custom_status ?? null,
+		activities: presence.activities ?? null,
 		afk: presence.afk ?? false,
 		mobile: presence.mobile ?? false,
 		guildIds: [...guildIds],
@@ -43,12 +44,13 @@ function updatedPresenceRow(
 ): SnapshotPresenceRow | null {
 	const status = presence.status === undefined ? prior?.status : presence.status;
 	const customStatus = presence.custom_status === undefined ? prior?.customStatus : presence.custom_status;
+	const activities = presence.activities === undefined ? (prior?.activities ?? null) : presence.activities;
 	const afk = presence.afk === undefined ? prior?.afk : presence.afk;
 	const mobile = presence.mobile === undefined ? prior?.mobile : presence.mobile;
 	if (status === undefined || customStatus === undefined || afk === undefined || mobile === undefined) {
 		return null;
 	}
-	return {status, customStatus, afk, mobile, guildIds: [...guildIds]};
+	return {status, customStatus, activities, afk, mobile, guildIds: [...guildIds]};
 }
 
 export class SnapshotUserReducer {

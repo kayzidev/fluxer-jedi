@@ -17,9 +17,12 @@ import {ConnectionInvalidTypeError} from '@app/api/connection/errors/ConnectionI
 import {ConnectionLimitReachedError} from '@app/api/connection/errors/ConnectionLimitReachedError';
 import {ConnectionNotFoundError} from '@app/api/connection/errors/ConnectionNotFoundError';
 import {ConnectionVerificationFailedError} from '@app/api/connection/errors/ConnectionVerificationFailedError';
+import {RichPresenceService} from '@app/api/connection/RichPresenceService';
 import type {RevisionedUserConnectionRow, UserConnectionRow} from '@app/api/database/types/ConnectionTypes';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import type {IUnfurlerService} from '@app/api/infrastructure/IUnfurlerService';
+import {Logger} from '@app/api/Logger';
+import {getInstanceConfigRepository} from '@app/api/middleware/ServiceSingletons';
 import {APIErrorCodes} from '@fluxer/constants/src/ApiErrorCodes';
 import {
 	type ConnectionType,
@@ -156,6 +159,17 @@ export class ConnectionService {
 		});
 	}
 
+	private triggerRichPresenceSync(userId: UserID): void {
+		try {
+			const service = new RichPresenceService(getInstanceConfigRepository(), this.gateway);
+			service.syncSingleUser(userId).catch((error: unknown) => {
+				Logger.debug({error, user_id: userId.toString()}, 'On-demand Rich Presence sync failed');
+			});
+		} catch (error) {
+			Logger.debug({error, user_id: userId.toString()}, 'Skipping on-demand Rich Presence sync');
+		}
+	}
+
 	async updateConnection(
 		userId: UserID,
 		connectionType: ConnectionType,
@@ -167,6 +181,9 @@ export class ConnectionService {
 		const updated = await this.repository.update(connection, patch);
 		if (!updated) return this.rejectSupersededConnection(connection);
 		await this.dispatchConnectionsUpdate(userId);
+		if (connectionType === ConnectionTypes.OAUTH && patch.visibility_flags !== undefined) {
+			this.triggerRichPresenceSync(userId);
+		}
 	}
 
 	async deleteConnection(userId: UserID, connectionType: ConnectionType, connectionId: string): Promise<void> {
@@ -174,6 +191,9 @@ export class ConnectionService {
 		const connection = await this.requireRevision(snapshot);
 		if (!(await this.repository.delete(connection))) return this.rejectSupersededConnection(connection);
 		await this.dispatchConnectionsUpdate(userId);
+		if (connectionType === ConnectionTypes.OAUTH) {
+			this.triggerRichPresenceSync(userId);
+		}
 	}
 
 	async reorderConnections(userId: UserID, connectionIds: Array<string>): Promise<void> {
@@ -207,8 +227,15 @@ export class ConnectionService {
 		});
 	}
 
-	async createOrUpdateOAuthConnection(userId: UserID, identifier: string, name: string): Promise<UserConnectionRow> {
-		return this.upsertVerifiedConnection({userId, type: ConnectionTypes.OAUTH, identifier, name});
+	async createOrUpdateOAuthConnection(
+		userId: UserID,
+		identifier: string,
+		name: string,
+		grantId?: string,
+	): Promise<UserConnectionRow> {
+		const row = await this.upsertVerifiedConnection({userId, type: ConnectionTypes.OAUTH, identifier, name, grantId});
+		this.triggerRichPresenceSync(userId);
+		return row;
 	}
 
 	private async upsertVerifiedConnection({
@@ -231,9 +258,10 @@ export class ConnectionService {
 		const now = new Date();
 		if (existing) {
 			const snapshot = await this.requireRevision(existing);
+			const nextGrantId = grantId ?? snapshot.oauth_grant_id ?? undefined;
 			const updated = await this.repository.update(snapshot, {
 				name,
-				oauth_grant_id: grantId,
+				oauth_grant_id: nextGrantId,
 				verified: true,
 				verified_at: snapshot.verified_at ?? now,
 				last_verified_at: now,

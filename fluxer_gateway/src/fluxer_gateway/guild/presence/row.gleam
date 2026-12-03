@@ -17,6 +17,7 @@ pub opaque type Row {
     mobile: Bool,
     afk: Bool,
     custom_status: Option(RawJson),
+    activities: Option(RawJson),
     user_wire: RawJson,
   )
 }
@@ -27,6 +28,7 @@ pub type Display {
     mobile: Bool,
     afk: Bool,
     custom_status: Option(BitArray),
+    activities: Option(BitArray),
   )
 }
 
@@ -38,11 +40,17 @@ pub fn from_presence(source: Presence, owner: Member) -> Row {
     _, True -> None
     _, False -> option.then(presence.custom_status(source), unexpired)
   }
+  let activities = case status, user.is_restricted(owner_user) {
+    presence.Offline, _ -> None
+    _, True -> None
+    _, False -> presence.activities(source)
+  }
   Row(
     status:,
     mobile: presence.mobile(source),
     afk: presence.afk(source),
     custom_status:,
+    activities:,
     user_wire: user.wire(owner_user),
   )
 }
@@ -81,6 +89,7 @@ pub fn display(row: Row) -> Display {
     mobile: row.mobile,
     afk: row.afk,
     custom_status: option.map(row.custom_status, raw_json.to_bits),
+    activities: option.map(row.activities, raw_json.to_bits),
   )
 }
 
@@ -91,6 +100,7 @@ pub fn presence_display(source: Presence) -> Display {
     mobile: presence.mobile(source),
     afk: presence.afk(source),
     custom_status: option.map(presence.custom_status(source), raw_json.to_bits),
+    activities: option.map(presence.activities(source), raw_json.to_bits),
   )
 }
 
@@ -100,6 +110,7 @@ pub fn offline_display() -> Display {
     mobile: False,
     afk: False,
     custom_status: None,
+    activities: None,
   )
 }
 
@@ -110,6 +121,7 @@ pub fn to_presence(row: Row, user: UserId) -> Presence {
     mobile: row.mobile,
     afk: row.afk,
     custom_status: row.custom_status,
+    activities: row.activities,
     wire: raw_json.null(),
   )
 }
@@ -138,6 +150,8 @@ pub fn list_relevant_change(old: Option(Row), new: Row) -> Bool {
       || old.mobile != new.mobile
       || option.map(old.custom_status, raw_json.to_bits)
       != option.map(new.custom_status, raw_json.to_bits)
+      || option.map(old.activities, raw_json.to_bits)
+      != option.map(new.activities, raw_json.to_bits)
       || raw_json.to_bits(old.user_wire) != raw_json.to_bits(new.user_wire)
   }
 }
@@ -149,6 +163,13 @@ fn fields(row: Row) -> List(#(String, Json)) {
     #("mobile", json.bool(row.mobile)),
     #("afk", json.bool(row.afk)),
     #("custom_status", json.nullable(row.custom_status, raw_json.to_json)),
+    #(
+      "activities",
+      case row.activities {
+        Some(raw) -> raw_json.to_json(raw)
+        None -> json.preprocessed_array([])
+      },
+    ),
   ]
 }
 

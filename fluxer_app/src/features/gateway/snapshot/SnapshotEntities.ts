@@ -4,6 +4,7 @@ import type {FavoriteMemeWire} from '@app/features/expressions/models/FavoriteMe
 import {SNAPSHOT_SCHEMA_EPOCH} from '@app/features/gateway/snapshot/SnapshotSchemaEpoch';
 import type {StateSnapshotEntries} from '@app/features/gateway/snapshot/SnapshotTypes';
 import type {VoiceState} from '@app/features/gateway/types/GatewayVoiceTypes';
+import type {GatewayActivityPayload} from '@app/features/presence/types/PresenceActivity';
 import type {RelationshipWire} from '@app/features/relationship/models/Relationship';
 import type {GatewayCustomStatusPayload} from '@app/features/user/state/CustomStatus';
 import type {GatewayGuildSettings} from '@app/features/user/state/UserGuildSettings';
@@ -198,6 +199,7 @@ export interface SnapshotReadStateRow {
 export interface SnapshotPresenceRow {
 	status: string | null;
 	customStatus: GatewayCustomStatusPayload | null;
+	activities?: ReadonlyArray<GatewayActivityPayload> | null;
 	afk: boolean;
 	mobile: boolean;
 	guildIds: Array<string>;

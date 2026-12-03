@@ -68,6 +68,7 @@ const LANE_CONFIG = {
 			'bulkDeleteMessagesForUsers',
 			'drainActivitySpool',
 			'syncStageRelays',
+			'syncRichPresence',
 			'liftExpiredGuildInvitePauses',
 			'endExpiredPlannedJoinWaves',
 			'restatePlannedJoinWaves',

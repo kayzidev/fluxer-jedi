@@ -20,6 +20,7 @@ fn online(user: Int) -> presence.Presence {
     mobile: False,
     afk: False,
     custom_status: None,
+    activities: None,
     wire: raw_json.wrap(<<"{\"status\":\"online\"}">>),
   )
 }

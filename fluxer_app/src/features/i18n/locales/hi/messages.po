@@ -1637,6 +1637,11 @@ msgstr "{count} × {price}, टैक्स सहित, एक बार भ�
 msgid "{count} imported messages found"
 msgstr ""
 
+#. Accessible label for Twitch viewer count on a Rich Presence card.
+#: src/features/user/components/profile/RichPresenceCard.tsx
+msgid "{count} viewers"
+msgstr ""
+
 #. Character counter next to the stage topic field. {count} is the current length and {max} the limit.
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "{count}/{max}"
@@ -1701,6 +1706,11 @@ msgstr "आपसे {duration} आगे"
 #: src/features/user/components/popouts/UserProfileShared.tsx
 msgid "{duration} behind you"
 msgstr "आपसे {duration} पीछे"
+
+#. Elapsed session timer on a user profile Rich Presence card. Preserve {duration}.
+#: src/features/user/components/profile/RichPresenceCard.tsx
+msgid "{duration} elapsed"
+msgstr ""
 
 #. Short gift length in the gift list, where every gift is Plutonium.
 #: src/features/gift/utils/GiftUtils.ts
@@ -14494,6 +14504,11 @@ msgstr "स्क्रीन"
 msgid "Display a visible focus indicator around the message input when focused"
 msgstr "फ़ोकस होने पर मैसेज इनपुट के चारों ओर साफ़ दिखने वाला फ़ोकस इंडिकेटर दिखाएँ"
 
+#: src/features/connection/components/modals/EditConnectionModal.tsx
+#: src/features/user/components/modals/tabs/LinkedAccountsTab.tsx
+msgid "Display as activity"
+msgstr ""
+
 #. Description text in the hdr tab.
 #: src/features/user/components/modals/tabs/appearance_tab/AppearanceTabHdrTab.tsx
 msgid "Display HDR images at full brightness and color range."
@@ -22539,9 +22554,29 @@ msgstr "एक्सप्लोर में लिस्टेड"
 msgid "Listen in"
 msgstr ""
 
+#. Action button label on a Spotify Rich Presence card.
+#: src/features/user/components/profile/RichPresenceCard.tsx
+msgid "Listen on Spotify"
+msgstr ""
+
 #. Status in the voice panel while you are in the audience of a stage.
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "Listening"
+msgstr ""
+
+#. Header on a user profile Rich Presence card for a generic music service.
+#: src/features/user/components/profile/RichPresenceCard.tsx
+msgid "Listening to {name}"
+msgstr ""
+
+#. Compact activity line in member list for a user listening to music. Keep concise.
+#: src/features/channel/components/CompactMemberActivity.tsx
+msgid "Listening to {target}"
+msgstr ""
+
+#. Header on a user profile Rich Presence card for Spotify playback.
+#: src/features/user/components/profile/RichPresenceCard.tsx
+msgid "Listening to Spotify"
 msgstr ""
 
 #. Short label in the markdown tab. Keep it concise.
@@ -28921,6 +28956,16 @@ msgstr "प्लेबैक स्पीड"
 msgid "Playback speed: {formattedRate}"
 msgstr "प्लेबैक स्पीड: {formattedRate}"
 
+#. Compact activity line in member list for a user playing a game. Keep concise.
+#: src/features/channel/components/CompactMemberActivity.tsx
+msgid "Playing {target}"
+msgstr ""
+
+#. Header on a user profile Rich Presence card for a game activity.
+#: src/features/user/components/profile/RichPresenceCard.tsx
+msgid "Playing a game"
+msgstr ""
+
 #. Description shown when an animation setting overrides reduced motion.
 #: src/features/user/components/modals/tabs/accessibility_tab/AnimationTab.tsx
 msgid "Playing despite reduced motion."
@@ -35210,6 +35255,10 @@ msgstr "इस कम्युनिटी में अपना ग्लो�
 msgid "Show your global profile banner in this community"
 msgstr "इस कम्युनिटी में अपना ग्लोबल प्रोफ़ाइल बैनर दिखाएँ"
 
+#: src/features/connection/components/modals/EditConnectionModal.tsx
+msgid "Show your live activity from this connection on your profile and in member lists"
+msgstr ""
+
 #. Description of the masking switch under the Visionary badge row in the "Badges" profile settings. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
 msgid "Show your Visionary as a regular subscription instead"
@@ -37171,10 +37220,25 @@ msgstr "स्ट्रीमर, वीडियो बनाने वाल�
 msgid "Streaming"
 msgstr "स्ट्रीमिंग"
 
+#. Compact activity line in member list for a user streaming live. Keep concise.
+#: src/features/channel/components/CompactMemberActivity.tsx
+msgid "Streaming {target}"
+msgstr ""
+
 #. Section header in the stream settings menu. Picks between Gaming / Screen share / Custom presets.
 #: src/features/voice/components/StreamSettingsMenuContent.tsx
 msgid "Streaming mode"
 msgstr "स्ट्रीमिंग मोड"
+
+#. Header on a user profile Rich Presence card for a generic livestream.
+#: src/features/user/components/profile/RichPresenceCard.tsx
+msgid "Streaming on {name}"
+msgstr ""
+
+#. Header on a user profile Rich Presence card for a Twitch livestream.
+#: src/features/user/components/profile/RichPresenceCard.tsx
+msgid "Streaming on Twitch"
+msgstr ""
 
 #. Settings section label. Also used as a search synonym in the settings search bar.
 #: src/features/user/utils/UserMessageDescriptors.ts
@@ -43461,6 +43525,11 @@ msgstr "रखरखाव का विवरण देखें"
 msgid "View member profile for {displayName}"
 msgstr "{displayName} की प्रोफ़ाइल देखें"
 
+#. Action button label on a Steam Rich Presence card.
+#: src/features/user/components/profile/RichPresenceCard.tsx
+msgid "View on Steam"
+msgstr ""
+
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/AccountSecurityIndex.ts
 msgid "View or regenerate backup codes"
@@ -43924,6 +43993,11 @@ msgstr "वॉशिंगटन"
 msgid "Watch"
 msgstr "देखें"
 
+#. Action button label on a Twitch Rich Presence card.
+#: src/features/user/components/profile/RichPresenceCard.tsx
+msgid "Watch on Twitch"
+msgstr ""
+
 #. Voice action label that starts watching a remote screen share.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Watch stream"
@@ -43934,10 +44008,20 @@ msgstr "स्ट्रीम देखें"
 msgid "Watching"
 msgstr "देख रहा है"
 
+#. Header on a user profile Rich Presence card for a watching activity.
+#: src/features/user/components/profile/RichPresenceCard.tsx
+msgid "Watching {name}"
+msgstr ""
+
 #. Shown for a watched theme folder in Settings > Themes on the desktop app. {path} is the full path of the folder. New, changed, renamed and deleted CSS files in it update the themes.
 #: src/features/theme_settings/components/YourThemesSection.tsx
 msgid "Watching {path}"
 msgstr "{path} पर नज़र रखी जा रही है"
+
+#. Compact activity line in member list for a user watching something. Keep concise.
+#: src/features/channel/components/CompactMemberActivity.tsx
+msgid "Watching {target}"
+msgstr ""
 
 #. Title on a remote screen-share tile when loading the watched stream failed.
 #: src/features/voice/components/voice_participant_tile/shared.ts

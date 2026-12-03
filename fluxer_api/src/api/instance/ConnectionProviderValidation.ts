@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {connectionProviderFingerprint, type StoredConnectionProvider} from '@app/api/connection/ConnectionProviders';
+import {
+	connectionProviderFingerprint,
+	STEAM_OPENID_URL,
+	STEAM_PLAYER_SUMMARIES_URL,
+	type StoredConnectionProvider,
+} from '@app/api/connection/ConnectionProviders';
 import {isDisplayableLabel, isHttpsSsoUrl, validateSsoPublicOutboundUrl} from '@app/api/instance/SsoConfigValidation';
 import {InputValidationError} from '@fluxer/errors/src/domains/core/InputValidationError';
 import type {ConnectionProviderUpdate} from '@fluxer/schema/src/domains/admin/AdminSchemas';
@@ -73,6 +78,28 @@ async function validateProvider(
 		});
 	if (!isDisplayableLabel(provider.name)) {
 		throw InputValidationError.create(field('name'), 'The name has characters that cannot be shown');
+	}
+	if (provider.kind === 'steam') {
+		return {
+			id: provider.id,
+			name: provider.name,
+			enabled: provider.enabled,
+			kind: 'steam',
+			issuer: null,
+			authorization_url: (await url('authorization_url', false)) ?? STEAM_OPENID_URL,
+			token_url: null,
+			userinfo_url: (await url('userinfo_url', false)) ?? STEAM_PLAYER_SUMMARIES_URL,
+			client_id: provider.client_id || 'steam',
+			client_secret: provider.client_secret,
+			scope: 'openid',
+			name_claim: null,
+			id_path: null,
+			name_path: null,
+			profile_url_template:
+				validateProfileUrlTemplate(provider.profile_url_template, field('profile_url_template')) ??
+				'https://steamcommunity.com/profiles/{id}',
+			icon_url: validateIconUrl(provider.icon_url, field('icon_url')),
+		};
 	}
 	const scopes = provider.scope.split(/\s+/).filter(Boolean);
 	const oidc = provider.kind === 'oidc';

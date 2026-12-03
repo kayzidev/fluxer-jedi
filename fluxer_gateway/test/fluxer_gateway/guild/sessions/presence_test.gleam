@@ -56,6 +56,7 @@ fn watched_online(state: GuildState, user: Int) -> GuildState {
         mobile: False,
         afk: False,
         custom_status: None,
+        activities: None,
         wire: raw_json.null(),
       ),
       owner,

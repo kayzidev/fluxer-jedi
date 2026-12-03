@@ -9,7 +9,11 @@ import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {Switch} from '@app/features/ui/components/form/FormSwitch';
 import {WarningAlert} from '@app/features/ui/warning_alert/WarningAlert';
 import UserSettings from '@app/features/user/state/UserSettings';
-import {ConnectionVisibilityFlags} from '@fluxer/constants/src/ConnectionConstants';
+import {
+	ConnectionTypes,
+	ConnectionVisibilityFlags,
+	isRichPresenceProviderId,
+} from '@fluxer/constants/src/ConnectionConstants';
 import {ProfilePrivacyLevels} from '@fluxer/constants/src/UserConstants';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
@@ -31,6 +35,8 @@ export const EditConnectionModal = observer(({connection}: Props) => {
 	const [submitting, setSubmitting] = useState(false);
 	const hasFlag = useCallback((flag: number) => (visibilityFlags & flag) === flag, [visibilityFlags]);
 	const everyoneEnabled = (visibilityFlags & ConnectionVisibilityFlags.EVERYONE) === ConnectionVisibilityFlags.EVERYONE;
+	const supportsRichPresence =
+		connection.type === ConnectionTypes.OAUTH && isRichPresenceProviderId(connection.providerId);
 	const profilePrivacy = UserSettings.profilePrivacy;
 	const profilePrivacyLimited =
 		profilePrivacy === ProfilePrivacyLevels.SMALL_GUILDS_ONLY || profilePrivacy === ProfilePrivacyLevels.FRIENDS_ONLY;
@@ -98,6 +104,17 @@ export const EditConnectionModal = observer(({connection}: Props) => {
 						disabled={everyoneEnabled}
 						data-flx="connection.edit-connection-modal.switch.toggle--3"
 					/>
+					{supportsRichPresence && (
+						<Switch
+							label={<Trans>Display as activity</Trans>}
+							description={
+								<Trans>Show your live activity from this connection on your profile and in member lists</Trans>
+							}
+							value={!hasFlag(ConnectionVisibilityFlags.HIDE_ACTIVITY)}
+							onChange={(value) => handleToggle(ConnectionVisibilityFlags.HIDE_ACTIVITY, !value)}
+							data-flx="connection.edit-connection-modal.switch.toggle-activity"
+						/>
+					)}
 				</Modal.ContentLayout>
 			</Modal.Content>
 			<Modal.Footer data-flx="connection.edit-connection-modal.modal-footer">

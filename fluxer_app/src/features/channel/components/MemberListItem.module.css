@@ -87,6 +87,13 @@
 	max-height: var(--member-list-item-name-line-height);
 }
 
+.statusRow {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	max-width: 100%;
+}
+
 .memberCustomStatus {
 	max-width: 100%;
 	color: color-mix(in srgb, var(--text-primary-muted) 85%, transparent);

@@ -21,7 +21,11 @@ pub fn connection_provider_field(index: usize, name: &str) -> String {
     format!("connection_provider_{index}_{name}")
 }
 
-const KIND_CHOICES: &[(&str, &str)] = &[("oidc", "OpenID Connect"), ("oauth2", "OAuth 2.0")];
+const KIND_CHOICES: &[(&str, &str)] = &[
+    ("oidc", "OpenID Connect"),
+    ("oauth2", "OAuth 2.0"),
+    ("steam", "Steam (OpenID 2.0)"),
+];
 
 struct ConnectionProviderPreset {
     id: &'static str,
@@ -45,7 +49,7 @@ const PROVIDER_PRESETS: &[ConnectionProviderPreset] = &[
         id: "spotify",
         name: "Spotify",
         kind: "oauth2",
-        scope: "user-read-private",
+        scope: "user-read-private user-read-currently-playing user-read-playback-state",
         issuer: "",
         authorization_url: "https://accounts.spotify.com/authorize",
         token_url: "https://accounts.spotify.com/api/token",
@@ -72,6 +76,22 @@ const PROVIDER_PRESETS: &[ConnectionProviderPreset] = &[
         profile_url_template: "https://twitch.tv/{name}",
         icon_url: "https://www.twitch.tv/apple-touch-icon.png",
         portal_url: "https://dev.twitch.tv/console/apps",
+    },
+    ConnectionProviderPreset {
+        id: "steam",
+        name: "Steam",
+        kind: "steam",
+        scope: "openid",
+        issuer: "",
+        authorization_url: "https://steamcommunity.com/openid/login",
+        token_url: "",
+        userinfo_url: "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/",
+        name_claim: "",
+        id_path: "",
+        name_path: "",
+        profile_url_template: "https://steamcommunity.com/profiles/{id}",
+        icon_url: "https://store.steampowered.com/public/shared/images/responsive/share_steam_logo.png",
+        portal_url: "https://steamcommunity.com/dev/apikey",
     },
     ConnectionProviderPreset {
         id: "github",
@@ -276,7 +296,7 @@ const CONNECTION_PRESETS_SCRIPT: &str = r#"
 		});
 	}
 
-	function updateHelper(root, presetName, id, portalUrl) {
+	function updateHelper(root, presetName, id, portalUrl, presetKind) {
 		var helper = root.querySelector('[data-connection-preset-helper="true"]');
 		var resetBtn = root.querySelector('[data-connection-preset-reset="true"]');
 		if (!helper) return;
@@ -288,9 +308,14 @@ const CONNECTION_PRESETS_SCRIPT: &str = r#"
 		}
 		var status = helper.querySelector('[data-connection-preset-status="true"]');
 		if (status) {
-			status.textContent = presetName
-				? presetName + ' pre-filled — paste Client ID and Client secret below, then save. Existing providers above are kept.'
-				: 'Register this callback URL at the provider before saving. Existing providers above are kept.';
+			if (presetKind === 'steam') {
+				status.textContent =
+					'Steam pre-filled — paste your Steam Web API Key into Client secret below, then save. Existing providers above are kept.';
+			} else {
+				status.textContent = presetName
+					? presetName + ' pre-filled — paste Client ID and Client secret below, then save. Existing providers above are kept.'
+					: 'Register this callback URL at the provider before saving. Existing providers above are kept.';
+			}
 		}
 		var portal = helper.querySelector('[data-connection-preset-portal="true"]');
 		if (portal) {
@@ -320,9 +345,10 @@ const CONNECTION_PRESETS_SCRIPT: &str = r#"
 			if (!form || index === null) return;
 
 			var d = presetBtn.dataset;
+			var kind = d.presetKind || 'oauth2';
 			setFieldValue(form, index, 'id', d.presetId);
 			setFieldValue(form, index, 'name', d.presetName);
-			setFieldValue(form, index, 'kind', d.presetKind || 'oauth2');
+			setFieldValue(form, index, 'kind', kind);
 			setFieldValue(form, index, 'scope', d.presetScope);
 			setFieldValue(form, index, 'issuer', d.presetIssuer);
 			setFieldValue(form, index, 'authorization_url', d.presetAuthorizationUrl);
@@ -333,19 +359,19 @@ const CONNECTION_PRESETS_SCRIPT: &str = r#"
 			setFieldValue(form, index, 'name_path', d.presetNamePath);
 			setFieldValue(form, index, 'profile_url_template', d.presetProfileUrlTemplate);
 			setFieldValue(form, index, 'icon_url', d.presetIconUrl);
-			setFieldValue(form, index, 'client_id', '');
+			setFieldValue(form, index, 'client_id', kind === 'steam' ? 'steam' : '');
 			setFieldValue(form, index, 'client_secret', '');
 
 			var enabledBox = findField(form, index, 'enabled');
 			if (enabledBox && enabledBox.type === 'checkbox') enabledBox.checked = true;
 
 			setActivePill(root, presetBtn);
-			updateHelper(root, d.presetName, d.presetId, d.presetPortalUrl);
+			updateHelper(root, d.presetName, d.presetId, d.presetPortalUrl, kind);
 
-			var clientIdInput = findField(form, index, 'client_id');
-			if (clientIdInput) {
-				clientIdInput.focus();
-				clientIdInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			var focusTarget = findField(form, index, kind === 'steam' ? 'client_secret' : 'client_id');
+			if (focusTarget) {
+				focusTarget.focus();
+				focusTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
 			}
 			return;
 		}
@@ -871,8 +897,8 @@ mod tests {
     }
 
     #[test]
-    fn all_twelve_presets_have_unique_ids_and_valid_endpoints() {
-        assert_eq!(PROVIDER_PRESETS.len(), 12);
+    fn all_presets_have_unique_ids_and_valid_endpoints() {
+        assert_eq!(PROVIDER_PRESETS.len(), 13);
         let mut ids = std::collections::HashSet::new();
         for preset in PROVIDER_PRESETS {
             assert!(ids.insert(preset.id), "duplicate preset id: {}", preset.id);
@@ -885,6 +911,8 @@ mod tests {
             if preset.kind == "oidc" {
                 assert!(preset.issuer.starts_with("https://"));
                 assert!(preset.scope.split_whitespace().any(|s| s == "openid"));
+            } else if preset.kind == "steam" {
+                assert!(preset.token_url.is_empty());
             } else {
                 assert_eq!(preset.kind, "oauth2");
                 assert!(preset.authorization_url.starts_with("https://"));

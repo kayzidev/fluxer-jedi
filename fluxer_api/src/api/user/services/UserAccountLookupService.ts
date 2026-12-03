@@ -18,6 +18,7 @@ import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import {isUsernameTaken} from '@app/api/user/UniqueUsernames';
 import {hasFixedDiscriminator} from '@app/api/user/UserTag';
 import {ChannelTypes} from '@fluxer/constants/src/ChannelConstants';
+import {CONNECTION_PROFILE_VISIBILITY_MASK} from '@fluxer/constants/src/ConnectionConstants';
 import {
 	ProfileFieldPrivacyFlags,
 	ProfilePrivacyLevels,
@@ -289,7 +290,7 @@ export class UserAccountLookupService {
 			(connection) =>
 				connection.verified &&
 				isConnectionAvailable(connection, providers) &&
-				this.canViewProfileField(connection.visibility_flags, privacyContext),
+				this.canViewProfileField(connection.visibility_flags & CONNECTION_PROFILE_VISIBILITY_MASK, privacyContext),
 		);
 	}
 

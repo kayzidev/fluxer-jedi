@@ -893,6 +893,7 @@ const ConnectionProviderKindSchema = createNamedStringLiteralUnion(
 	[
 		['oidc', 'OIDC', 'OpenID Connect provider found through its issuer'],
 		['oauth2', 'OAUTH2', 'OAuth 2.0 provider with a JSON user endpoint'],
+		['steam', 'STEAM', 'Steam OpenID 2.0 provider using a Steam Web API key'],
 	] as const,
 	'How Fluxer signs in to a connection provider',
 );

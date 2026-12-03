@@ -43,6 +43,8 @@ pub fn handle_raw(
 ) -> Result(Result(Json, RpcError), Nil) {
   case method {
     "presence.dispatch" -> raw_json.fields(payload) |> result.map(dispatch)
+    "presence.set_activities" ->
+      raw_json.fields(payload) |> result.map(set_activities)
     _ -> Error(Nil)
   }
 }
@@ -71,6 +73,7 @@ pub fn handle(method: String, params: Dynamic) -> Result(Json, RpcError) {
     "presence.terminate_sessions" -> terminate_sessions(params)
     "presence.terminate_all_sessions" -> terminate_all(params)
     "presence.has_active" -> has_active(params)
+    "presence.list_active_users" -> list_active_users()
     "presence.sync_group_dm_recipients" -> sync_group_dm_recipients(params)
     _ -> Error(UnknownMethod(method))
   }
@@ -187,6 +190,36 @@ fn has_active(params: Dynamic) -> Result(Json, RpcError) {
     Error(manager.LookupFailed(_)) | Error(manager.OwnerUnavailable) ->
       Error(lookup_error())
   }
+}
+
+fn list_active_users() -> Result(Json, RpcError) {
+  let users = pids.all_users()
+  Ok(
+    json.object([
+      #("user_ids", json.array(users, fn(user) { json.string(id.write(user)) })),
+    ]),
+  )
+}
+
+fn set_activities(params: List(#(String, RawJson))) -> Result(Json, RpcError) {
+  use user <- result.try(
+    raw_field(params, "user_id")
+    |> result.try(fn(raw) {
+      raw_json.read(raw, id_decode.user_id())
+      |> result.replace_error(InvalidParams)
+    }),
+  )
+  use raw_activities <- result.try(raw_field(params, "activities"))
+  let tree = json_tree.from_raw(raw_activities)
+  use expanded <- result.try(
+    json_tree.expand(tree) |> result.replace_error(InvalidParams),
+  )
+  use canonical <- result.try(case expanded {
+    json_tree.Array(_) ->
+      json_tree.canonical(expanded) |> result.replace_error(InvalidParams)
+    _ -> Error(InvalidParams)
+  })
+  forward(user, protocol.SetActivities(canonical))
 }
 
 fn sync_group_dm_recipients(params: Dynamic) -> Result(Json, RpcError) {

@@ -52,6 +52,7 @@ fn full_request(user: Int) -> protocol.StartRequest {
       version: current_version,
       display: shown,
       custom_status: <<"{\"text\":\"busy\"}":utf8>>,
+      activities: <<"[]":utf8>>,
       user_wire:,
     )
   let #(push, _) =
@@ -86,6 +87,7 @@ fn full_request(user: Int) -> protocol.StartRequest {
       bot: False,
     ),
     custom_status: Some(status("{\"text\":\"hello\"}")),
+    activities: <<"[]":utf8>>,
     settings_invisible: True,
     guilds: id_set.from_list([5, 3, 9]),
     targets: id_set.from_list([11, 12]),
@@ -93,7 +95,7 @@ fn full_request(user: Int) -> protocol.StartRequest {
     carried: Some(
       Carried(
         version: current_version,
-        last: Some(Published(shown, <<"k":utf8>>, <<"w":utf8>>)),
+        last: Some(Published(shown, <<"k":utf8>>, <<"w":utf8>>, <<"[]":utf8>>)),
         current: Some(current),
         temporary_guilds: id_set.from_list([42]),
         push:,
@@ -160,6 +162,7 @@ fn inputs(user: Int) -> List(Input(Nil)) {
       version: version.first(version.new_epoch()),
       display: display.new(status: Online, mobile: False, afk: True),
       custom_status: <<"null":utf8>>,
+      activities: <<"[]":utf8>>,
       user_wire: <<"{\"id\":\"5\"}":utf8>>,
     )
   [
@@ -172,6 +175,7 @@ fn inputs(user: Int) -> List(Input(Nil)) {
       targets: id_set.from_list([2, 3]),
       reply: replies,
     ),
+    protocol.SetActivities(<<"[{\"name\":\"Spotify\"}]":utf8>>),
     protocol.Disconnect(fake.ref.id, fake.ref.inbox),
     protocol.Update(fake.ref.id, Dnd, True, False, custom_status.OpNull),
     protocol.Update(

@@ -1058,6 +1058,7 @@ fn offline_event(target: Int) -> PresenceEvent {
     version: version.first(version.new_epoch()),
     display: display.offline(),
     custom_status: <<"null":utf8>>,
+    activities: <<"[]":utf8>>,
     user_wire: <<
       "{\"id\":\"":utf8,
       id.write(target):utf8,

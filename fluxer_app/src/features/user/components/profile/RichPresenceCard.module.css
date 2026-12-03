@@ -1,0 +1,264 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	min-width: 0;
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--active-now-card-gap);
+	padding: var(--active-now-card-padding-block) var(--active-now-card-padding-inline);
+	border-radius: var(--active-now-card-radius);
+	background-color: var(--background-secondary);
+	border: 0.0625rem solid var(--border-color, rgba(255, 255, 255, 0.04));
+	width: 100%;
+	align-self: stretch;
+	box-shadow: var(--active-now-card-shadow);
+	min-width: 0;
+}
+
+.headerRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	min-width: 0;
+}
+
+.headerStart {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	min-width: 0;
+	flex: 1;
+}
+
+.headerIcon {
+	width: 0.9375rem;
+	height: 0.9375rem;
+	flex-shrink: 0;
+}
+
+.headerIconSpotify {
+	color: #1db954;
+}
+
+.headerIconTwitch {
+	color: #9146ff;
+}
+
+.headerIconSteam {
+	color: #66c0f4;
+}
+
+.headerLabel {
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: var(--text-primary);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	min-width: 0;
+}
+
+.viewerBadge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: var(--text-primary-muted);
+	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.viewerIcon {
+	width: 0.875rem;
+	height: 0.875rem;
+	flex-shrink: 0;
+}
+
+.mediaRow {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-width: 0;
+}
+
+.artworkSquare {
+	width: 3.75rem;
+	height: 3.75rem;
+	border-radius: var(--radius-md, 0.375rem);
+	overflow: hidden;
+	flex-shrink: 0;
+	background-color: var(--background-tertiary);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.artworkSteam {
+	width: 4.75rem;
+	height: 2.75rem;
+	border-radius: var(--radius-sm, 0.25rem);
+	overflow: hidden;
+	flex-shrink: 0;
+	background-color: var(--background-tertiary);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.artworkImg {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.artworkFallbackIcon {
+	width: 1.5rem;
+	height: 1.5rem;
+	color: var(--text-tertiary);
+}
+
+.streamPreviewButton {
+	position: relative;
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	border-radius: var(--radius-sm, 0.25rem);
+	overflow: hidden;
+	background-color: var(--background-tertiary);
+	border: none;
+	padding: 0;
+	cursor: pointer;
+	text-align: start;
+}
+
+.streamPreviewButtonStatic {
+	cursor: default;
+}
+
+.streamPreviewImg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.streamPreviewFallback {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #9146ff;
+}
+
+.detailsColumn {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+	min-width: 0;
+	flex: 1;
+}
+
+.primaryText {
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--text-primary);
+	line-height: 1.25;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.primaryTextClamp {
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--text-primary);
+	line-height: 1.25;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.secondaryText {
+	font-size: 0.8125rem;
+	color: var(--text-primary-muted);
+	line-height: 1.25;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tertiaryText {
+	font-size: 0.75rem;
+	color: var(--text-tertiary);
+	line-height: 1.25;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.progressSection {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	min-width: 0;
+}
+
+.progressTrack {
+	width: 100%;
+	height: 0.25rem;
+	border-radius: 9999px;
+	background-color: var(--background-tertiary);
+	overflow: hidden;
+}
+
+.progressFill {
+	height: 100%;
+	border-radius: 9999px;
+	background-color: var(--brand-primary-foreground);
+	transition: width 0.5s linear;
+}
+
+.progressFillSpotify {
+	background-color: #1db954;
+}
+
+.timestampsRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	font-size: 0.6875rem;
+	font-weight: 500;
+	color: var(--text-tertiary);
+	font-variant-numeric: tabular-nums;
+}
+
+.actionRow {
+	display: flex;
+}
+
+.actionButton {
+	width: 100%;
+	justify-content: center;
+}
+
+.actionIcon {
+	width: 0.9375rem;
+	height: 0.9375rem;
+	flex-shrink: 0;
+	color: currentColor;
+}

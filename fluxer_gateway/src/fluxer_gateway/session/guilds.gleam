@@ -175,6 +175,7 @@ pub fn session_presence(state: State) -> presence.Presence {
     mobile: state.mobile,
     afk: state.afk,
     custom_status: state.custom_status,
+    activities: None,
     wire: raw_json.from_json(json.object(fields)),
   )
 }

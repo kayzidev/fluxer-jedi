@@ -25080,12 +25080,13 @@
 					"enabled": {"type": "boolean"},
 					"kind": {
 						"description": "How Fluxer signs in to a connection provider",
-						"x-enumNames": ["OIDC", "OAUTH2"],
+						"x-enumNames": ["OIDC", "OAUTH2", "STEAM"],
 						"x-enumDescriptions": [
 							"OpenID Connect provider found through its issuer",
-							"OAuth 2.0 provider with a JSON user endpoint"
+							"OAuth 2.0 provider with a JSON user endpoint",
+							"Steam OpenID 2.0 provider using a Steam Web API key"
 						],
-						"enum": ["oidc", "oauth2"],
+						"enum": ["oidc", "oauth2", "steam"],
 						"type": "string"
 					},
 					"client_id": {"type": "string", "minLength": 1, "maxLength": 256},
@@ -25894,12 +25895,13 @@
 					"enabled": {"type": "boolean"},
 					"kind": {
 						"description": "How Fluxer signs in to a connection provider",
-						"x-enumNames": ["OIDC", "OAUTH2"],
+						"x-enumNames": ["OIDC", "OAUTH2", "STEAM"],
 						"x-enumDescriptions": [
 							"OpenID Connect provider found through its issuer",
-							"OAuth 2.0 provider with a JSON user endpoint"
+							"OAuth 2.0 provider with a JSON user endpoint",
+							"Steam OpenID 2.0 provider using a Steam Web API key"
 						],
-						"enum": ["oidc", "oauth2"],
+						"enum": ["oidc", "oauth2", "steam"],
 						"type": "string"
 					},
 					"client_id": {"type": "string", "minLength": 1, "maxLength": 256},

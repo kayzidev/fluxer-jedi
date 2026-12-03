@@ -88,6 +88,7 @@ pub fn online(user: id.UserId) -> presence.Presence {
     mobile: False,
     afk: False,
     custom_status: None,
+    activities: None,
     wire: raw_json.from_json(
       json.object([
         #("user", json.object([#("id", json.string(text))])),

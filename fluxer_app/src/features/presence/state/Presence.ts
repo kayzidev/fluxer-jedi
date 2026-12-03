@@ -14,6 +14,12 @@ import {Logger} from '@app/features/platform/utils/AppLogger';
 import {deferUntilModulesLoaded} from '@app/features/platform/utils/DeferUntilModulesLoaded';
 import LocalPresence from '@app/features/presence/state/LocalPresence';
 import TransientPresence from '@app/features/presence/state/TransientPresence';
+import {
+	arePresenceActivitiesEqual,
+	EMPTY_PRESENCE_ACTIVITIES,
+	fromGatewayActivities,
+	type PresenceActivity,
+} from '@app/features/presence/types/PresenceActivity';
 import Relationships from '@app/features/relationship/state/Relationships';
 import MobileLayout from '@app/features/ui/state/MobileLayout';
 import {type CustomStatus, fromGatewayCustomStatus} from '@app/features/user/state/CustomStatus';
@@ -21,7 +27,7 @@ import {CustomStatusEmitter} from '@app/features/user/state/CustomStatusEmitter'
 import {ME} from '@fluxer/constants/src/AppConstants';
 import {ChannelTypes} from '@fluxer/constants/src/ChannelConstants';
 import type {StatusType} from '@fluxer/constants/src/StatusConstants';
-import {normalizeStatus, StatusTypes} from '@fluxer/constants/src/StatusConstants';
+import {isOfflineStatus, normalizeStatus, StatusTypes} from '@fluxer/constants/src/StatusConstants';
 import {RelationshipTypes} from '@fluxer/constants/src/UserConstants';
 import type {UserPrivate} from '@fluxer/schema/src/domains/user/UserResponseSchemas';
 import isEqual from 'lodash/isEqual';
@@ -34,6 +40,7 @@ interface FlattenedPresence {
 	mobile?: boolean;
 	guildIds: Set<string>;
 	customStatus: CustomStatus | null;
+	activities: ReadonlyArray<PresenceActivity>;
 }
 
 type StatusListener = (userId: string, status: StatusType, isMobile: boolean) => void;
@@ -44,6 +51,7 @@ class Presence {
 	private remotePresenceCountsByGuild = new Map<string, number>();
 	private remotePresenceCountVersionByGuild = observable.map<string, number>();
 	private customStatuses = new Map<string, CustomStatus | null>();
+	private activities = new Map<string, ReadonlyArray<PresenceActivity>>();
 	statuses = new Map<string, StatusType>();
 	private mobilePresenceUserIds = new Map<string, true>();
 	presenceVersion = 0;
@@ -167,6 +175,13 @@ class Presence {
 
 	getCustomStatus(userId: string): CustomStatus | null {
 		return this.customStatuses.get(userId) ?? null;
+	}
+
+	getActivities(userId: string): ReadonlyArray<PresenceActivity> {
+		if (isOfflineStatus(this.getStatus(userId))) {
+			return EMPTY_PRESENCE_ACTIVITIES;
+		}
+		return this.activities.get(userId) ?? EMPTY_PRESENCE_ACTIVITIES;
 	}
 
 	getPresenceCount(guildId: string): number {
@@ -306,6 +321,7 @@ class Presence {
 		this.remotePresenceCountVersionByGuild.clear();
 		this.statuses.clear();
 		this.customStatuses.clear();
+		this.activities.clear();
 		this.mobilePresenceUserIds.clear();
 		this.bumpPresenceVersion();
 	}
@@ -357,6 +373,8 @@ class Presence {
 	private seedSnapshotPresence(userId: string, row: SnapshotPresenceRow): void {
 		const normalizedStatus = normalizeStatus(row.status);
 		const customStatus = fromGatewayCustomStatus(row.customStatus);
+		const activities =
+			normalizedStatus === StatusTypes.OFFLINE ? EMPTY_PRESENCE_ACTIVITIES : fromGatewayActivities(row.activities);
 		const guildIds = new Set<string>(row.guildIds);
 		if (guildIds.size === 0) {
 			guildIds.add(ME);
@@ -368,10 +386,12 @@ class Presence {
 			mobile: row.mobile,
 			guildIds,
 			customStatus,
+			activities,
 		};
 		this.presences.set(userId, flattened);
 		this.addPresenceCounts(flattened);
 		this.customStatuses.set(userId, customStatus);
+		this.activities.set(userId, activities);
 		this.updateStatusFromPresence(userId, flattened);
 		queueMicrotask(() => CustomStatusEmitter.emitPresenceChange(userId));
 	}
@@ -431,11 +451,30 @@ class Presence {
 	}
 
 	handlePresenceUpdate(presence: WirePresence): void {
-		const {guild_id: guildIdRaw, user, status, afk, mobile, custom_status: customStatusPayload} = presence;
+		const {
+			guild_id: guildIdRaw,
+			user,
+			status,
+			afk,
+			mobile,
+			custom_status: customStatusPayload,
+			activities: activitiesPayload,
+		} = presence;
 		const normalizedStatus = normalizeStatus(status);
 		const userId = user.id;
 		const customStatus = fromGatewayCustomStatus(customStatusPayload);
 		if (userId === Authentication.currentUserId) {
+			if (activitiesPayload !== undefined) {
+				const nextActivities =
+					normalizedStatus === StatusTypes.OFFLINE
+						? EMPTY_PRESENCE_ACTIVITIES
+						: fromGatewayActivities(activitiesPayload);
+				if (!arePresenceActivitiesEqual(this.activities.get(userId), nextActivities)) {
+					this.activities.set(userId, nextActivities);
+					MemberSidebar.handleLocalActivitiesUpdate(userId, nextActivities);
+					this.bumpPresenceVersion();
+				}
+			}
 			return;
 		}
 		const guildId = guildIdRaw ?? ME;
@@ -443,6 +482,14 @@ class Presence {
 		const now = Date.now();
 		if (normalizedStatus === StatusTypes.OFFLINE) {
 			TransientPresence.clearPresence(userId);
+		}
+		let incomingActivities: ReadonlyArray<PresenceActivity>;
+		if (normalizedStatus === StatusTypes.OFFLINE) {
+			incomingActivities = EMPTY_PRESENCE_ACTIVITIES;
+		} else if (activitiesPayload !== undefined) {
+			incomingActivities = fromGatewayActivities(activitiesPayload);
+		} else {
+			incomingActivities = existing?.activities ?? EMPTY_PRESENCE_ACTIVITIES;
 		}
 		if (!existing) {
 			const guildIds = new Set<string>();
@@ -454,10 +501,12 @@ class Presence {
 				mobile,
 				guildIds,
 				customStatus,
+				activities: incomingActivities,
 			};
 			this.presences.set(userId, flattened);
 			this.addPresenceCounts(flattened);
 			this.customStatuses.set(userId, customStatus);
+			this.activities.set(userId, incomingActivities);
 			this.updateStatusFromPresence(userId, flattened);
 			this.bumpPresenceVersion();
 			queueMicrotask(() => CustomStatusEmitter.emitPresenceChange(userId));
@@ -481,6 +530,10 @@ class Presence {
 		}
 		existing.customStatus = customStatus;
 		this.customStatuses.set(userId, customStatus);
+		existing.activities = incomingActivities;
+		if (!arePresenceActivitiesEqual(this.activities.get(userId), incomingActivities)) {
+			this.activities.set(userId, incomingActivities);
+		}
 		if (normalizedStatus === StatusTypes.OFFLINE && guildIdRaw == null) {
 			existing.guildIds.delete(ME);
 			if (existing.guildIds.size === 0) {
@@ -494,7 +547,7 @@ class Presence {
 	}
 
 	private handleReadyPresence(presence: WirePresence, initialGuildIds?: Set<string>, hasMeContext = false): void {
-		const {user, status, afk, mobile, custom_status: customStatusPayload} = presence;
+		const {user, status, afk, mobile, custom_status: customStatusPayload, activities: activitiesPayload} = presence;
 		const normalizedStatus = normalizeStatus(status);
 		const incomingCustomStatus = fromGatewayCustomStatus(customStatusPayload);
 		const existingCustomStatus = this.customStatuses.get(user.id);
@@ -503,7 +556,12 @@ class Presence {
 				? existingCustomStatus
 				: incomingCustomStatus;
 		const userId = user.id;
+		const activities =
+			normalizedStatus === StatusTypes.OFFLINE ? EMPTY_PRESENCE_ACTIVITIES : fromGatewayActivities(activitiesPayload);
 		if (userId === Authentication.currentUserId) {
+			if (activitiesPayload !== undefined) {
+				this.activities.set(userId, activities);
+			}
 			return;
 		}
 		const now = Date.now();
@@ -518,10 +576,12 @@ class Presence {
 			mobile,
 			guildIds,
 			customStatus,
+			activities,
 		};
 		this.presences.set(userId, flattened);
 		this.addPresenceCounts(flattened);
 		this.customStatuses.set(userId, customStatus);
+		this.activities.set(userId, activities);
 		this.updateStatusFromPresence(userId, flattened);
 		this.bumpPresenceVersion();
 		queueMicrotask(() => CustomStatusEmitter.emitPresenceChange(userId));
@@ -639,6 +699,7 @@ class Presence {
 		this.presences.delete(userId);
 		this.mobilePresenceUserIds.delete(userId);
 		this.customStatuses.delete(userId);
+		this.activities.delete(userId);
 		this.bumpPresenceVersion();
 		const oldStatus = this.statuses.get(userId);
 		if (oldStatus === undefined) {

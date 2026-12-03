@@ -42,3 +42,7 @@ pub fn count() -> Int {
     total + table.size(shard_table(shard))
   })
 }
+
+pub fn all_users() -> List(Int) {
+  list.flat_map(route.shards(), fn(shard) { table.keys(shard_table(shard)) })
+}

@@ -6,7 +6,10 @@ import {Logger} from '@app/api/Logger';
 import {MAX_CONNECTION_PROVIDERS} from '@fluxer/constants/src/ConnectionConstants';
 import {z} from 'zod';
 
-type ConnectionProviderKind = 'oidc' | 'oauth2';
+type ConnectionProviderKind = 'oidc' | 'oauth2' | 'steam';
+
+export const STEAM_OPENID_URL = 'https://steamcommunity.com/openid/login';
+export const STEAM_PLAYER_SUMMARIES_URL = 'https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/';
 
 export interface StoredConnectionProvider {
 	id: string;
@@ -46,7 +49,7 @@ const StoredConnectionProviderSchema = z.object({
 	id: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,31}$/),
 	name: z.string().min(1),
 	enabled: z.boolean(),
-	kind: z.enum(['oidc', 'oauth2']),
+	kind: z.enum(['oidc', 'oauth2', 'steam']),
 	issuer: NullableString,
 	authorization_url: NullableString,
 	token_url: NullableString,
@@ -94,6 +97,7 @@ function connectionProviderIdentityOrigin(
 	provider: Pick<StoredConnectionProvider, 'kind' | 'issuer' | 'userinfo_url'>,
 ): string {
 	if (provider.kind === 'oidc') return (provider.issuer ?? '').replace(/\/+$/, '');
+	if (provider.kind === 'steam') return 'https://steamcommunity.com/openid';
 	return URL.parse(provider.userinfo_url ?? '')?.origin ?? '';
 }
 

@@ -338,6 +338,7 @@ fn publish_killed_offline(user: Int) -> Nil {
               version: version.next(row.version),
               display: display.offline(),
               custom_status: <<"null":utf8>>,
+              activities: <<"[]":utf8>>,
               user_wire: row.user_wire,
             ))
           Nil

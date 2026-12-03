@@ -38,6 +38,11 @@ const CredentialPayload = z.discriminatedUnion('phase', [
 		did: z.string().refine(isAtprotoDid),
 		payload: z.string().min(1),
 	}),
+	z.strictObject({
+		phase: z.literal('oauth_tokens'),
+		providerId: z.string().min(1),
+		payload: z.string().min(1),
+	}),
 ]);
 type CredentialPayload = z.infer<typeof CredentialPayload>;
 
@@ -198,6 +203,58 @@ export class ConnectionCredentialRepository {
 			result: undefined,
 			write:
 				snapshot?.value.phase === 'active' && snapshot.value.did === did
+					? {action: 'delete', pk: connectionCredentialKey(owner), expected: {revision: snapshot.revision}}
+					: undefined,
+		}));
+	}
+
+	async upsertOAuthTokens(
+		owner: BlueskyOAuthGrantOwner,
+		providerId: string,
+		payload: string,
+		ttlSeconds: number,
+	): Promise<void> {
+		const expiresAt = credentialExpiry(ttlSeconds);
+		const value = CredentialPayload.parse({phase: 'oauth_tokens', providerId, payload});
+		await this.withOwner(owner, (snapshot) => {
+			if (snapshot && (snapshot.value.phase !== 'oauth_tokens' || snapshot.value.providerId !== providerId)) {
+				throw new ConnectionCredentialUnavailableError();
+			}
+			const remainingTtl = Math.ceil((expiresAt.getTime() - Date.now()) / 1000);
+			if (remainingTtl <= 0) throw new ConnectionCredentialUnavailableError();
+			if (snapshot) {
+				return {result: undefined, write: credentialPatch(owner, snapshot, value, expiresAt)};
+			}
+			return {
+				result: undefined,
+				write: {
+					action: 'insert',
+					row: {
+						...createPrivateConnectionRow(owner.userId, USER_CONNECTION_CREDENTIAL_TYPE, owner.grantId),
+						credential_payload: JSON.stringify(value),
+						credential_expires_at: expiresAt,
+					},
+					ttlSeconds: remainingTtl,
+				},
+			};
+		});
+	}
+
+	async getOAuthTokens(owner: BlueskyOAuthGrantOwner, providerId: string): Promise<string | undefined> {
+		const record = await this.withOwner(owner, (snapshot) => ({
+			result:
+				snapshot?.value.phase === 'oauth_tokens' && snapshot.value.providerId === providerId
+					? {payload: snapshot.value.payload, expiresAt: snapshot.expiresAt}
+					: undefined,
+		}));
+		return record && record.expiresAt.getTime() > Date.now() ? record.payload : undefined;
+	}
+
+	async deleteOAuthTokens(owner: BlueskyOAuthGrantOwner): Promise<void> {
+		await this.cleanup(owner, (snapshot) => ({
+			result: undefined,
+			write:
+				snapshot?.value.phase === 'oauth_tokens'
 					? {action: 'delete', pk: connectionCredentialKey(owner), expected: {revision: snapshot.revision}}
 					: undefined,
 		}));

@@ -54,6 +54,7 @@ import {
 	UserProfileRoles,
 	UserProfileTimezoneInfo,
 } from '@app/features/user/components/popouts/UserProfileShared';
+import {RichPresenceSection} from '@app/features/user/components/profile/RichPresenceSection';
 import {useAutoplayExpandedProfileAnimations} from '@app/features/user/hooks/useAutoplayExpandedProfileAnimations';
 import type {Profile} from '@app/features/user/models/Profile';
 import {User} from '@app/features/user/models/User';
@@ -746,6 +747,10 @@ const UserProfileMobileSheetContent: React.FC<UserProfileMobileSheetContentProps
 														)}
 												</div>
 											)}
+											<RichPresenceSection
+												userId={user.id}
+												data-flx="user.user-profile-mobile-sheet.user-profile-mobile-sheet-content.rich-presence-section"
+											/>
 											{profile && (effectiveProfile?.bio || profile) && (
 												<div
 													className={styles.infoCard}

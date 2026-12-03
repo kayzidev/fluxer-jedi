@@ -39,6 +39,7 @@ fn start(targets: List(Int)) -> #(State(Int), List(Effect(Int))) {
         bot: False,
       ),
       custom_status: None,
+      activities: <<"[]":utf8>>,
       settings_invisible: False,
       guilds: id_set.empty(),
       targets: id_set.from_list(targets),
@@ -233,6 +234,7 @@ pub fn handoff_revives_lost_session_with_fresh_monitor_test() {
         bot: False,
       ),
       custom_status: None,
+      activities: <<"[]":utf8>>,
       settings_invisible: False,
       guilds: id_set.empty(),
       targets: id_set.empty(),
@@ -270,6 +272,7 @@ pub fn adopt_without_carried_state_still_confirms_test() {
         bot: False,
       ),
       custom_status: None,
+      activities: <<"[]":utf8>>,
       settings_invisible: False,
       guilds: id_set.empty(),
       targets: id_set.empty(),
@@ -302,6 +305,7 @@ pub fn adopt_arriving_while_moving_is_redirected_not_dropped_test() {
         bot: False,
       ),
       custom_status: None,
+      activities: <<"[]":utf8>>,
       settings_invisible: False,
       guilds: id_set.empty(),
       targets: id_set.empty(),
@@ -332,6 +336,7 @@ pub fn foreign_events_dedupe_by_version_test() {
       version: version.next(second),
       display: shown,
       custom_status: <<"null">>,
+      activities: <<"[]":utf8>>,
       user_wire: <<"{\"id\":2}">>,
     )
   let older =
@@ -340,6 +345,7 @@ pub fn foreign_events_dedupe_by_version_test() {
       version: second,
       display: shown,
       custom_status: <<"null">>,
+      activities: <<"[]":utf8>>,
       user_wire: <<"{\"id\":2}">>,
     )
   let #(machine, effects) = state.handle(machine, protocol.Foreign(first), 0)
@@ -358,6 +364,7 @@ pub fn foreign_event_for_unknown_target_is_ignored_test() {
       version: version.first(version.new_epoch()),
       display: shown,
       custom_status: <<"null">>,
+      activities: <<"[]":utf8>>,
       user_wire: <<"{\"id\":9}">>,
     )
   let #(_, effects) = state.handle(machine, protocol.Foreign(stranger), 0)
@@ -527,6 +534,7 @@ fn carrying(refs: List(SessionRef)) -> protocol.StartRequest {
       bot: False,
     ),
     custom_status: None,
+    activities: <<"[]":utf8>>,
     settings_invisible: False,
     guilds: id_set.empty(),
     targets: id_set.empty(),
