@@ -23862,7 +23862,7 @@
 				"description": "Identifier of the member list nameplate style",
 				"type": "string",
 				"minLength": 1,
-				"maxLength": 64
+				"maxLength": 128
 			},
 			"MessageAttachmentFlags": {
 				"type": "integer",

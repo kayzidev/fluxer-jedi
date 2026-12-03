@@ -98,6 +98,16 @@ export const NameplateLayer: React.FC<NameplateLayerProps> = ({nameplate, animat
 					className={clsx(styles.mediaLayer, nameplate.fade_mask && styles.mediaFade)}
 					data-flx="nameplates.nameplate-layer.video-layer"
 				>
+					{nameplate.static_url && (
+						<img
+							src={nameplate.static_url}
+							alt=""
+							className={styles.mediaAsset}
+							loading="lazy"
+							decoding="async"
+							data-flx="nameplates.nameplate-layer.video-fallback"
+						/>
+					)}
 					{animated && (
 						<video
 							src={nameplate.asset_url}
@@ -109,16 +119,6 @@ export const NameplateLayer: React.FC<NameplateLayerProps> = ({nameplate, animat
 							playsInline
 							preload="metadata"
 							data-flx="nameplates.nameplate-layer.video"
-						/>
-					)}
-					{!animated && nameplate.static_url && (
-						<img
-							src={nameplate.static_url}
-							alt=""
-							className={styles.mediaAsset}
-							loading="lazy"
-							decoding="async"
-							data-flx="nameplates.nameplate-layer.video-fallback"
 						/>
 					)}
 					{!animated && !nameplate.static_url && (

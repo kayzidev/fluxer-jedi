@@ -21,8 +21,10 @@ import {
 	BUILTIN_NAMEPLATES,
 	isBuiltinNameplateId,
 	isSafeExternalNameplateUrl,
+	NAMEPLATE_CATEGORY_MAX_LENGTH,
 	NAMEPLATE_HEX_COLOR_PATTERN,
 	NAMEPLATE_MAX_CUSTOM_ITEMS,
+	NAMEPLATE_NAME_MAX_LENGTH,
 	type NameplateAnimation,
 	type NameplateDefinition,
 	type NameplateKind,
@@ -30,8 +32,10 @@ import {
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {InputValidationError} from '@fluxer/errors/src/domains/core/InputValidationError';
 import {NotFoundError} from '@fluxer/errors/src/domains/core/NotFoundError';
+import {ServiceUnavailableError} from '@fluxer/errors/src/domains/core/ServiceUnavailableError';
 import type {
 	CreateNameplateRequest,
+	ImportNameplatesResponse,
 	NameplateCatalogResponse,
 	NameplateDefinitionResponse,
 	UpdateNameplateRequest,
@@ -496,4 +500,171 @@ export async function deleteCustomNameplate(nameplateId: string): Promise<void> 
 	if (existing.asset_ref) {
 		await deleteUnusedAssetRef(getEntityAssetService(), existing.asset_ref);
 	}
+}
+
+const ELWEY_BASE_URL = 'https://elwey.fr';
+const ELWEY_COLLECTIBLES_ENDPOINT = `${ELWEY_BASE_URL}/api/collectibles`;
+const ELWEY_FETCH_TIMEOUT_MS = 15_000;
+
+const ELWEY_PALETTE_HEX: Readonly<Record<string, string>> = {
+	crimson: '#ef4444',
+	berry: '#ec4899',
+	bubble_gum: '#f472b6',
+	violet: '#8b5cf6',
+	cobalt: '#3b82f6',
+	sky: '#38bdf8',
+	teal: '#14b8a6',
+	forest: '#10b981',
+	clover: '#22c55e',
+	lemon: '#eab308',
+	black: '#18181b',
+	white: '#e2e8f0',
+};
+
+function buildElweyAssetUrl(rawPath: unknown): string | null {
+	if (typeof rawPath !== 'string') return null;
+	const trimmed = rawPath.trim().replace(/^\/+/, '');
+	if (!trimmed) return null;
+	const fullUrl =
+		trimmed.startsWith('http://') || trimmed.startsWith('https://') ? trimmed : `${ELWEY_BASE_URL}/${trimmed}`;
+	return isSafeExternalNameplateUrl(fullUrl) ? fullUrl : null;
+}
+
+function elweyStableId(assetKey: string): string {
+	const digest = crypto.createHash('sha1').update(assetKey).digest('hex').slice(0, 12);
+	return `elwey:${digest}`;
+}
+
+function truncateLabel(value: string, maxLength: number): string {
+	const trimmed = value.trim();
+	if (trimmed.length <= maxLength) return trimmed;
+	return trimmed.slice(0, maxLength).trim();
+}
+
+export async function importNameplatesFromElwey(): Promise<ImportNameplatesResponse> {
+	let response: Response;
+	try {
+		response = await fetch(ELWEY_COLLECTIBLES_ENDPOINT, {
+			headers: {Accept: 'application/json'},
+			signal: AbortSignal.timeout(ELWEY_FETCH_TIMEOUT_MS),
+		});
+	} catch (error) {
+		Logger.error({error}, 'Failed to fetch collectibles catalog from elwey.fr');
+		throw new ServiceUnavailableError();
+	}
+	if (!response.ok) {
+		Logger.error({status: response.status}, 'elwey.fr collectibles endpoint returned non-OK status');
+		throw new ServiceUnavailableError();
+	}
+
+	let payload: unknown;
+	try {
+		payload = await response.json();
+	} catch (error) {
+		Logger.error({error}, 'Failed to parse elwey.fr collectibles JSON');
+		throw new ServiceUnavailableError();
+	}
+
+	if (!isRecord(payload) || !Array.isArray(payload.categories)) {
+		throw new ServiceUnavailableError();
+	}
+
+	const collectionByAsset = new Map<string, string>();
+	if (Array.isArray(payload.collections)) {
+		for (const rawCollection of payload.collections) {
+			if (!isRecord(rawCollection) || !Array.isArray(rawCollection.items)) continue;
+			const collectionTitle =
+				(typeof rawCollection.nameEn === 'string' && rawCollection.nameEn.trim()) ||
+				(typeof rawCollection.name === 'string' && rawCollection.name.trim()) ||
+				'';
+			if (!collectionTitle) continue;
+			for (const rawEntry of rawCollection.items) {
+				if (!isRecord(rawEntry) || typeof rawEntry.asset !== 'string') continue;
+				if (rawEntry.kind === 'nameplate' || !collectionByAsset.has(rawEntry.asset)) {
+					collectionByAsset.set(rawEntry.asset, collectionTitle);
+				}
+			}
+		}
+	}
+
+	const nameplatesCategory = payload.categories.find(
+		(cat): cat is Record<string, unknown> => isRecord(cat) && cat.id === 'nameplates' && Array.isArray(cat.items),
+	);
+	if (!nameplatesCategory || !Array.isArray(nameplatesCategory.items)) {
+		throw new ServiceUnavailableError();
+	}
+
+	const doc = await readStoredDocument(true);
+	const existingById = new Map<string, StoredCustomNameplate>();
+	for (const existing of doc.items) {
+		existingById.set(existing.id, existing);
+	}
+
+	let imported = 0;
+	let updated = 0;
+	const nowIso = new Date().toISOString();
+	const nextItemsById = new Map<string, StoredCustomNameplate>(existingById);
+
+	for (const rawItem of nameplatesCategory.items) {
+		if (!isRecord(rawItem)) continue;
+		const assetKey = typeof rawItem.asset === 'string' ? rawItem.asset.trim() : '';
+		const displayName =
+			(typeof rawItem.displayName === 'string' && rawItem.displayName.trim()) ||
+			(typeof rawItem.slug === 'string' && rawItem.slug.trim()) ||
+			'';
+		if (!assetKey || !displayName) continue;
+
+		const webmUrl = buildElweyAssetUrl(rawItem.webmPath);
+		const staticUrl = buildElweyAssetUrl(rawItem.staticPath);
+		if (!webmUrl && !staticUrl) continue;
+
+		const id = elweyStableId(assetKey);
+		const existing = nextItemsById.get(id);
+		if (!existing && nextItemsById.size >= NAMEPLATE_MAX_CUSTOM_ITEMS) {
+			break;
+		}
+
+		const paletteKey = typeof rawItem.palette === 'string' ? rawItem.palette.trim().toLowerCase() : '';
+		const accentColor = ELWEY_PALETTE_HEX[paletteKey] ?? null;
+		const category =
+			truncateLabel(collectionByAsset.get(assetKey) ?? 'Elwey', NAMEPLATE_CATEGORY_MAX_LENGTH) || 'Elwey';
+		const name = truncateLabel(displayName, NAMEPLATE_NAME_MAX_LENGTH);
+		const kind: NameplateKind = webmUrl ? 'video' : 'image';
+
+		const item: StoredCustomNameplate = {
+			id,
+			snowflake_id: existing?.snowflake_id ?? '0',
+			name,
+			category,
+			kind,
+			accent_color: accentColor,
+			fade_mask: false,
+			asset_url: webmUrl ?? staticUrl,
+			...(kind === 'video' && staticUrl ? {static_url: staticUrl} : {}),
+			animated: kind === 'video',
+			created_at: existing?.created_at ?? nowIso,
+		};
+
+		if (existing) {
+			updated += 1;
+		} else {
+			imported += 1;
+		}
+		nextItemsById.set(id, item);
+	}
+
+	const mergedItems = Array.from(nextItemsById.values());
+	const nextDoc: StoredNameplatesDocument = {
+		version: doc.version + 1,
+		items: mergedItems,
+	};
+	await writeStoredDocument(nextDoc);
+
+	const catalog = await getNameplateCatalog();
+	return {
+		imported,
+		updated,
+		total: mergedItems.length,
+		catalog,
+	};
 }

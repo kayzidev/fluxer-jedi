@@ -6,6 +6,7 @@ import {http} from '@app/features/platform/transport/RestTransport';
 import type {NameplateDefinition} from '@fluxer/constants/src/NameplateConstants';
 import type {
 	CreateNameplateRequest,
+	ImportNameplatesResponse,
 	UpdateNameplateRequest,
 } from '@fluxer/schema/src/domains/instance/NameplateSchemas';
 
@@ -27,4 +28,10 @@ export async function updateNameplate(
 export async function deleteNameplate(nameplateId: string): Promise<void> {
 	await http.delete(Endpoints.INSTANCE_NAMEPLATE(nameplateId));
 	NameplateCatalog.removeNameplate(nameplateId);
+}
+
+export async function importFromElwey(): Promise<ImportNameplatesResponse> {
+	const response = await http.post<ImportNameplatesResponse>(Endpoints.INSTANCE_NAMEPLATES_IMPORT_ELWEY, {body: {}});
+	NameplateCatalog.replaceCatalog(response.body.catalog);
+	return response.body;
 }

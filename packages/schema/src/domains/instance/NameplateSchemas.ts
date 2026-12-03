@@ -133,3 +133,12 @@ export const UpdateNameplateRequest = z.object({
 });
 
 export type UpdateNameplateRequest = z.infer<typeof UpdateNameplateRequest>;
+
+export const ImportNameplatesResponse = z.object({
+	imported: z.number().int().min(0).describe('Number of new nameplates added from the source catalog'),
+	updated: z.number().int().min(0).describe('Number of existing imported nameplates refreshed'),
+	total: z.number().int().min(0).describe('Total number of custom nameplates stored after import'),
+	catalog: NameplateCatalogResponse.describe('Updated full nameplate catalog'),
+});
+
+export type ImportNameplatesResponse = z.infer<typeof ImportNameplatesResponse>;

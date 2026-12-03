@@ -15,11 +15,11 @@ export const NAMEPLATE_ANIMATIONS = [
 	'cyber',
 ] as const satisfies ReadonlyArray<NameplateAnimation>;
 
-export const NAMEPLATE_ID_MAX_LENGTH = 64;
+export const NAMEPLATE_ID_MAX_LENGTH = 128;
 export const NAMEPLATE_NAME_MAX_LENGTH = 64;
 export const NAMEPLATE_CATEGORY_MAX_LENGTH = 48;
 export const NAMEPLATE_URL_MAX_LENGTH = 1024;
-export const NAMEPLATE_MAX_CUSTOM_ITEMS = 250;
+export const NAMEPLATE_MAX_CUSTOM_ITEMS = 1000;
 
 export const NAMEPLATE_HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 

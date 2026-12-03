@@ -20,7 +20,7 @@ import {DON_T_SHOW_DESCRIPTOR, USE_GLOBAL_PROFILE_DESCRIPTOR} from '@app/feature
 import type {NameplateDefinition} from '@fluxer/constants/src/NameplateConstants';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
-import {PencilSimpleIcon, PlusIcon, TrashIcon} from '@phosphor-icons/react';
+import {CloudArrowDownIcon, PencilSimpleIcon, PlusIcon, TrashIcon} from '@phosphor-icons/react';
 import {clsx} from 'clsx';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
@@ -39,6 +39,18 @@ const SUBTITLE_DESCRIPTOR = msg({
 const ADD_STYLE_DESCRIPTOR = msg({
 	message: 'New style',
 	comment: 'Admin button label to create a new custom nameplate style.',
+});
+const IMPORT_ELWEY_DESCRIPTOR = msg({
+	message: 'Import from Elwey',
+	comment: 'Admin button label to sync the full animated nameplate catalog from elwey.fr.',
+});
+const IMPORT_ELWEY_SUCCESS_DESCRIPTOR = msg({
+	message: 'Elwey catalog synced: {imported} added, {updated} updated',
+	comment: 'Toast shown after syncing nameplates from elwey.fr. Preserve {imported} and {updated}.',
+});
+const IMPORT_ELWEY_ERROR_DESCRIPTOR = msg({
+	message: 'Could not import nameplates from elwey.fr. Try again later.',
+	comment: 'Toast shown when fetching the elwey.fr nameplates catalog fails.',
 });
 const ALL_CATEGORY_DESCRIPTOR = msg({
 	message: 'All',
@@ -125,6 +137,8 @@ export const NameplatePickerSection: React.FC<NameplatePickerSectionProps> = obs
 		const allowAnimations = useAutoplayExpandedProfileAnimations();
 		const [activeCategory, setActiveCategory] = useState<string>('__all__');
 		const [searchQuery, setSearchQuery] = useState('');
+		const [hoveredId, setHoveredId] = useState<string | null>(null);
+		const [isImportingElwey, setIsImportingElwey] = useState(false);
 		const isStaff = user.isStaff();
 
 		useEffect(() => {
@@ -173,6 +187,27 @@ export const NameplatePickerSection: React.FC<NameplatePickerSectionProps> = obs
 				)),
 			);
 		}, [isPerGuildProfile, mode, onModeChange, onSelectNameplate]);
+
+		const handleImportElwey = useCallback(async () => {
+			setIsImportingElwey(true);
+			try {
+				const result = await NameplateCommands.importFromElwey();
+				ToastCommands.createToast({
+					type: 'success',
+					children: i18n._(IMPORT_ELWEY_SUCCESS_DESCRIPTOR, {
+						imported: result.imported,
+						updated: result.updated,
+					}),
+				});
+			} catch {
+				ToastCommands.createToast({
+					type: 'error',
+					children: i18n._(IMPORT_ELWEY_ERROR_DESCRIPTOR),
+				});
+			} finally {
+				setIsImportingElwey(false);
+			}
+		}, [i18n]);
 
 		const handleOpenEditModal = useCallback((nameplate: NameplateDefinition, event: React.MouseEvent) => {
 			event.stopPropagation();
@@ -226,16 +261,33 @@ export const NameplatePickerSection: React.FC<NameplatePickerSectionProps> = obs
 						</span>
 					</div>
 					{isStaff && (
-						<Button
-							type="button"
-							variant="secondary"
-							onClick={handleOpenCreateModal}
-							disabled={disabled}
-							data-flx="nameplates.nameplate-picker-section.add-style"
-						>
-							<PlusIcon size={14} weight="bold" data-flx="nameplates.nameplate-picker-section.plus-icon" />
-							<span data-flx="nameplates.nameplate-picker-section.span">{i18n._(ADD_STYLE_DESCRIPTOR)}</span>
-						</Button>
+						<div className={styles.headerActions} data-flx="nameplates.nameplate-picker-section.header-actions">
+							<Button
+								type="button"
+								variant="secondary"
+								submitting={isImportingElwey}
+								onClick={() => void handleImportElwey()}
+								disabled={disabled || isImportingElwey}
+								data-flx="nameplates.nameplate-picker-section.import-elwey"
+							>
+								<CloudArrowDownIcon
+									size={14}
+									weight="bold"
+									data-flx="nameplates.nameplate-picker-section.cloud-arrow-down-icon"
+								/>
+								<span data-flx="nameplates.nameplate-picker-section.span">{i18n._(IMPORT_ELWEY_DESCRIPTOR)}</span>
+							</Button>
+							<Button
+								type="button"
+								variant="secondary"
+								onClick={handleOpenCreateModal}
+								disabled={disabled}
+								data-flx="nameplates.nameplate-picker-section.add-style"
+							>
+								<PlusIcon size={14} weight="bold" data-flx="nameplates.nameplate-picker-section.plus-icon" />
+								<span data-flx="nameplates.nameplate-picker-section.span">{i18n._(ADD_STYLE_DESCRIPTOR)}</span>
+							</Button>
+						</div>
 					)}
 				</div>
 
@@ -352,6 +404,8 @@ export const NameplatePickerSection: React.FC<NameplatePickerSectionProps> = obs
 							</div>
 							{filteredNameplates.map((item) => {
 								const isSelected = selectedNameplateId === item.id;
+								const isHovered = hoveredId === item.id;
+								const animateTile = allowAnimations && (item.kind !== 'video' || isSelected || isHovered);
 								return (
 									<div
 										key={item.id}
@@ -363,11 +417,13 @@ export const NameplatePickerSection: React.FC<NameplatePickerSectionProps> = obs
 											disabled={disabled}
 											className={clsx(styles.card, isSelected && styles.cardSelected)}
 											onClick={() => onSelectNameplate(item.id)}
+											onMouseEnter={() => setHoveredId(item.id)}
+											onMouseLeave={() => setHoveredId((current) => (current === item.id ? null : current))}
 											data-flx="nameplates.nameplate-picker-section.item-card"
 										>
 											<NameplateLayer
 												nameplate={item}
-												animated={allowAnimations}
+												animated={animateTile}
 												data-flx="nameplates.nameplate-picker-section.nameplate-layer--2"
 											/>
 											<div className={styles.cardContent} data-flx="nameplates.nameplate-picker-section.card-content">

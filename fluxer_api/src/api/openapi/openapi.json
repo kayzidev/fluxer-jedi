@@ -12541,6 +12541,59 @@
 				}
 			}
 		},
+		"/instance/nameplates/import/elwey": {
+			"post": {
+				"operationId": "import_elwey_nameplates",
+				"summary": "Import nameplates catalog from elwey.fr",
+				"tags": ["Instance"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ImportNameplatesResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Fetches the latest nameplates catalog (WebM animations, static PNG fallbacks, categories, and palettes) from https://elwey.fr/api/collectibles and merges them idempotently into this instance catalog. Staff only.",
+				"security": [{"sessionToken": []}]
+			}
+		},
 		"/instance/nameplates/{nameplate_id}": {
 			"patch": {
 				"operationId": "update_instance_nameplate",
@@ -37095,6 +37148,35 @@
 				"required": ["id", "name", "category", "kind", "builtin", "accent_color", "fade_mask"],
 				"additionalProperties": false
 			},
+			"ImportNameplatesResponse": {
+				"type": "object",
+				"properties": {
+					"imported": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991,
+						"description": "Number of new nameplates added from the source catalog"
+					},
+					"updated": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991,
+						"description": "Number of existing imported nameplates refreshed"
+					},
+					"total": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991,
+						"description": "Total number of custom nameplates stored after import"
+					},
+					"catalog": {
+						"description": "Updated full nameplate catalog",
+						"$ref": "#/components/schemas/NameplateCatalogResponse"
+					}
+				},
+				"required": ["imported", "updated", "total", "catalog"],
+				"additionalProperties": false
+			},
 			"CreateNameplateRequest": {
 				"type": "object",
 				"properties": {
@@ -42775,7 +42857,7 @@
 				"description": "Identifier of the member list nameplate style",
 				"type": "string",
 				"minLength": 1,
-				"maxLength": 64
+				"maxLength": 128
 			},
 			"RefreshedAttachmentUrl": {
 				"type": "object",

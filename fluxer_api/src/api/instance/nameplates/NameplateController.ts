@@ -4,6 +4,7 @@ import {
 	createCustomNameplate,
 	deleteCustomNameplate,
 	getNameplateCatalog,
+	importNameplatesFromElwey,
 	updateCustomNameplate,
 } from '@app/api/instance/nameplates/NameplateCatalogService';
 import {DefaultUserOnly, LoginRequired} from '@app/api/middleware/AuthMiddleware';
@@ -16,6 +17,7 @@ import {UserFlags} from '@fluxer/constants/src/UserConstants';
 import {MissingAccessError} from '@fluxer/errors/src/domains/core/MissingAccessError';
 import {
 	CreateNameplateRequest,
+	ImportNameplatesResponse,
 	NameplateCatalogResponse,
 	NameplateDefinitionSchema,
 	NameplateIdParam,
@@ -69,6 +71,29 @@ export function NameplateController(app: HonoApp): void {
 			const payload = ctx.req.valid('json');
 			const created = await createCustomNameplate(payload, user);
 			return ctx.json(created, 201);
+		},
+	);
+
+	app.post(
+		'/instance/nameplates/import/elwey',
+		RateLimitMiddleware(RateLimitConfigs.THEME_SHARE_CREATE),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'import_elwey_nameplates',
+			summary: 'Import nameplates catalog from elwey.fr',
+			responseSchema: ImportNameplatesResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['Instance'],
+			description:
+				'Fetches the latest nameplates catalog (WebM animations, static PNG fallbacks, categories, and palettes) from https://elwey.fr/api/collectibles and merges them idempotently into this instance catalog. Staff only.',
+		}),
+		async (ctx) => {
+			const user = ctx.get('user');
+			requireStaff(user.flags);
+			const result = await importNameplatesFromElwey();
+			return ctx.json(result, 200);
 		},
 	);
 

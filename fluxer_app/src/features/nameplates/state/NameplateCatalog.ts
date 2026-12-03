@@ -46,7 +46,7 @@ class NameplateCatalogStore {
 	getById(id: string | null | undefined): NameplateDefinition | undefined {
 		if (!id) return undefined;
 		const found = this.byId.get(id);
-		if (!found && id.startsWith('custom:')) {
+		if (!found && !id.startsWith('preset:')) {
 			void this.ensureLoaded(Date.now() - this.lastFetchedAt > REFRESH_COOLDOWN_MS);
 		}
 		return found;
@@ -82,6 +82,13 @@ class NameplateCatalogStore {
 		})();
 		this.inFlightPromise = request;
 		return request;
+	}
+
+	replaceCatalog(catalog: NameplateCatalogResponse): void {
+		this.items = catalog.nameplates;
+		this.version = catalog.version;
+		this.hasLoaded = true;
+		this.lastFetchedAt = Date.now();
 	}
 
 	upsertNameplate(nameplate: NameplateDefinition): void {
