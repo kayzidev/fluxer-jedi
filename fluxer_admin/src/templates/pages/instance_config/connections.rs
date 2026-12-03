@@ -36,6 +36,7 @@ struct ConnectionProviderPreset {
     id_path: &'static str,
     name_path: &'static str,
     profile_url_template: &'static str,
+    icon_url: &'static str,
     portal_url: &'static str,
 }
 
@@ -53,6 +54,7 @@ const PROVIDER_PRESETS: &[ConnectionProviderPreset] = &[
         id_path: "id",
         name_path: "display_name",
         profile_url_template: "https://open.spotify.com/user/{id}",
+        icon_url: "https://open.spotifycdn.com/cdn/images/icons/Spotify_128.45316d66.png",
         portal_url: "https://developer.spotify.com/dashboard",
     },
     ConnectionProviderPreset {
@@ -68,6 +70,7 @@ const PROVIDER_PRESETS: &[ConnectionProviderPreset] = &[
         id_path: "data.0.id",
         name_path: "data.0.login",
         profile_url_template: "https://twitch.tv/{name}",
+        icon_url: "https://www.twitch.tv/apple-touch-icon.png",
         portal_url: "https://dev.twitch.tv/console/apps",
     },
     ConnectionProviderPreset {
@@ -83,6 +86,7 @@ const PROVIDER_PRESETS: &[ConnectionProviderPreset] = &[
         id_path: "id",
         name_path: "login",
         profile_url_template: "https://github.com/{name}",
+        icon_url: "https://github.githubassets.com/apple-touch-icon-114x114.png",
         portal_url: "https://github.com/settings/developers",
     },
     ConnectionProviderPreset {
@@ -98,6 +102,7 @@ const PROVIDER_PRESETS: &[ConnectionProviderPreset] = &[
         id_path: "id",
         name_path: "username",
         profile_url_template: "https://discord.com/users/{id}",
+        icon_url: "https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/62fddf0fde45a8baedcc7ee5_847541504914fd33810e70a0ea73177e%20(2)-1.png",
         portal_url: "https://discord.com/developers/applications",
     },
     ConnectionProviderPreset {
@@ -113,6 +118,7 @@ const PROVIDER_PRESETS: &[ConnectionProviderPreset] = &[
         id_path: "items.0.id",
         name_path: "items.0.snippet.title",
         profile_url_template: "https://www.youtube.com/channel/{id}",
+        icon_url: "https://www.gstatic.com/youtube/img/branding/favicon/favicon_144x144_v2.png",
         portal_url: "https://console.cloud.google.com/apis/credentials",
     },
     ConnectionProviderPreset {
@@ -128,6 +134,7 @@ const PROVIDER_PRESETS: &[ConnectionProviderPreset] = &[
         id_path: "data.0.user_id",
         name_path: "data.0.name",
         profile_url_template: "https://kick.com/{name}",
+        icon_url: "https://kick.com/apple-icon.png",
         portal_url: "https://kick.com/settings/developer",
     },
     ConnectionProviderPreset {
@@ -143,6 +150,7 @@ const PROVIDER_PRESETS: &[ConnectionProviderPreset] = &[
         id_path: "id",
         name_path: "battletag",
         profile_url_template: "",
+        icon_url: "https://bnetaccount.akamaized.net/static/images/favicon-96x96.png",
         portal_url: "https://develop.battle.net/access/clients",
     },
     ConnectionProviderPreset {
@@ -158,6 +166,7 @@ const PROVIDER_PRESETS: &[ConnectionProviderPreset] = &[
         id_path: "id",
         name_path: "name",
         profile_url_template: "https://www.reddit.com/user/{name}",
+        icon_url: "https://www.redditstatic.com/desktop2x/img/favicon/apple-icon-180x180.png",
         portal_url: "https://www.reddit.com/prefs/apps",
     },
     ConnectionProviderPreset {
@@ -173,6 +182,7 @@ const PROVIDER_PRESETS: &[ConnectionProviderPreset] = &[
         id_path: "data.id",
         name_path: "data.username",
         profile_url_template: "https://x.com/{name}",
+        icon_url: "https://abs.twimg.com/responsive-web/client-web/icon-ios.77d25eba.png",
         portal_url: "https://developer.x.com/en/portal/dashboard",
     },
     ConnectionProviderPreset {
@@ -188,6 +198,7 @@ const PROVIDER_PRESETS: &[ConnectionProviderPreset] = &[
         id_path: "sub",
         name_path: "preferred_username",
         profile_url_template: "",
+        icon_url: "https://dev.epicgames.com/cosmos/static/favicons/apple-touch-icon.png",
         portal_url: "https://dev.epicgames.com/portal",
     },
     ConnectionProviderPreset {
@@ -203,6 +214,7 @@ const PROVIDER_PRESETS: &[ConnectionProviderPreset] = &[
         id_path: "",
         name_path: "",
         profile_url_template: "https://gitlab.com/{name}",
+        icon_url: "https://about.gitlab.com/images/ico/favicon-192x192.png",
         portal_url: "https://gitlab.com/-/user_settings/applications",
     },
     ConnectionProviderPreset {
@@ -218,9 +230,16 @@ const PROVIDER_PRESETS: &[ConnectionProviderPreset] = &[
         id_path: "data.id",
         name_path: "data.attributes.full_name",
         profile_url_template: "https://www.patreon.com/user?u={id}",
+        icon_url: "https://c5.patreon.com/external/favicon/rebrand/pwa-192.png?v=af5597c2ef",
         portal_url: "https://www.patreon.com/portal/registration/register-clients",
     },
 ];
+
+fn preset_for_id(id: &str) -> Option<&'static ConnectionProviderPreset> {
+    PROVIDER_PRESETS
+        .iter()
+        .find(|preset| preset.id.eq_ignore_ascii_case(id))
+}
 
 const CONNECTION_PRESETS_SCRIPT: &str = r#"
 (function () {
@@ -313,7 +332,7 @@ const CONNECTION_PRESETS_SCRIPT: &str = r#"
 			setFieldValue(form, index, 'id_path', d.presetIdPath);
 			setFieldValue(form, index, 'name_path', d.presetNamePath);
 			setFieldValue(form, index, 'profile_url_template', d.presetProfileUrlTemplate);
-			setFieldValue(form, index, 'icon_url', '');
+			setFieldValue(form, index, 'icon_url', d.presetIconUrl);
 			setFieldValue(form, index, 'client_id', '');
 			setFieldValue(form, index, 'client_secret', '');
 
@@ -327,6 +346,36 @@ const CONNECTION_PRESETS_SCRIPT: &str = r#"
 			if (clientIdInput) {
 				clientIdInput.focus();
 				clientIdInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			}
+			return;
+		}
+
+		var fillIconBtn = event.target.closest('[data-connection-fill-icon-btn="true"]');
+		if (fillIconBtn) {
+			var form = fillIconBtn.closest('form');
+			var targetName = fillIconBtn.getAttribute('data-target-field');
+			var iconUrl = fillIconBtn.getAttribute('data-icon-url') || '';
+			if (form && targetName && iconUrl) {
+				var input = form.querySelector('[name="' + targetName + '"]');
+				if (input) {
+					input.value = iconUrl;
+					input.focus();
+				}
+			}
+			return;
+		}
+
+		var fillAllBtn = event.target.closest('[data-connection-fill-all-icons-btn="true"]');
+		if (fillAllBtn) {
+			var form = fillAllBtn.closest('form');
+			if (form) {
+				form.querySelectorAll('[data-connection-fill-icon-btn="true"]').forEach(function (btn) {
+					var targetName = btn.getAttribute('data-target-field');
+					var iconUrl = btn.getAttribute('data-icon-url') || '';
+					if (!targetName || !iconUrl) return;
+					var input = form.querySelector('[name="' + targetName + '"]');
+					if (input && !input.value.trim()) input.value = iconUrl;
+				});
 			}
 			return;
 		}
@@ -439,6 +488,7 @@ fn preset_picker(add_index: usize, providers: &[ConnectionProviderResponse]) -> 
                             data-preset-id-path=(preset.id_path)
                             data-preset-name-path=(preset.name_path)
                             data-preset-profile-url-template=(preset.profile_url_template)
+                            data-preset-icon-url=(preset.icon_url)
                             data-preset-portal-url=(preset.portal_url)
                             class="inline-flex items-center rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:border-brand-primary hover:text-brand-primary cursor-pointer" {
                             (preset.name)
@@ -599,12 +649,34 @@ fn provider_card(
                     "https://github.com/{name}",
                     "Optional. {id} and {name} are replaced with the account's ID and name.",
                 ))
-                (helped_input(
-                    &field("icon_url"),
+                @let icon_field = field("icon_url");
+                @let current_icon = text(provider.and_then(|p| p.icon_url.as_ref()));
+                @let suggested_icon = provider
+                    .filter(|p| p.icon_url.as_deref().unwrap_or("").trim().is_empty())
+                    .and_then(|p| preset_for_id(&p.id))
+                    .map(|preset| preset.icon_url);
+                (form_field_group(
                     "Icon URL",
-                    &text(provider.and_then(|p| p.icon_url.as_ref())),
-                    "https://example.com/icon.png",
-                    "Optional. People load it through the media proxy.",
+                    &icon_field,
+                    false,
+                    None,
+                    Some("Optional. People load it through the media proxy."),
+                    html! {
+                        div class="flex items-center gap-2" {
+                            input type="text" id=(icon_field) name=(icon_field) value=(current_icon)
+                                placeholder="https://example.com/icon.png"
+                                class=(FORM_INPUT_CLASS);
+                            @if let Some(icon_url) = suggested_icon {
+                                button type="button"
+                                    data-connection-fill-icon-btn="true"
+                                    data-target-field=(icon_field)
+                                    data-icon-url=(icon_url)
+                                    class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-neutral-300 bg-neutral-50 px-3 text-xs font-medium text-neutral-700 transition-colors hover:border-brand-primary hover:text-brand-primary cursor-pointer" {
+                                    "Fill official icon"
+                                }
+                            }
+                        }
+                    },
                 ))
             }
             @if let Some(provider) = provider {
@@ -647,6 +719,12 @@ pub(super) fn connection_providers_section(
     providers: &[ConnectionProviderResponse],
 ) -> Markup {
     let card_count = providers.len() + 1;
+    let missing_official_icons = providers
+        .iter()
+        .filter(|p| {
+            p.icon_url.as_deref().unwrap_or("").trim().is_empty() && preset_for_id(&p.id).is_some()
+        })
+        .count();
     section_card_with_description(
         "Profile connections",
         "Let people link accounts from your own OAuth 2.0 or OpenID Connect providers to their profiles. Leave the new provider's ID empty to add nothing.",
@@ -655,6 +733,18 @@ pub(super) fn connection_providers_section(
                 (config_form.fields())
                 input type="hidden" name=(CONNECTION_PROVIDER_COUNT_FIELD) value=(card_count);
                 div class="space-y-8" {
+                    @if missing_official_icons > 0 {
+                        div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3" {
+                            p class="text-xs text-blue-800" {
+                                "Some configured providers do not have an icon URL yet. Existing settings and secrets are kept untouched."
+                            }
+                            button type="button"
+                                data-connection-fill-all-icons-btn="true"
+                                class="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border border-blue-300 bg-white px-3 text-xs font-medium text-blue-800 transition-colors hover:border-blue-400 hover:bg-blue-100 cursor-pointer" {
+                                "Fill missing official icons"
+                            }
+                        }
+                    }
                     @for (index, provider) in providers.iter().enumerate() {
                         (provider_card(index, Some(provider), None))
                     }
@@ -717,6 +807,14 @@ mod tests {
         assert!(
             html.contains(r#"name="connection_provider_0_client_id" value="existing-client-id""#)
         );
+        // Existing provider missing an icon gets 1-click official icon helpers.
+        assert!(html.contains(r#"data-connection-fill-all-icons-btn="true""#));
+        assert!(html.contains(
+            r#"data-connection-fill-icon-btn="true" data-target-field="connection_provider_0_icon_url""#
+        ));
+        assert!(html.contains(
+            r#"data-icon-url="https://open.spotifycdn.com/cdn/images/icons/Spotify_128.45316d66.png""#
+        ));
         // Hidden card count includes both existing and new cards.
         assert!(html.contains(r#"name="connection_provider_count" value="2""#));
         // Presets root targets index 1 (the empty Add provider card) and derives callback prefix.
@@ -731,12 +829,35 @@ mod tests {
             html.contains(r#"data-connection-preset-configured="true" data-preset-id="spotify""#)
         );
         assert!(!html.contains(r#"data-connection-preset-btn="true" data-preset-id="spotify""#));
-        // Unconfigured providers remain clickable preset buttons with full metadata.
+        // Unconfigured providers remain clickable preset buttons with full metadata including icon_url.
         assert!(html.contains(r#"data-connection-preset-btn="true" data-preset-id="twitch""#));
         assert!(html.contains(r#"data-preset-userinfo-url="https://api.twitch.tv/helix/users""#));
         assert!(html.contains(r#"data-preset-id-path="data.0.id""#));
+        assert!(
+            html.contains(r#"data-preset-icon-url="https://www.twitch.tv/apple-touch-icon.png""#)
+        );
         assert!(html.contains(r#"data-connection-preset-btn="true" data-preset-id="gitlab""#));
         assert!(html.contains(r#"data-preset-issuer="https://gitlab.com""#));
+    }
+
+    #[test]
+    fn existing_provider_with_icon_hides_missing_icon_helper() {
+        let mut provider = sample_provider("spotify", "Spotify");
+        provider.icon_url = Some(
+            "https://open.spotifycdn.com/cdn/images/icons/Spotify_128.45316d66.png".to_owned(),
+        );
+        let html = connection_providers_section(
+            "/admin",
+            ConfigForm {
+                csrf_token: "csrf-token",
+                loaded: "{}",
+            },
+            &[provider],
+        )
+        .into_string();
+
+        assert!(!html.contains("Fill missing official icons"));
+        assert!(!html.contains("Fill official icon"));
     }
 
     #[test]
@@ -756,6 +877,11 @@ mod tests {
         for preset in PROVIDER_PRESETS {
             assert!(ids.insert(preset.id), "duplicate preset id: {}", preset.id);
             assert!(preset.portal_url.starts_with("https://"));
+            assert!(
+                preset.icon_url.starts_with("https://"),
+                "preset {} missing https icon_url",
+                preset.id
+            );
             if preset.kind == "oidc" {
                 assert!(preset.issuer.starts_with("https://"));
                 assert!(preset.scope.split_whitespace().any(|s| s == "openid"));
