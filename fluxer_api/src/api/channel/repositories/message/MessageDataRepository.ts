@@ -543,8 +543,9 @@ export class MessageDataRepository {
 		messageId: MessageID,
 		messageBucket: number,
 	): Promise<void> {
+		const channelBucket = BucketUtils.makeBucket(channelId);
+		const initialCreatedBucket = Math.min(channelBucket, messageBucket);
 		const always = {
-			created_bucket: BucketUtils.makeBucket(channelId),
 			has_messages: true,
 			updated_at: new Date(),
 		};
@@ -556,13 +557,14 @@ export class MessageDataRepository {
 				guard: {col: 'last_message_id', value: messageId},
 				set,
 				always,
-				insert: {channel_id: channelId, ...always, ...set},
+				insert: {channel_id: channelId, created_bucket: initialCreatedBucket, ...always, ...set},
 			},
 			async () => {
 				const state = await this.getChannelState(channelId);
 				const prev = state?.last_message_id ?? null;
+				const createdBucket = Math.min(state?.created_bucket ?? channelBucket, messageBucket);
 				const patch = {
-					created_bucket: Db.set(always.created_bucket),
+					created_bucket: Db.set(createdBucket),
 					has_messages: Db.set(always.has_messages),
 					updated_at: Db.set(always.updated_at),
 				};
@@ -577,6 +579,20 @@ export class MessageDataRepository {
 				return true;
 			},
 		);
+		if (messageBucket < channelBucket) {
+			const state = await this.getChannelState(channelId);
+			if (state && state.created_bucket > messageBucket) {
+				await upsertOne(
+					ChannelState.patchByPk(
+						{channel_id: channelId},
+						{
+							created_bucket: Db.set(messageBucket),
+							updated_at: Db.set(new Date()),
+						},
+					),
+				);
+			}
+		}
 	}
 
 	private async getChannelState(channelId: ChannelID): Promise<ChannelStateRow | null> {

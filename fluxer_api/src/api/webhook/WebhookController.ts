@@ -26,7 +26,7 @@ import type {HonoApp, HonoEnv} from '@app/api/types/HonoEnv';
 import {assertAccountNotLimited} from '@app/api/user/AccountLimit';
 import {parseJsonPreservingLargeIntegers} from '@app/api/utils/LosslessJsonParser';
 import {inputValidationErrorFromZodIssues, Validator} from '@app/api/Validator';
-import type {WebhookExecuteMessageData} from '@app/api/webhook/WebhookService';
+import type {WebhookExecuteMessageData, WebhookImportMessageData} from '@app/api/webhook/WebhookService';
 import {DELETED_USER_ID} from '@fluxer/constants/src/UserConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {InputValidationError} from '@fluxer/errors/src/domains/core/InputValidationError';
@@ -62,7 +62,7 @@ import {
 	WebhookTokenResponse,
 } from '@fluxer/schema/src/domains/webhook/WebhookSchemas';
 import type {Context} from 'hono';
-import type {z} from 'zod';
+import {z} from 'zod';
 
 const GITHUB_WEBHOOK_MAX_BODY_BYTES = 25 * 1024 * 1024;
 const FORUM_POST_FIELDS = {thread_name: true, applied_tags: true} as const;
@@ -142,6 +142,79 @@ async function parseWebhookMultipartMessageData(
 		...webhookData,
 		...messageData,
 		...pickForumPostFields(parsedPayload),
+		attachments: messageData.attachments,
+		username: webhookData.username,
+		avatar_url: webhookData.avatar_url,
+	};
+}
+
+const WebhookImportMetadataSchema = z.object({
+	timestamp: z.union([z.string(), z.number()]).nullish(),
+	source_id: z
+		.union([z.string(), z.bigint()])
+		.transform((val) => val.toString())
+		.nullish(),
+	edited_timestamp: z.union([z.string(), z.number()]).nullish(),
+	pinned: z.boolean().optional(),
+	avatar_data: z.string().nullish(),
+	silent: z.boolean().optional(),
+});
+
+function pickImportMetadata(payload: unknown): z.infer<typeof WebhookImportMetadataSchema> {
+	const result = WebhookImportMetadataSchema.safeParse(payload);
+	if (!result.success) {
+		throw inputValidationErrorFromZodIssues(result.error.issues);
+	}
+	return result.data;
+}
+
+async function parseWebhookImportJsonData(ctx: Context<HonoEnv>): Promise<WebhookImportMessageData> {
+	let data: unknown;
+	try {
+		const raw = await ctx.req.text();
+		data = raw.trim().length === 0 ? {} : parseJsonPreservingLargeIntegers(raw);
+	} catch {
+		data = {};
+	}
+	return {
+		...validateWebhookMessagePayload(data),
+		...pickForumPostFields(data),
+		...pickImportMetadata(data),
+	};
+}
+
+async function parseWebhookImportMultipartData(
+	ctx: Context<HonoEnv>,
+	webhookId: bigint,
+): Promise<WebhookImportMessageData> {
+	const user = ctx.get('user');
+	const webhook = await ctx.get('webhookService').getWebhook({
+		userId: user.id,
+		viewer: viewerFromCtx(ctx),
+		webhookId: createWebhookID(webhookId),
+	});
+	let parsedPayload: unknown = null;
+	const messageData: MessageRequest = await parseMultipartMessageData(
+		ctx,
+		user,
+		webhook.channelId!,
+		MessageRequestSchema,
+		{
+			onPayloadParsed(payload) {
+				parsedPayload = payload;
+			},
+			actor: 'webhook',
+		},
+	);
+	if (!parsedPayload) {
+		throw InputValidationError.fromCode('message_data', ValidationErrorCodes.INVALID_MESSAGE_DATA);
+	}
+	const webhookData = validateWebhookMultipartMessagePayload(parsedPayload);
+	return {
+		...webhookData,
+		...messageData,
+		...pickForumPostFields(parsedPayload),
+		...pickImportMetadata(parsedPayload),
 		attachments: messageData.attachments,
 		username: webhookData.username,
 		avatar_url: webhookData.avatar_url,
@@ -307,6 +380,40 @@ export function WebhookController(app: HonoApp) {
 				auditLogReason,
 			});
 			return ctx.body(null, 204);
+		},
+	);
+	app.post(
+		'/webhooks/:webhook_id/import',
+		MultipartUploadRoute(),
+		RateLimitMiddleware(RateLimitConfigs.WEBHOOK_IMPORT),
+		LoginRequired,
+		OpenAPI({
+			operationId: 'import_webhook_message',
+			summary: 'Import historical webhook message',
+			description:
+				'Imports a historical message through a channel webhook while preserving its original timestamp, edited timestamp, pinned state, author name, avatar, embeds, and attachments. Requires manage_guild permission on the target guild.',
+			responseSchema: MessageResponseSchema,
+			requestSchema: WebhookMessageRequest,
+			requestFormSchema: WebhookMultipartMessageRequest,
+			statusCode: 200,
+			security: ['botToken', 'bearerToken', 'sessionToken'],
+			tags: ['Webhooks'],
+		}),
+		Validator('param', WebhookIdParam),
+		async (ctx) => {
+			const {webhook_id: webhookId} = ctx.req.valid('param');
+			const data = isMultipartFormData(ctx.req.header('content-type'))
+				? await parseWebhookImportMultipartData(ctx, webhookId)
+				: await parseWebhookImportJsonData(ctx);
+			const response = await ctx.get('webhookRequestService').importWebhookMessage({
+				userId: ctx.get('user').id,
+				viewer: viewerFromCtx(ctx),
+				webhookId: createWebhookID(webhookId),
+				threadId: ctx.req.query('thread_id'),
+				data,
+				requestCache: ctx.get('requestCache'),
+			});
+			return ctx.json(response);
 		},
 	);
 	app.get(

@@ -106,7 +106,7 @@ classify_files() {
 		# Non-runtime / documentation / repo-meta files: never affect the Docker image
 		AGENTS.md|CLAUDE.md|README.md|*.md|Makefile|.editorconfig|.envrc|.gitignore|.ignore|biome.json|eslint.config.mjs|knip.json|deny.toml)
 			;;
-		fluxer_docs/*|deploy/*|.github/*|.devcontainer/*|.well-known/*|fluxer_rexctl/*|fluxer_stage_relay/*|tools/lint/*|tools/dev/*|tools/fonts/*|config/*)
+		fluxer_docs/*|deploy/*|.github/*|.devcontainer/*|.well-known/*|fluxer_rexctl/*|fluxer_stage_relay/*|tools/lint/*|tools/dev/*|tools/fonts/*|tools/discord-migrator/*|config/*)
 			;;
 		# Desktop app is excluded from monolith image (only native Cargo.toml manifests participate in Cargo workspace metadata)
 		fluxer_desktop/native/*/Cargo.toml)

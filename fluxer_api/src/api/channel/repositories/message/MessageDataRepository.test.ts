@@ -84,6 +84,26 @@ describe('MessageDataRepository.upsertMessage channel state', () => {
 			last_message_bucket: BucketUtils.makeBucket(newerMessageId),
 		});
 	});
+	it('lowers created_bucket for backdated imported messages and preserves it when newer messages arrive', async () => {
+		const channelId = createChannelID(generateSnowflake());
+		const backdatedMessageId = createMessageID(1100000000000000000n);
+		const newerMessageId = createMessageID(generateSnowflake());
+		const repository = new MessageDataRepository();
+
+		await repository.upsertMessage(makeMessageRow(channelId, backdatedMessageId), null);
+		await repository.upsertMessage(makeMessageRow(channelId, newerMessageId), null);
+
+		const state = await loadChannelState(channelId);
+		expect(state).toMatchObject({
+			created_bucket: BucketUtils.makeBucket(backdatedMessageId),
+			has_messages: true,
+			last_message_id: newerMessageId,
+			last_message_bucket: BucketUtils.makeBucket(newerMessageId),
+		});
+
+		const messages = await repository.listMessages(channelId);
+		expect(messages.map((message) => message.id)).toEqual([newerMessageId, backdatedMessageId]);
+	});
 });
 
 describe('MessageDataRepository read scans maintain the bucket index', () => {

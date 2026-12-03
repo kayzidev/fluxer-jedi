@@ -148,6 +148,8 @@ interface CreateMessageParams {
 	processedStickerItems?: Array<MessageStickerItem>;
 	skipDeferredEmbeds?: boolean;
 	threadInsert?: boolean;
+	editedTimestamp?: Date | null;
+	pinnedTimestamp?: Date | null;
 }
 
 export class MessagePersistenceService {
@@ -415,8 +417,8 @@ export class MessagePersistenceService {
 			webhook_name: params.webhookName || null,
 			webhook_avatar_hash: params.webhookAvatar || null,
 			content: messageContent,
-			edited_timestamp: null,
-			pinned_timestamp: null,
+			edited_timestamp: params.editedTimestamp ?? null,
+			pinned_timestamp: params.pinnedTimestamp ?? null,
 			flags: mentionData.flags,
 			mention_everyone: mentionData.mentionEveryone,
 			mention_users: mentionData.mentionUserIds.length > 0 ? new Set(mentionData.mentionUserIds) : null,
