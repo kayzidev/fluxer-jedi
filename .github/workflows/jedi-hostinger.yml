@@ -319,10 +319,14 @@ jobs:
           DEPLOY_KEY: ${{ secrets.FLUXER_DEPLOY_KEY }}
           KNOWN_HOSTS: ${{ secrets.FLUXER_KNOWN_HOSTS }}
           DIGEST: ${{ needs.image.outputs.digest }}
-          SSH_HOST: ${{ vars.FLUXER_SSH_HOST }}
-          SSH_PORT: ${{ vars.FLUXER_SSH_PORT }}
+          SSH_HOST: ${{ secrets.FLUXER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.FLUXER_SSH_PORT }}
         run: |
           set -euo pipefail
+          if [[ -z "$SSH_HOST" || -z "$SSH_PORT" ]]; then
+            echo "Secrets FLUXER_SSH_HOST et FLUXER_SSH_PORT requis dans l'environnement fluxer-production." >&2
+            exit 1
+          fi
           [[ -n "$DEPLOY_KEY" && -n "$KNOWN_HOSTS" && "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
           [[ "$SSH_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ && "$SSH_PORT" =~ ^[1-9][0-9]{0,4}$ && "$SSH_PORT" -le 65535 ]]
           latest="$(git ls-remote --exit-code "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)"
