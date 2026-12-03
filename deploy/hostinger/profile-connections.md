@@ -57,7 +57,7 @@ node deploy/hostinger/sync-connections.mjs --env-file deploy/hostinger/connectio
 | **ACCOUNT ID PATH** | `id` |
 | **ACCOUNT NAME PATH** | `display_name` |
 | **PROFILE LINK** | `https://open.spotify.com/user/{id}` |
-| **ICON URL** | *(optionnel, ex. PNG Spotify)* |
+| **ICON URL** | `https://open.spotifycdn.com/cdn/images/icons/Spotify_128.45316d66.png` |
 
 > [!TIP]
 > **Points d'attention Spotify** :
@@ -89,7 +89,7 @@ node deploy/hostinger/sync-connections.mjs --env-file deploy/hostinger/connectio
 | **ACCOUNT ID PATH** | `data.0.id` |
 | **ACCOUNT NAME PATH** | `data.0.login` *(ou `data.0.display_name` — `login` garantit un lien `twitch.tv/{name}` toujours valide)* |
 | **PROFILE LINK** | `https://twitch.tv/{name}` |
-| **ICON URL** | *(optionnel)* |
+| **ICON URL** | `https://www.twitch.tv/apple-touch-icon.png` |
 
 #### Alternative (`OpenID Connect`)
 
@@ -118,7 +118,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 | **ACCOUNT ID PATH** | `id` |
 | **ACCOUNT NAME PATH** | `login` |
 | **PROFILE LINK** | `https://github.com/{name}` |
-| **ICON URL** | *(optionnel)* |
+| **ICON URL** | `https://github.githubassets.com/apple-touch-icon-114x114.png` |
 
 ---
 
@@ -143,7 +143,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 | **ACCOUNT ID PATH** | `id` |
 | **ACCOUNT NAME PATH** | `username` |
 | **PROFILE LINK** | `https://discord.com/users/{id}` |
-| **ICON URL** | *(optionnel)* |
+| **ICON URL** | `https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/62fddf0fde45a8baedcc7ee5_847541504914fd33810e70a0ea73177e%20(2)-1.png` |
 
 ---
 
@@ -168,7 +168,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 | **ACCOUNT ID PATH** | `items.0.id` |
 | **ACCOUNT NAME PATH** | `items.0.snippet.title` |
 | **PROFILE LINK** | `https://www.youtube.com/channel/{id}` |
-| **ICON URL** | *(optionnel)* |
+| **ICON URL** | `https://www.gstatic.com/youtube/img/branding/favicon/favicon_144x144_v2.png` |
 
 > [!NOTE]
 > L'utilisateur doit disposer d'une chaîne YouTube sur son compte Google (sinon `items` est vide). Pour un simple compte Google sans chaîne, utiliser `KIND` = `OpenID Connect`, `ISSUER URL` = `https://accounts.google.com`, `SCOPE` = `openid profile`, `NAME CLAIM` = `name`.
@@ -196,7 +196,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 | **ACCOUNT ID PATH** | `data.0.user_id` |
 | **ACCOUNT NAME PATH** | `data.0.name` |
 | **PROFILE LINK** | `https://kick.com/{name}` |
-| **ICON URL** | *(optionnel)* |
+| **ICON URL** | `https://kick.com/apple-icon.png` |
 
 ---
 
@@ -221,7 +221,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 | **ACCOUNT ID PATH** | `id` |
 | **ACCOUNT NAME PATH** | `battletag` |
 | **PROFILE LINK** | *(laisser vide — pas d'URL de profil publique universelle)* |
-| **ICON URL** | *(optionnel)* |
+| **ICON URL** | `https://bnetaccount.akamaized.net/static/images/favicon-96x96.png` |
 
 ---
 
@@ -246,7 +246,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 | **ACCOUNT ID PATH** | `id` |
 | **ACCOUNT NAME PATH** | `name` |
 | **PROFILE LINK** | `https://www.reddit.com/user/{name}` |
-| **ICON URL** | *(optionnel)* |
+| **ICON URL** | `https://www.redditstatic.com/desktop2x/img/favicon/apple-icon-180x180.png` |
 
 ---
 
@@ -271,7 +271,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 | **ACCOUNT ID PATH** | `data.id` |
 | **ACCOUNT NAME PATH** | `data.username` |
 | **PROFILE LINK** | `https://x.com/{name}` |
-| **ICON URL** | *(optionnel)* |
+| **ICON URL** | `https://abs.twimg.com/responsive-web/client-web/icon-ios.77d25eba.png` |
 
 > [!WARNING]
 > Le palier gratuit de l'API X impose des quotas stricts sur `GET /2/users/me` (vérifier les limites actives sur ton compte développeur X).
@@ -299,7 +299,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 | **ACCOUNT ID PATH** | `sub` |
 | **ACCOUNT NAME PATH** | `preferred_username` |
 | **PROFILE LINK** | *(laisser vide)* |
-| **ICON URL** | *(optionnel)* |
+| **ICON URL** | `https://dev.epicgames.com/cosmos/static/favicons/apple-touch-icon.png` |
 
 > [!NOTE]
 > Epic exige une **Brand Review** avant d'autoriser les comptes externes à ton organisation à se connecter.
@@ -327,7 +327,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 | **ACCOUNT ID PATH** | *(laisser vide)* |
 | **ACCOUNT NAME PATH** | *(laisser vide)* |
 | **PROFILE LINK** | `https://gitlab.com/{name}` |
-| **ICON URL** | *(optionnel)* |
+| **ICON URL** | `https://about.gitlab.com/images/ico/favicon-192x192.png` |
 
 ---
 
@@ -352,7 +352,7 @@ Si tu préfères ne demander aucun scope email : `KIND` = `OpenID Connect`, `ISS
 | **ACCOUNT ID PATH** | `data.id` |
 | **ACCOUNT NAME PATH** | `data.attributes.full_name` |
 | **PROFILE LINK** | `https://www.patreon.com/user?u={id}` |
-| **ICON URL** | *(optionnel)* |
+| **ICON URL** | `https://c5.patreon.com/external/favicon/rebrand/pwa-192.png?v=af5597c2ef` |
 
 ---
 
