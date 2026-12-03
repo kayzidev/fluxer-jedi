@@ -5928,6 +5928,119 @@
 			"options": "default_time_to_live = 0"
 		},
 		{
+			"name": "discord_claim_guilds",
+			"columns": [
+				{
+					"name": "guild_id",
+					"type": "bigint"
+				},
+				{
+					"name": "enabled",
+					"type": "boolean"
+				},
+				{
+					"name": "entry_count",
+					"type": "int"
+				},
+				{
+					"name": "message_count",
+					"type": "int"
+				},
+				{
+					"name": "updated_at",
+					"type": "timestamp"
+				}
+			],
+			"primary_key": "((guild_id))",
+			"options": "default_time_to_live = 0"
+		},
+		{
+			"name": "discord_claims",
+			"columns": [
+				{
+					"name": "guild_id",
+					"type": "bigint"
+				},
+				{
+					"name": "discord_user_id",
+					"type": "text"
+				},
+				{
+					"name": "username",
+					"type": "text"
+				},
+				{
+					"name": "display_name",
+					"type": "text"
+				},
+				{
+					"name": "nick",
+					"type": "text"
+				},
+				{
+					"name": "role_ids_json",
+					"type": "text"
+				},
+				{
+					"name": "joined_at",
+					"type": "text"
+				},
+				{
+					"name": "avatar_url",
+					"type": "text"
+				},
+				{
+					"name": "avatar_data",
+					"type": "text"
+				},
+				{
+					"name": "message_chunks",
+					"type": "int"
+				},
+				{
+					"name": "message_count",
+					"type": "int"
+				},
+				{
+					"name": "claimed_by_user_id",
+					"type": "bigint"
+				},
+				{
+					"name": "claimed_at",
+					"type": "timestamp"
+				},
+				{
+					"name": "updated_at",
+					"type": "timestamp"
+				}
+			],
+			"primary_key": "((guild_id), discord_user_id)",
+			"options": "default_time_to_live = 0"
+		},
+		{
+			"name": "discord_claim_message_chunks",
+			"columns": [
+				{
+					"name": "guild_id",
+					"type": "bigint"
+				},
+				{
+					"name": "discord_user_id",
+					"type": "text"
+				},
+				{
+					"name": "chunk_index",
+					"type": "int"
+				},
+				{
+					"name": "pairs_json",
+					"type": "text"
+				}
+			],
+			"primary_key": "((guild_id, discord_user_id), chunk_index)",
+			"options": "default_time_to_live = 0"
+		},
+		{
 			"name": "user_recovery_kits",
 			"columns": [
 				{

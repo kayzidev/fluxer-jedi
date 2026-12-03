@@ -83,6 +83,50 @@ Options utiles :
 
 ---
 
+## Étape 3 — Permettre aux membres de récupérer leurs messages, rôles et profil
+
+Une fois l'import terminé (et le provider OAuth **Discord** activé dans l'interface admin Fluxer), tu peux activer la **récupération en 1 clic** pour tous les membres qui arrivent depuis Discord :
+
+### 3a. Exporter les rôles et surnoms actuels des membres Discord (recommandé)
+
+Si tu veux aussi restaurer leurs **rôles Discord** et leur **surnom de serveur** (en plus de leurs messages, pseudo global et avatar), exporte `members.json` dans ton dossier d'archive existant :
+
+```bash
+export DISCORD_BOT_TOKEN="MTIz..."
+
+pnpm tsx tools/discord-migrator/cli.ts export-members \
+  --archive ./discord-backup
+```
+
+> L'ID du serveur Discord est automatiquement lu depuis `manifest.json` (surchargeable via `--guild-id`). Le bot doit avoir **Server Members Intent** activé.
+
+### 3b. Synchroniser les données de récupération vers Fluxer
+
+Cette commande lit `import-state.json`, `users.json`, `members.json` (si présent) et `messages/*.jsonl` pour enregistrer le mapping sécurisé sur Fluxer :
+
+```bash
+export FLUXER_URL="https://fluxer.kayzi.fr"
+export FLUXER_TOKEN="ton_token_fluxer"
+
+# Vérifier d'abord sans rien envoyer :
+pnpm tsx tools/discord-migrator/cli.ts sync-claims \
+  --archive ./discord-backup \
+  --dry-run
+
+# Envoyer vers Fluxer :
+pnpm tsx tools/discord-migrator/cli.ts sync-claims \
+  --archive ./discord-backup
+```
+
+Dès qu'un ami rejoint le serveur sur Fluxer :
+1. Un bandeau en haut du serveur lui propose de **lier son compte Discord** (OAuth2 vérifié).
+2. Dès Discord lié, il clique sur **Récupérer mon compte** et choisit ce qu'il veut restaurer :
+   - réattribution de tous ses **anciens messages importés** sur son vrai compte Fluxer (cliquable, modifiable, supprimable),
+   - restauration de ses **rôles** sur le serveur,
+   - restauration de son **surnom serveur**, **nom d'affichage** et **avatar**.
+
+---
+
 ## Comment les vraies dates sont conservées côté serveur
 
 L'endpoint authentifié **`POST /api/v1/webhooks/:webhook_id/import`** (réservé aux comptes ayant `MANAGE_GUILD`) :

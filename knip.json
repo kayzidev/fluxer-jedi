@@ -20,6 +20,7 @@
 	},
 	"workspaces": {
 		".": {
+			"entry": ["tools/discord-migrator/cli.ts"],
 			"ignoreDependencies": ["vite"]
 		},
 		"fluxer_api": {

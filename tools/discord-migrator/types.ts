@@ -123,6 +123,20 @@ export interface ExportedUser {
 	avatarFile: string | null;
 }
 
+export interface ExportedGuildMember {
+	id: string;
+	username: string;
+	displayName: string;
+	nick: string | null;
+	roles: Array<string>;
+	joined_at: string | null;
+	bot: boolean;
+	avatarUrl: string | null;
+	avatarFile: string | null;
+	guildAvatarUrl: string | null;
+	guildAvatarFile: string | null;
+}
+
 export interface ExportedAttachment {
 	id: string;
 	filename: string;

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {DiscordClaimController} from '@app/api/guild/controllers/DiscordClaimController';
 import {GuildAuditLogController} from '@app/api/guild/controllers/GuildAuditLogController';
 import {GuildBaseController} from '@app/api/guild/controllers/GuildBaseController';
 import {GuildChannelController} from '@app/api/guild/controllers/GuildChannelController';
@@ -13,6 +14,7 @@ import {GuildVisitController} from '@app/api/guild/controllers/GuildVisitControl
 import type {HonoApp} from '@app/api/types/HonoEnv';
 
 export function GuildController(app: HonoApp) {
+	DiscordClaimController(app);
 	GuildBaseController(app);
 	GuildMemberController(app);
 	GuildMemberSearchController(app);

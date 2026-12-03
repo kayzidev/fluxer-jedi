@@ -147,6 +147,7 @@ export const Endpoints = {
 	GUILD_VANITY_URL: (guildId: string) => `/guilds/${guildId}/vanity-url`,
 	GUILD_WEBHOOKS: (guildId: string) => `/guilds/${guildId}/webhooks`,
 	GUILD_AUDIT_LOGS: (guildId: string) => `/guilds/${guildId}/audit-logs`,
+	GUILD_DISCORD_CLAIM: (guildId: string) => `/guilds/${guildId}/discord-claim`,
 	INVITE: (code: string) => `/invites/${code}`,
 	INVITE_VISIT: (code: string) => `/invites/${code}/visit`,
 	GIFT: (code: string) => `/gifts/${code}`,

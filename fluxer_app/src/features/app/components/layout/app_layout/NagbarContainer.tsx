@@ -9,6 +9,7 @@ import {CorruptedInstallationNagbar} from '@app/features/app/components/layout/a
 import {CustomCssOffNagbar} from '@app/features/app/components/layout/app_layout/nagbars/CustomCssOffNagbar';
 import {DesktopDownloadNagbar} from '@app/features/app/components/layout/app_layout/nagbars/DesktopDownloadNagbar';
 import {DesktopNotificationNagbar} from '@app/features/app/components/layout/app_layout/nagbars/DesktopNotificationNagbar';
+import {DiscordClaimNagbar} from '@app/features/app/components/layout/app_layout/nagbars/DiscordClaimNagbar';
 import {DomainMovedNagbar} from '@app/features/app/components/layout/app_layout/nagbars/DomainMovedNagbar';
 import {EmailVerificationNagbar} from '@app/features/app/components/layout/app_layout/nagbars/EmailVerificationNagbar';
 import {GiftInventoryNagbar} from '@app/features/app/components/layout/app_layout/nagbars/GiftInventoryNagbar';
@@ -85,6 +86,7 @@ const NAGBARS: Record<NagbarType, NagbarEntry> = {
 	[NagbarType.DESKTOP_DOWNLOAD]: {Component: DesktopDownloadNagbar},
 	[NagbarType.MOBILE_APP]: {Component: MobileAppNagbar},
 	[NagbarType.GUILD_MEMBERSHIP_CTA]: {Component: GuildMembershipCtaNagbar},
+	[NagbarType.DISCORD_CLAIM]: {Component: DiscordClaimNagbar},
 	[NagbarType.VISIONARY_MFA]: {Component: VisionaryMfaNagbar, premium: true},
 	[NagbarType.VOICE_SESSION_RESTORE]: {Component: VoiceSessionRestoreNagbar},
 	[NagbarType.STAGE_SPEAKER_INVITE]: {Component: StageSpeakerInviteNagbar},
