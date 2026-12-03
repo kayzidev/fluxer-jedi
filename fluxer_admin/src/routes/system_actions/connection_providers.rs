@@ -68,3 +68,66 @@ pub(super) fn build_connection_providers_update(
         ..Default::default()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adding_new_provider_preserves_existing_providers_and_omits_blank_secret() {
+        let body = [
+            "connection_provider_count=2",
+            // Existing provider at index 0 (secret left blank to preserve stored secret).
+            "connection_provider_0_id=spotify",
+            "connection_provider_0_name=Spotify",
+            "connection_provider_0_kind=oauth2",
+            "connection_provider_0_scope=user-read-private",
+            "connection_provider_0_authorization_url=https%3A%2F%2Faccounts.spotify.com%2Fauthorize",
+            "connection_provider_0_token_url=https%3A%2F%2Faccounts.spotify.com%2Fapi%2Ftoken",
+            "connection_provider_0_userinfo_url=https%3A%2F%2Fapi.spotify.com%2Fv1%2Fme",
+            "connection_provider_0_client_id=existing-spotify-id",
+            "connection_provider_0_client_secret=",
+            "connection_provider_0_id_path=id",
+            "connection_provider_0_name_path=display_name",
+            "connection_provider_0_enabled=true",
+            // Newly pre-filled provider at index 1.
+            "connection_provider_1_id=twitch",
+            "connection_provider_1_name=Twitch",
+            "connection_provider_1_kind=oauth2",
+            "connection_provider_1_scope=user%3Aread%3Aemail",
+            "connection_provider_1_authorization_url=https%3A%2F%2Fid.twitch.tv%2Foauth2%2Fauthorize",
+            "connection_provider_1_token_url=https%3A%2F%2Fid.twitch.tv%2Foauth2%2Ftoken",
+            "connection_provider_1_userinfo_url=https%3A%2F%2Fapi.twitch.tv%2Fhelix%2Fusers",
+            "connection_provider_1_client_id=new-twitch-id",
+            "connection_provider_1_client_secret=new-twitch-secret",
+            "connection_provider_1_id_path=data.0.id",
+            "connection_provider_1_name_path=data.0.login",
+            "connection_provider_1_enabled=true",
+        ]
+        .join("&");
+        let form = MultiValueForm::parse(body.as_bytes());
+
+        let update = build_connection_providers_update(&form);
+        let providers = update
+            .integrations
+            .expect("integrations update")
+            .connection_providers
+            .expect("connection_providers list");
+
+        assert_eq!(providers.len(), 2);
+        assert_eq!(providers[0].id, "spotify");
+        assert_eq!(providers[0].client_id, "existing-spotify-id");
+        assert_eq!(providers[0].client_secret, None);
+        assert!(providers[0].enabled);
+
+        assert_eq!(providers[1].id, "twitch");
+        assert_eq!(providers[1].client_id, "new-twitch-id");
+        assert_eq!(
+            providers[1].client_secret.as_deref(),
+            Some("new-twitch-secret")
+        );
+        assert_eq!(providers[1].id_path.as_deref(), Some("data.0.id"));
+        assert_eq!(providers[1].name_path.as_deref(), Some("data.0.login"));
+        assert!(providers[1].enabled);
+    }
+}
