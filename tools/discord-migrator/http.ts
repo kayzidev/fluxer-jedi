@@ -8,7 +8,16 @@ export interface HttpRequestOptions {
 	headers?: Record<string, string>;
 	body?: string | FormData | null;
 	maxRetries?: number;
+	timeoutMs?: number;
 }
+
+interface DownloadOptions {
+	maxRetries?: number;
+	timeoutMs?: number;
+}
+
+const DEFAULT_JSON_TIMEOUT_MS = 60_000;
+const DEFAULT_DOWNLOAD_TIMEOUT_MS = 120_000;
 
 export class HttpError extends Error {
 	readonly status: number;
@@ -26,6 +35,17 @@ export class HttpError extends Error {
 
 function sleep(ms: number): Promise<void> {
 	return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function describeNetworkError(error: unknown): string {
+	if (error instanceof Error) {
+		const cause = (error as Error & {cause?: unknown}).cause;
+		if (cause instanceof Error && cause.message) {
+			return `${error.message} (${cause.message})`;
+		}
+		return error.message;
+	}
+	return String(error);
 }
 
 function parseRetryDelayMs(response: Response, bodyText: string, attempt: number): number {
@@ -67,28 +87,34 @@ async function respectProactiveRateLimit(response: Response): Promise<void> {
 
 export async function requestJson<T>(url: string, options: HttpRequestOptions = {}): Promise<T> {
 	const maxRetries = options.maxRetries ?? 6;
+	const timeoutMs = options.timeoutMs ?? DEFAULT_JSON_TIMEOUT_MS;
 	for (let attempt = 0; attempt <= maxRetries; attempt++) {
 		let response: Response;
+		let text = '';
 		try {
 			response = await fetch(url, {
 				method: options.method ?? 'GET',
 				headers: options.headers,
 				body: options.body ?? undefined,
+				signal: AbortSignal.timeout(timeoutMs),
 			});
+			if (response.status === 204) {
+				await respectProactiveRateLimit(response);
+				return undefined as T;
+			}
+			text = await response.text();
 		} catch (error) {
 			if (attempt === maxRetries) {
 				throw error;
 			}
-			await sleep(Math.min(15_000, 1000 * 2 ** attempt));
+			const delayMs = Math.min(15_000, 1000 * 2 ** attempt);
+			console.warn(
+				`[http] Erreur réseau sur ${url} (tentative ${attempt + 1}/${maxRetries + 1}) : ${describeNetworkError(error)} — nouvelle tentative dans ${delayMs} ms`,
+			);
+			await sleep(delayMs);
 			continue;
 		}
 
-		if (response.status === 204) {
-			await respectProactiveRateLimit(response);
-			return undefined as T;
-		}
-
-		const text = await response.text();
 		if (response.status === 429) {
 			if (attempt === maxRetries) {
 				throw new HttpError(response.status, url, text);
@@ -120,33 +146,48 @@ export async function downloadToFile(
 	url: string,
 	targetPath: string,
 	maxBytes?: number,
+	options: DownloadOptions = {},
 ): Promise<{downloaded: boolean; size: number; contentType: string | null}> {
-	for (let attempt = 0; attempt <= 4; attempt++) {
+	const maxRetries = options.maxRetries ?? 5;
+	const timeoutMs = options.timeoutMs ?? DEFAULT_DOWNLOAD_TIMEOUT_MS;
+	for (let attempt = 0; attempt <= maxRetries; attempt++) {
 		let response: Response;
+		let buffer: Buffer;
 		try {
-			response = await fetch(url);
-		} catch {
-			if (attempt === 4) {
+			response = await fetch(url, {signal: AbortSignal.timeout(timeoutMs)});
+			if (response.status === 429 || (response.status >= 500 && response.status < 600)) {
+				await response.body?.cancel();
+				if (attempt === maxRetries) {
+					return {downloaded: false, size: 0, contentType: null};
+				}
+				await sleep(parseRetryDelayMs(response, '', attempt));
+				continue;
+			}
+			if (!response.ok) {
+				await response.body?.cancel();
 				return {downloaded: false, size: 0, contentType: null};
 			}
-			await sleep(1000 * 2 ** attempt);
-			continue;
-		}
-		if (response.status === 429 || (response.status >= 500 && response.status < 600)) {
-			if (attempt === 4) {
+			const contentLength = Number(response.headers.get('content-length') ?? '0');
+			if (maxBytes && Number.isFinite(contentLength) && contentLength > maxBytes) {
+				await response.body?.cancel();
+				return {downloaded: false, size: contentLength, contentType: response.headers.get('content-type')};
+			}
+			buffer = Buffer.from(await response.arrayBuffer());
+		} catch (error) {
+			if (attempt === maxRetries) {
+				console.warn(
+					`[http] Téléchargement ignoré après ${maxRetries + 1} tentatives (${targetPath}) : ${describeNetworkError(error)}`,
+				);
 				return {downloaded: false, size: 0, contentType: null};
 			}
-			await sleep(parseRetryDelayMs(response, '', attempt));
+			const delayMs = Math.min(15_000, 1000 * 2 ** attempt);
+			console.warn(
+				`[http] Connexion interrompue pendant le téléchargement (${targetPath}, tentative ${attempt + 1}/${maxRetries + 1}) : ${describeNetworkError(error)} — reprise dans ${delayMs} ms`,
+			);
+			await sleep(delayMs);
 			continue;
 		}
-		if (!response.ok) {
-			return {downloaded: false, size: 0, contentType: null};
-		}
-		const contentLength = Number(response.headers.get('content-length') ?? '0');
-		if (maxBytes && Number.isFinite(contentLength) && contentLength > maxBytes) {
-			return {downloaded: false, size: contentLength, contentType: response.headers.get('content-type')};
-		}
-		const buffer = Buffer.from(await response.arrayBuffer());
+
 		if (maxBytes && buffer.byteLength > maxBytes) {
 			return {downloaded: false, size: buffer.byteLength, contentType: response.headers.get('content-type')};
 		}
