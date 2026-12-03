@@ -98,6 +98,8 @@ pub struct UserPartial {
     pub banner_color: Option<i32>,
     pub accent_color: Option<i32>,
     pub avatar_color: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nameplate_id: Option<String>,
     pub mention_flags: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content_hidden_since: Option<i64>,
@@ -120,6 +122,7 @@ impl UserPartial {
             banner_color: None,
             accent_color: None,
             avatar_color: None,
+            nameplate_id: None,
             ..self
         }
     }
@@ -132,6 +135,7 @@ impl UserPartial {
             global_name: self.global_name.clone(),
             avatar_hash: self.avatar_hash.clone(),
             avatar_color: self.avatar_color,
+            nameplate_id: self.nameplate_id.clone(),
             bot: self.bot,
             system: self.system,
             flags: self.flags,
@@ -177,6 +181,7 @@ mod tests {
             banner_color: None,
             accent_color: None,
             avatar_color: Some(0x336699),
+            nameplate_id: None,
             mention_flags: Some(0),
             content_hidden_since: None,
             hidden_profile_badges: Vec::new(),

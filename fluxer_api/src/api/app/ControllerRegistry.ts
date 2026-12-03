@@ -25,6 +25,7 @@ import {GeolocationController} from '@app/api/geolocation/GeolocationController'
 import {GifController} from '@app/api/gif/GifController';
 import {GuildController} from '@app/api/guild/controllers/index';
 import {InstanceController} from '@app/api/instance/InstanceController';
+import {NameplateController} from '@app/api/instance/nameplates/NameplateController';
 import {InviteController} from '@app/api/invite/InviteController';
 import {OAuth2ApplicationsController} from '@app/api/oauth/OAuth2ApplicationsController';
 import {OAuth2Controller} from '@app/api/oauth/OAuth2Controller';
@@ -65,6 +66,7 @@ export function registerControllers(routes: HonoApp, config: APIConfig): void {
 	BlueskyOAuthController(routes);
 	OAuthConnectionController(routes);
 	InstanceController(routes);
+	NameplateController(routes);
 	ActivityPubController(routes);
 	OpenAPIController(routes);
 	DownloadController(routes);

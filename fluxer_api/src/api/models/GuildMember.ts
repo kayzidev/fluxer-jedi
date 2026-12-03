@@ -12,6 +12,7 @@ export class GuildMember {
 	readonly nickname: string | null;
 	readonly avatarHash: string | null;
 	readonly bannerHash: string | null;
+	readonly nameplateId: string | null;
 	readonly bio: string | null;
 	readonly pronouns: string | null;
 	readonly accentColor: number | null;
@@ -35,6 +36,7 @@ export class GuildMember {
 		this.nickname = row.nick ?? null;
 		this.avatarHash = row.avatar_hash ?? null;
 		this.bannerHash = row.banner_hash ?? null;
+		this.nameplateId = row.nameplate_id ?? null;
 		this.bio = row.bio ?? null;
 		this.pronouns = row.pronouns ?? null;
 		this.accentColor = row.accent_color ?? null;
@@ -60,6 +62,7 @@ export class GuildMember {
 			nick: this.nickname,
 			avatar_hash: this.avatarHash,
 			banner_hash: this.bannerHash,
+			nameplate_id: this.nameplateId,
 			bio: this.bio,
 			pronouns: this.pronouns,
 			accent_color: this.accentColor,

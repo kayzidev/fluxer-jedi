@@ -18,6 +18,7 @@ import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {SudoVerificationSchema} from '@fluxer/schema/src/domains/auth/AuthSchemas';
 import {GuildFeatureSchema} from '@fluxer/schema/src/domains/guild/GuildResponseSchemas';
 import {TemplateSerializedGuild} from '@fluxer/schema/src/domains/guild/GuildTemplateSchemas';
+import {NameplateIdType} from '@fluxer/schema/src/domains/instance/NameplateSchemas';
 import {VanityURLCodeType} from '@fluxer/schema/src/primitives/ChannelValidators';
 import {UnicodeRoleEmojiType} from '@fluxer/schema/src/primitives/EmojiValidators';
 import {createBase64ImageType} from '@fluxer/schema/src/primitives/FileValidators';
@@ -147,6 +148,9 @@ export const GuildMemberUpdateRequest = z.object({
 		.describe('The member guild profile bio, up to the instance max_bio_length limit (320 by default)'),
 	pronouns: createStringType(1, 40).nullish().describe('The member guild profile pronouns (1-40 characters)'),
 	accent_color: ColorType.nullish().describe('The accent color for the member guild profile as an integer'),
+	nameplate_id: NameplateIdType.nullish().describe(
+		'The guild-specific member list nameplate style ID, or null to clear',
+	),
 	profile_flags: createBitflagInt32Type(
 		GuildMemberProfileFlags,
 		GuildMemberProfileFlagsDescriptions,

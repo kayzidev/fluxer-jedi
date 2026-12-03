@@ -23711,6 +23711,11 @@
 						"description": "The dominant avatar color of the user as an integer",
 						"allOf": [{"$ref": "#/components/schemas/Int32Type"}]
 					},
+					"nameplate_id": {
+						"description": "The member list nameplate style ID selected by the user",
+						"nullable": true,
+						"allOf": [{"$ref": "#/components/schemas/NameplateIdType"}]
+					},
 					"bot": {"description": "Whether the user is a bot account", "type": "boolean"},
 					"system": {"description": "Whether the user is an official system user", "type": "boolean"},
 					"flags": {"allOf": [{"$ref": "#/components/schemas/PublicUserFlags"}]},
@@ -23852,6 +23857,12 @@
 					},
 					{"name": "SPAMMER", "value": "64", "description": "User is flagged as a spammer"}
 				]
+			},
+			"NameplateIdType": {
+				"description": "Identifier of the member list nameplate style",
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 64
 			},
 			"MessageAttachmentFlags": {
 				"type": "integer",
@@ -24088,6 +24099,11 @@
 						"nullable": true,
 						"allOf": [{"$ref": "#/components/schemas/Int32Type"}]
 					},
+					"nameplate_id": {
+						"description": "The guild-specific member list nameplate style ID",
+						"nullable": true,
+						"allOf": [{"$ref": "#/components/schemas/NameplateIdType"}]
+					},
 					"roles": {
 						"maxItems": 250,
 						"type": "array",
@@ -24127,7 +24143,8 @@
 				"format": "int32",
 				"x-bitflagValues": [
 					{"name": "AVATAR_UNSET", "value": "1", "description": "Guild member avatar is unset"},
-					{"name": "BANNER_UNSET", "value": "2", "description": "Guild member banner is unset"}
+					{"name": "BANNER_UNSET", "value": "2", "description": "Guild member banner is unset"},
+					{"name": "NAMEPLATE_UNSET", "value": "4", "description": "Guild member nameplate is unset"}
 				]
 			},
 			"MessageDeletionBasis": {

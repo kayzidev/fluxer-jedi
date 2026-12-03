@@ -165,6 +165,14 @@ const SET_YOUR_PRONOUNS_DESCRIPTOR = msg({
 	message: 'Set your pronouns',
 	comment: 'Settings search entry description. One-line summary of what the settings search entry controls.',
 });
+const NAMEPLATE_DESCRIPTOR = msg({
+	message: 'Nameplate',
+	comment: 'Settings search entry label for member list nameplates.',
+});
+const CUSTOMIZE_YOUR_MEMBER_LIST_NAMEPLATE_DESCRIPTOR = msg({
+	message: 'Customize your member list nameplate banner',
+	comment: 'Settings search entry description for member list nameplates.',
+});
 export const myProfileIndex: Array<SearchableSettingDescriptor> = [
 	{
 		id: 'profile-avatar',
@@ -180,6 +188,14 @@ export const myProfileIndex: Array<SearchableSettingDescriptor> = [
 		label: BANNER_DESCRIPTOR,
 		keywords: [BANNER_DESCRIPTOR, COVER_DESCRIPTOR, HEADER_DESCRIPTOR, BACKGROUND_DESCRIPTOR],
 		description: CUSTOMIZE_YOUR_PROFILE_BANNER_DESCRIPTOR,
+		isVisible: shouldShowClaimedAccountSettings,
+	},
+	{
+		id: 'profile-nameplate',
+		tabType: 'my_profile',
+		label: NAMEPLATE_DESCRIPTOR,
+		keywords: [NAMEPLATE_DESCRIPTOR, BANNER_DESCRIPTOR, BACKGROUND_DESCRIPTOR],
+		description: CUSTOMIZE_YOUR_MEMBER_LIST_NAMEPLATE_DESCRIPTOR,
 		isVisible: shouldShowClaimedAccountSettings,
 	},
 	{

@@ -101,6 +101,7 @@ function mapUserToOwnPartialResponse(user: User): UserPartialResponse {
 			global_name: DELETED_USER_GLOBAL_NAME,
 			avatar: null,
 			avatar_color: null,
+			nameplate_id: null,
 			bot: isBot || undefined,
 			system: user.isSystem || undefined,
 			flags: 0,
@@ -114,6 +115,7 @@ function mapUserToOwnPartialResponse(user: User): UserPartialResponse {
 		global_name: user.globalName,
 		avatar: avatarHash,
 		avatar_color: user.avatarColor,
+		nameplate_id: user.nameplateId,
 		bot: isBot || undefined,
 		system: user.isSystem || undefined,
 		flags: mapUserFlagsToPublicBitfield(user),
@@ -130,6 +132,7 @@ export function hasPartialUserFieldsChanged(oldUser: User, newUser: User): boole
 		oldPartial.global_name !== newPartial.global_name ||
 		oldPartial.avatar !== newPartial.avatar ||
 		oldPartial.avatar_color !== newPartial.avatar_color ||
+		(oldPartial.nameplate_id ?? null) !== (newPartial.nameplate_id ?? null) ||
 		oldPartial.bot !== newPartial.bot ||
 		oldPartial.system !== newPartial.system ||
 		oldPartial.flags !== newPartial.flags ||
@@ -157,6 +160,7 @@ export function mapUserToPrivateResponse(user: User): UserPrivateResponse {
 		bio: user.bio,
 		pronouns: user.pronouns,
 		accent_color: user.accentColor,
+		nameplate_id: user.nameplateId,
 		timezone: user.timezone,
 		timezone_privacy_flags: user.timezonePrivacyFlags,
 		banner: stripBannerForUser(user),

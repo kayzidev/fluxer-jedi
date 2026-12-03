@@ -36,6 +36,7 @@ export class User {
 	readonly bio: string | null;
 	readonly pronouns: string | null;
 	readonly accentColor: number | null;
+	readonly nameplateId: string | null;
 	readonly timezone: string | null;
 	readonly timezonePrivacyFlags: number;
 	readonly dateOfBirth: string | null;
@@ -105,6 +106,7 @@ export class User {
 		this.bio = row.bio ?? null;
 		this.pronouns = row.pronouns ?? null;
 		this.accentColor = row.accent_color ?? null;
+		this.nameplateId = row.nameplate_id ?? null;
 		this.timezone = row.timezone ?? null;
 		this.timezonePrivacyFlags = row.timezone_privacy_flags ?? ProfileFieldPrivacyFlags.EVERYONE;
 		this.dateOfBirth = row.date_of_birth ? row.date_of_birth.toString() : null;
@@ -196,6 +198,7 @@ export class User {
 			bio: this.bio,
 			pronouns: this.pronouns,
 			accent_color: this.accentColor,
+			nameplate_id: this.nameplateId,
 			timezone: this.timezone,
 			timezone_privacy_flags: this.timezonePrivacyFlags,
 			date_of_birth: this.dateOfBirth ? LocalDate.fromString(this.dateOfBirth) : null,

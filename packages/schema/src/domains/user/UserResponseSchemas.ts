@@ -20,6 +20,7 @@ import {
 import {AccountTierSchema, AccountVerificationNeedSchema} from '@fluxer/schema/src/domains/account/AccountTierSchemas';
 import {ConnectionResponse} from '@fluxer/schema/src/domains/connection/ConnectionSchemas';
 import {GuildMemberResponse} from '@fluxer/schema/src/domains/guild/GuildMemberSchemas';
+import {NameplateIdType} from '@fluxer/schema/src/domains/instance/NameplateSchemas';
 import {MessageResponseSchema} from '@fluxer/schema/src/domains/message/MessageResponseSchemas';
 import {ProfileBadgeListResponse} from '@fluxer/schema/src/domains/user/ProfileBadgeSchemas';
 import {LocaleSchema, RegionalFormatSchema} from '@fluxer/schema/src/primitives/LocaleSchema';
@@ -58,6 +59,7 @@ export const UserPartialResponse = z.object({
 	global_name: z.string().nullable().describe('The display name of the user, if set'),
 	avatar: z.string().nullable().describe('The hash of the user avatar image'),
 	avatar_color: Int32Type.nullable().describe('The dominant avatar color of the user as an integer'),
+	nameplate_id: NameplateIdType.nullish().describe('The member list nameplate style ID selected by the user'),
 	bot: z.boolean().optional().describe('Whether the user is a bot account'),
 	system: z.boolean().optional().describe('Whether the user is an official system user'),
 	flags: createBitflagInt32Type(
@@ -553,6 +555,7 @@ export interface UserPartial {
 	readonly global_name: string | null;
 	readonly avatar: string | null;
 	readonly avatar_color: number | null;
+	readonly nameplate_id?: string | null;
 	readonly bot?: boolean;
 	readonly system?: boolean;
 	readonly flags: number;

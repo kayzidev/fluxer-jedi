@@ -55,6 +55,7 @@ const FIELDS_CLEARED_ON_DELETION = [
 	'bio',
 	'pronouns',
 	'accent_color',
+	'nameplate_id',
 	'timezone',
 	'date_of_birth',
 	'attested_age_floor',

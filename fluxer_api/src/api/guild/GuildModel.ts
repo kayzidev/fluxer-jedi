@@ -138,6 +138,7 @@ function mapMemberFields(member: GuildMember, userPartial: UserPartialResponse):
 		avatar: member.isPremiumSanitized ? null : member.avatarHash,
 		banner: member.isPremiumSanitized ? null : member.bannerHash,
 		accent_color: member.accentColor,
+		nameplate_id: member.nameplateId,
 		roles: Array.from(member.roleIds).map((id) => id.toString()),
 		joined_at: member.joinedAt.toISOString(),
 		mute: isTimedOut ? true : member.isMute,

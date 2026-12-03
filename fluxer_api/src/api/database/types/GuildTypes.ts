@@ -105,6 +105,7 @@ export interface GuildMemberRow {
 	nick: string | null;
 	avatar_hash: string | null;
 	banner_hash: string | null;
+	nameplate_id?: string | null;
 	bio: string | null;
 	pronouns: string | null;
 	accent_color: number | null;
@@ -129,6 +130,7 @@ export const GUILD_MEMBER_COLUMNS = [
 	'nick',
 	'avatar_hash',
 	'banner_hash',
+	'nameplate_id',
 	'bio',
 	'pronouns',
 	'accent_color',

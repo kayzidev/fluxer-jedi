@@ -3,13 +3,14 @@
 import {useRovingFocusList} from '@app/features/app/hooks/useRovingFocusList';
 import styles from '@app/features/channel/components/MemberListContainer.module.css';
 import {MEMBERS_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
+import NameplateCatalog from '@app/features/nameplates/state/NameplateCatalog';
 import {Scroller, type ScrollerHandle} from '@app/features/ui/components/Scroller';
 import KeyboardMode from '@app/features/ui/state/KeyboardMode';
 import {useLingui} from '@lingui/react/macro';
 import {clsx} from 'clsx';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
-import type {UIEvent} from 'react';
+import {type UIEvent, useEffect} from 'react';
 
 type ScrollerResizeType = 'container' | 'content';
 
@@ -35,6 +36,9 @@ export const MemberListContainer: React.FC<MemberListContainerProps> = observer(
 	onResize,
 }) {
 	const {i18n} = useLingui();
+	useEffect(() => {
+		void NameplateCatalog.ensureLoaded();
+	}, []);
 	const navigationRef = useRovingFocusList<HTMLElement>({
 		focusableSelector: '[data-member-list-focus-item="true"]',
 
