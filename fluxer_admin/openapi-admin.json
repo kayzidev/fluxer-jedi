@@ -23716,6 +23716,11 @@
 						"nullable": true,
 						"allOf": [{"$ref": "#/components/schemas/NameplateIdType"}]
 					},
+					"avatar_decoration_id": {
+						"description": "The avatar decoration ID selected by the user",
+						"nullable": true,
+						"allOf": [{"$ref": "#/components/schemas/AvatarDecorationId"}]
+					},
 					"bot": {"description": "Whether the user is a bot account", "type": "boolean"},
 					"system": {"description": "Whether the user is an official system user", "type": "boolean"},
 					"flags": {"allOf": [{"$ref": "#/components/schemas/PublicUserFlags"}]},
@@ -23858,6 +23863,7 @@
 					{"name": "SPAMMER", "value": "64", "description": "User is flagged as a spammer"}
 				]
 			},
+			"AvatarDecorationId": {"type": "string", "pattern": "^[a-f0-9]{32}$"},
 			"NameplateIdType": {
 				"description": "Identifier of the member list nameplate style",
 				"type": "string",

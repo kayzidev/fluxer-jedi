@@ -68,6 +68,7 @@ type UserUpdatePayload = Partial<UserPrivate> & {
 	premium_badge_timestamp_hidden?: boolean;
 	accent_color?: number | null;
 	nameplate_id?: string | null;
+	avatar_decoration_id?: string | null;
 	has_dismissed_premium_onboarding?: boolean;
 	has_unread_gift_inventory?: boolean;
 	email_token?: string;

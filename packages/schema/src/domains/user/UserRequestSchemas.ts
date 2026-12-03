@@ -23,6 +23,7 @@ import {
 } from '@fluxer/constants/src/UserConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {SudoVerificationSchema} from '@fluxer/schema/src/domains/auth/AuthSchemas';
+import {AvatarDecorationId} from '@fluxer/schema/src/domains/instance/AvatarDecorationSchemas';
 import {NameplateIdType} from '@fluxer/schema/src/domains/instance/NameplateSchemas';
 import {HiddenProfileBadgesType} from '@fluxer/schema/src/domains/user/ProfileBadgeSchemas';
 import {
@@ -84,6 +85,7 @@ export const UserUpdateRequest = z
 		pronouns: createStringType(1, 40).nullish().describe('User pronouns (max 40 characters)'),
 		accent_color: ColorType.nullish().describe('Profile accent color as integer'),
 		nameplate_id: NameplateIdType.nullish().describe('Member list nameplate style ID, or null to clear'),
+		avatar_decoration_id: AvatarDecorationId.nullish().describe('Avatar decoration ID, or null to clear'),
 		timezone: createStringType(1, 128).nullish().describe('IANA timezone identifier saved for profile local time'),
 		timezone_privacy_flags: createBitflagInt32Type(
 			ProfileFieldPrivacyFlags,

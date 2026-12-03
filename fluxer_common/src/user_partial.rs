@@ -21,6 +21,8 @@ pub struct ApiUserPartial {
     pub avatar_color: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nameplate_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub avatar_decoration_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bot: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -38,6 +40,7 @@ pub struct UserPartialFields {
     pub avatar_hash: Option<String>,
     pub avatar_color: Option<i32>,
     pub nameplate_id: Option<String>,
+    pub avatar_decoration_id: Option<String>,
     pub bot: Option<bool>,
     pub system: Option<bool>,
     pub flags: Option<i64>,
@@ -58,6 +61,7 @@ impl From<UserPartialFields> for ApiUserPartial {
             avatar: partial.avatar_hash,
             avatar_color: partial.avatar_color,
             nameplate_id: partial.nameplate_id,
+            avatar_decoration_id: partial.avatar_decoration_id,
             bot: partial.bot.filter(|bot| *bot),
             system: partial.system.filter(|system| *system),
             flags: visible_user_flags(
@@ -78,6 +82,7 @@ pub fn fluxer_system_user(instance_name: String) -> ApiUserPartial {
         avatar: None,
         avatar_color: None,
         nameplate_id: None,
+        avatar_decoration_id: None,
         bot: Some(true),
         system: Some(true),
         flags: USER_FLAG_STAFF as i32,

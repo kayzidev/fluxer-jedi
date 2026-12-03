@@ -79,6 +79,7 @@ export function hiddenUserPartial(partial: UserPartialResponse): UserPartialResp
 		avatar: null,
 		avatar_color: null,
 		nameplate_id: null,
+		avatar_decoration_id: null,
 	};
 }
 

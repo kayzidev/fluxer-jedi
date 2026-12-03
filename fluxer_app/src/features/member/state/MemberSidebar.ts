@@ -245,6 +245,7 @@ function areMemberUsersEqual(left: UserPartialResponse, right: UserPartialRespon
 			left.avatar === right.avatar &&
 			left.avatar_color === right.avatar_color &&
 			(left.nameplate_id ?? null) === (right.nameplate_id ?? null) &&
+			(left.avatar_decoration_id ?? null) === (right.avatar_decoration_id ?? null) &&
 			left.bot === right.bot &&
 			left.system === right.system &&
 			left.flags === right.flags &&

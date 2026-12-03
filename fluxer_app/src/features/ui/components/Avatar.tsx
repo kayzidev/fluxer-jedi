@@ -129,6 +129,11 @@ const AvatarComponent = React.forwardRef<HTMLDivElement, AvatarProps>(
 			isAnimated: hasDistinctHoverAvatar,
 			isHovering: hasDistinctHoverAvatar && (isHovering || forceAnimate || forceAnimateIgnoringSettings),
 		});
+		const animateDecoration = useShouldAnimate({
+			kind: 'avatar',
+			isAnimated: Boolean(user.avatarDecorationId),
+			isHovering: isHovering || forceAnimate || forceAnimateIgnoringSettings,
+		});
 		const inlineAutoplayAllowed = animationAllowed && forceAnimateIgnoringSettings;
 		const [requestedAnimatedUrl, setRequestedAnimatedUrl] = useState<string | null>(() =>
 			hasDistinctHoverAvatar && animationAllowed ? hoverAvatarUrl : null,
@@ -175,6 +180,8 @@ const AvatarComponent = React.forwardRef<HTMLDivElement, AvatarProps>(
 		return (
 			<BaseAvatar
 				ref={mergedRef}
+				decorationId={user.avatarDecorationId}
+				animateDecoration={animateDecoration}
 				size={size}
 				avatarUrl={resolvedAvatarUrl}
 				hoverAvatarUrl={safeHoverAvatarUrl}

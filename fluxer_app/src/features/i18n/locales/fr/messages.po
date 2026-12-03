@@ -47030,3 +47030,19 @@ msgstr "Zoom avant"
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
 msgid "Zoom out"
 msgstr "Zoom arrière"
+
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Avatar decoration"
+msgstr "Décoration d’avatar"
+
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "No decoration"
+msgstr "Aucune décoration"
+
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Search avatar decorations"
+msgstr "Rechercher des décorations d’avatar"
+
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Show more"
+msgstr "Afficher plus"

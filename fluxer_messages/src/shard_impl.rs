@@ -258,6 +258,8 @@ struct UserPartialServiceResponse {
     avatar_color: Option<i32>,
     #[serde(default)]
     nameplate_id: Option<String>,
+    #[serde(default)]
+    avatar_decoration_id: Option<String>,
     mention_flags: Option<i32>,
     #[serde(default)]
     content_hidden_since: Option<i64>,
@@ -1490,6 +1492,7 @@ impl<T: Transport> MessagesShard<T> {
                 avatar: message.webhook_avatar_hash.clone(),
                 avatar_color: None,
                 nameplate_id: None,
+                avatar_decoration_id: None,
                 bot: Some(true),
                 system: None,
                 flags: 0,
@@ -2941,6 +2944,7 @@ fn map_user_partial(partial: UserPartialServiceResponse) -> ApiUserPartial {
         avatar_hash: partial.avatar_hash,
         avatar_color: partial.avatar_color,
         nameplate_id: partial.nameplate_id,
+        avatar_decoration_id: partial.avatar_decoration_id,
         bot: partial.bot,
         system: partial.system,
         flags: partial.flags,
@@ -2961,6 +2965,7 @@ fn deleted_user(user_id: i64, instance_name: &str) -> ApiUserPartial {
         avatar: None,
         avatar_color: None,
         nameplate_id: None,
+        avatar_decoration_id: None,
         bot: None,
         system: None,
         flags: 0,

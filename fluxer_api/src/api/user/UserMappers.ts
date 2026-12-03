@@ -102,6 +102,7 @@ function mapUserToOwnPartialResponse(user: User): UserPartialResponse {
 			avatar: null,
 			avatar_color: null,
 			nameplate_id: null,
+			avatar_decoration_id: null,
 			bot: isBot || undefined,
 			system: user.isSystem || undefined,
 			flags: 0,
@@ -116,6 +117,7 @@ function mapUserToOwnPartialResponse(user: User): UserPartialResponse {
 		avatar: avatarHash,
 		avatar_color: user.avatarColor,
 		nameplate_id: user.nameplateId,
+		avatar_decoration_id: user.avatarDecorationId,
 		bot: isBot || undefined,
 		system: user.isSystem || undefined,
 		flags: mapUserFlagsToPublicBitfield(user),
@@ -133,6 +135,7 @@ export function hasPartialUserFieldsChanged(oldUser: User, newUser: User): boole
 		oldPartial.avatar !== newPartial.avatar ||
 		oldPartial.avatar_color !== newPartial.avatar_color ||
 		(oldPartial.nameplate_id ?? null) !== (newPartial.nameplate_id ?? null) ||
+		(oldPartial.avatar_decoration_id ?? null) !== (newPartial.avatar_decoration_id ?? null) ||
 		oldPartial.bot !== newPartial.bot ||
 		oldPartial.system !== newPartial.system ||
 		oldPartial.flags !== newPartial.flags ||
@@ -161,6 +164,7 @@ export function mapUserToPrivateResponse(user: User): UserPrivateResponse {
 		pronouns: user.pronouns,
 		accent_color: user.accentColor,
 		nameplate_id: user.nameplateId,
+		avatar_decoration_id: user.avatarDecorationId,
 		timezone: user.timezone,
 		timezone_privacy_flags: user.timezonePrivacyFlags,
 		banner: stripBannerForUser(user),
