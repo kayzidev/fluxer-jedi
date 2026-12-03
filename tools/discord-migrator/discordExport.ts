@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {existsSync} from 'node:fs';
-import {mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {downloadToFile, HttpError, requestJson} from './http.ts';
 import {
@@ -37,6 +37,7 @@ export interface DiscordExportOptions {
 	maxFileMb?: number;
 	maxMessagesPerChannel?: number | null;
 	onlyChannels?: Set<string> | null;
+	resume?: boolean;
 }
 
 interface DiscordApiGuild {
@@ -430,7 +431,16 @@ export async function runDiscordExport(options: DiscordExportOptions): Promise<E
 	console.log(`[export] ${exportedThreads.length} threads exportés.`);
 
 	// 7. Messages, media attachments, and author avatars
+	const usersPath = join(outDir, 'users.json');
 	const users: Record<string, ExportedUser> = {};
+	if (options.resume && existsSync(usersPath)) {
+		try {
+			const existingUsers = JSON.parse(await readFile(usersPath, 'utf8')) as Record<string, ExportedUser>;
+			Object.assign(users, existingUsers);
+		} catch {
+			// Ignore corrupted partial users file and rebuild
+		}
+	}
 	let totalMessages = 0;
 	let totalAttachments = 0;
 	const maxBytes = (options.maxFileMb ?? 25) * 1024 * 1024;
@@ -461,6 +471,28 @@ export async function runDiscordExport(options: DiscordExportOptions): Promise<E
 	};
 
 	const exportChannelMessages = async (channelId: string, label: string): Promise<void> => {
+		const channelFilePath = join(outDir, 'messages', `${channelId}.jsonl`);
+		if (options.resume && existsSync(channelFilePath)) {
+			const existingRaw = await readFile(channelFilePath, 'utf8');
+			let existingMsgCount = 0;
+			let existingAttCount = 0;
+			for (const line of existingRaw.split('\n')) {
+				const trimmed = line.trim();
+				if (!trimmed) continue;
+				existingMsgCount += 1;
+				try {
+					const parsed = JSON.parse(trimmed) as {attachments?: Array<unknown>};
+					existingAttCount += parsed.attachments?.length ?? 0;
+				} catch {
+					// Count line even if JSON parsing fails
+				}
+			}
+			totalMessages += existingMsgCount;
+			totalAttachments += existingAttCount;
+			console.log(`[export] #${label} : déjà exporté (${existingMsgCount} messages), ignoré (--resume).`);
+			return;
+		}
+
 		const rawMessages: Array<DiscordApiMessage> = [];
 		let before: string | undefined;
 		const limitCap = options.maxMessagesPerChannel ?? null;
@@ -481,6 +513,9 @@ export async function runDiscordExport(options: DiscordExportOptions): Promise<E
 			}
 			if (batch.length === 0) break;
 			rawMessages.push(...batch);
+			if (rawMessages.length % 1000 === 0) {
+				console.log(`[export] #${label} : ${rawMessages.length} messages récupérés...`);
+			}
 			before = batch[batch.length - 1]?.id;
 			if (limitCap !== null && rawMessages.length >= limitCap) {
 				rawMessages.length = limitCap;
@@ -492,6 +527,8 @@ export async function runDiscordExport(options: DiscordExportOptions): Promise<E
 		// Reverse to strict chronological order (oldest -> newest)
 		rawMessages.reverse();
 		const lines: Array<string> = [];
+		let channelAttachments = 0;
+		let channelMediaDownloaded = 0;
 
 		for (const msg of rawMessages) {
 			await recordUser(msg.author);
@@ -509,10 +546,19 @@ export async function runDiscordExport(options: DiscordExportOptions): Promise<E
 						localFile = rel;
 					} else {
 						const dl = await downloadToFile(att.url, fullPath, maxBytes);
-						if (dl.downloaded) localFile = rel;
+						if (dl.downloaded) {
+							localFile = rel;
+							channelMediaDownloaded += 1;
+							if (channelMediaDownloaded % 100 === 0) {
+								console.log(
+									`[export] #${label} : ${channelMediaDownloaded} pièces jointes téléchargées...`,
+								);
+							}
+						}
 					}
 				}
 				totalAttachments += 1;
+				channelAttachments += 1;
 				attachments.push({
 					id: att.id,
 					filename: att.filename,
@@ -552,12 +598,9 @@ export async function runDiscordExport(options: DiscordExportOptions): Promise<E
 			totalMessages += 1;
 		}
 
-		await writeFile(
-			join(outDir, 'messages', `${channelId}.jsonl`),
-			lines.length > 0 ? `${lines.join('\n')}\n` : '',
-			'utf8',
-		);
-		console.log(`[export] #${label} : ${lines.length} messages exportés.`);
+		await writeFile(channelFilePath, lines.length > 0 ? `${lines.join('\n')}\n` : '', 'utf8');
+		await writeJson(usersPath, users);
+		console.log(`[export] #${label} : ${lines.length} messages exportés (${channelAttachments} pièces jointes).`);
 	};
 
 	if (!options.skipMessages) {
@@ -575,7 +618,7 @@ export async function runDiscordExport(options: DiscordExportOptions): Promise<E
 		}
 	}
 
-	await writeJson(join(outDir, 'users.json'), users);
+	await writeJson(usersPath, users);
 
 	const manifest: ExportManifest = {
 		version: 1,

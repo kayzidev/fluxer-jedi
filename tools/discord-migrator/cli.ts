@@ -26,6 +26,7 @@ Sous-commande "export" (Discord → archive locale) :
   --skip-messages                  Exporter uniquement la structure, les permissions et les assets
   --skip-media                     Ne pas télécharger les pièces jointes ni avatars
   --skip-threads                   Ne pas exporter les threads/posts de forum
+  --resume                         Ignorer les salons déjà exportés dans le dossier cible
 
 Sous-commande "import" (archive locale → Fluxer) :
   --archive <dossier>              Dossier d'archive produit par "export" (défaut : ./discord-export)
@@ -143,6 +144,7 @@ async function main(): Promise<void> {
 			maxMessagesPerChannel: maxMessagesRaw ? Number(maxMessagesRaw) : null,
 			maxFileMb: maxFileMbRaw ? Number(maxFileMbRaw) : 25,
 			onlyChannels: parseChannelSet(stringFlag(flags, 'channels')),
+			resume: boolFlag(flags, 'resume'),
 		});
 		console.log('Résumé :', JSON.stringify(manifest.counts));
 		return;

@@ -41,6 +41,7 @@ Options utiles :
 - `--skip-messages` : exporter uniquement structure, permissions et assets.
 - `--skip-media` : ne pas télécharger les pièces jointes.
 - `--skip-threads` : ignorer les threads/posts de forum.
+- `--resume` : reprendre un export interrompu sans re-télécharger les salons déjà terminés.
 
 Inspecter l'archive générée :
 
