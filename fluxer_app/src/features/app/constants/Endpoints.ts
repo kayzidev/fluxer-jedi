@@ -4,6 +4,9 @@ import {ME} from '@fluxer/constants/src/AppConstants';
 
 export const Endpoints = {
 	INSTANCE_BADGES: '/instance/badges',
+	INSTANCE_NAMEPLATES: '/instance/nameplates',
+	INSTANCE_NAMEPLATES_IMPORT_ELWEY: '/instance/nameplates/import/elwey',
+	INSTANCE_NAMEPLATE: (nameplateId: string) => `/instance/nameplates/${encodeURIComponent(nameplateId)}`,
 	INSTANCE_SETUP_ACCOUNT_IDENTITY: '/instance/setup/account-identity',
 	INSTANCE_SETUP_TOKEN_CHECKS: '/instance/setup/token-checks',
 	ATTACHMENTS_REFRESH_URLS: '/attachments/refresh-urls',

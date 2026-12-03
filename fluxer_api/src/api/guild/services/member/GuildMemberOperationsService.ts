@@ -35,6 +35,7 @@ import {contentModerationService} from '@app/api/infrastructure/ContentModeratio
 import type {EntityAssetService, PreparedAssetUpload} from '@app/api/infrastructure/EntityAssetService';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import type {UserCacheService} from '@app/api/infrastructure/UserCacheService';
+import {isValidNameplateId} from '@app/api/instance/nameplates/NameplateCatalogService';
 import {Logger} from '@app/api/Logger';
 import type {LimitConfigService} from '@app/api/limits/LimitConfigService';
 import {resolveLimitSafe} from '@app/api/limits/LimitConfigUtils';
@@ -103,6 +104,7 @@ const SELF_PROFILE_CUSTOMIZATION_FIELDS = [
 	'bio',
 	'pronouns',
 	'accent_color',
+	'nameplate_id',
 	'profile_flags',
 ] as const;
 
@@ -111,6 +113,7 @@ interface MemberUpdateData {
 	role_ids?: Set<RoleID>;
 	avatar_hash?: string | null;
 	banner_hash?: string | null;
+	nameplate_id?: string | null;
 	bio?: string | null;
 	pronouns?: string | null;
 	accent_color?: number | null;
@@ -509,6 +512,7 @@ export class GuildMemberOperationsService {
 			nick: null,
 			avatar_hash: null,
 			banner_hash: null,
+			nameplate_id: null,
 			bio: null,
 			pronouns: null,
 			accent_color: null,
@@ -641,6 +645,7 @@ export class GuildMemberOperationsService {
 			role_ids: updateData.role_ids ?? targetMember.roleIds,
 			avatar_hash: updateData.avatar_hash !== undefined ? updateData.avatar_hash : targetMember.avatarHash,
 			banner_hash: updateData.banner_hash !== undefined ? updateData.banner_hash : targetMember.bannerHash,
+			nameplate_id: updateData.nameplate_id !== undefined ? updateData.nameplate_id : targetMember.nameplateId,
 			bio: updateData.bio !== undefined ? updateData.bio : targetMember.bio,
 			pronouns: updateData.pronouns !== undefined ? updateData.pronouns : targetMember.pronouns,
 			accent_color: updateData.accent_color !== undefined ? updateData.accent_color : targetMember.accentColor,
@@ -873,6 +878,15 @@ export class GuildMemberOperationsService {
 					);
 				}
 				updateData.accent_color = data.accent_color;
+			}
+		}
+		if (data.nameplate_id !== undefined) {
+			const nextNameplateId = data.nameplate_id ?? null;
+			if (nextNameplateId !== null && !(await isValidNameplateId(nextNameplateId))) {
+				throw InputValidationError.fromCode('nameplate_id', ValidationErrorCodes.INVALID_FORMAT);
+			}
+			if (nextNameplateId !== targetMember.nameplateId) {
+				updateData.nameplate_id = nextNameplateId;
 			}
 		}
 		if (data.pronouns !== undefined) {

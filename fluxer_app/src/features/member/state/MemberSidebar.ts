@@ -233,6 +233,7 @@ function areMemberUsersEqual(left: UserPartialResponse, right: UserPartialRespon
 			left.global_name === right.global_name &&
 			left.avatar === right.avatar &&
 			left.avatar_color === right.avatar_color &&
+			(left.nameplate_id ?? null) === (right.nameplate_id ?? null) &&
 			left.bot === right.bot &&
 			left.system === right.system &&
 			left.flags === right.flags &&
@@ -262,6 +263,7 @@ function areMemberIdentitiesEqual(left: GuildMemberData, right: GuildMemberData)
 			left.avatar === right.avatar &&
 			left.banner === right.banner &&
 			left.accent_color === right.accent_color &&
+			(left.nameplate_id ?? null) === (right.nameplate_id ?? null) &&
 			left.joined_at === right.joined_at &&
 			left.mute === right.mute &&
 			left.deaf === right.deaf &&

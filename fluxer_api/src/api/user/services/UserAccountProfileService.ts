@@ -4,6 +4,7 @@ import type {UserRow} from '@app/api/database/types/UserTypes';
 import type {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
 import {contentModerationService} from '@app/api/infrastructure/ContentModerationService';
 import type {EntityAssetService, PreparedAssetUpload} from '@app/api/infrastructure/EntityAssetService';
+import {isValidNameplateId} from '@app/api/instance/nameplates/NameplateCatalogService';
 import type {LimitConfigService} from '@app/api/limits/LimitConfigService';
 import {resolveLimitSafe} from '@app/api/limits/LimitConfigUtils';
 import {createLimitMatchContext} from '@app/api/limits/LimitMatchContextBuilder';
@@ -81,6 +82,15 @@ export class UserAccountProfileService {
 		}
 		if (data.accent_color !== undefined) {
 			await this.processAccentColorUpdate({user, accentColor: data.accent_color, updates});
+		}
+		if (data.nameplate_id !== undefined) {
+			const nextNameplateId = data.nameplate_id ?? null;
+			if (nextNameplateId !== null && !(await isValidNameplateId(nextNameplateId))) {
+				throw InputValidationError.fromCode('nameplate_id', ValidationErrorCodes.INVALID_FORMAT);
+			}
+			if (nextNameplateId !== user.nameplateId) {
+				updates.nameplate_id = nextNameplateId;
+			}
 		}
 		if (data.timezone !== undefined) {
 			const nextTimezone = this.processTimezoneUpdate({user, timezone: data.timezone, updates});

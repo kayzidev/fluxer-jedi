@@ -145,6 +145,7 @@ export class User {
 	readonly flags: number;
 	readonly mentionFlags: MentionReplyPreference;
 	readonly avatarColor: number | null | undefined;
+	readonly nameplateId: string | null | undefined;
 	private readonly _isStaff: boolean | undefined;
 	private readonly _email: string | null | undefined;
 	private readonly _emailBounced: boolean | undefined;
@@ -205,6 +206,7 @@ export class User {
 		this.flags = user.flags;
 		this.mentionFlags = user.mention_flags ?? 0;
 		this.avatarColor = hasKey(user, 'avatar_color') ? user.avatar_color : undefined;
+		this.nameplateId = hasKey(user, 'nameplate_id') ? (user.nameplate_id ?? null) : undefined;
 		this._isStaff = hasKey(user, 'is_staff') ? user.is_staff : undefined;
 		this._email = hasKey(user, 'email') ? (user.email ?? null) : undefined;
 		this._emailBounced = hasKey(user, 'email_bounced') ? user.email_bounced : undefined;
@@ -414,6 +416,8 @@ export class User {
 		if (isStaff !== undefined) result.is_staff = isStaff;
 		const avatarColor = pickField(this.avatarColor, u, 'avatar_color', opts);
 		if (avatarColor !== undefined) result.avatar_color = avatarColor ?? null;
+		const nameplateId = pickField(this.nameplateId, u, 'nameplate_id', opts);
+		if (nameplateId !== undefined) result.nameplate_id = nameplateId ?? null;
 		const email = pickField(this._email, u, 'email', opts);
 		if (email !== undefined) result.email = email;
 		const emailBounced = pickField(this._emailBounced, u, 'email_bounced', opts);
@@ -703,6 +707,7 @@ export class User {
 			this.globalName === other.globalName &&
 			this.avatar === other.avatar &&
 			this.avatarColor === other.avatarColor &&
+			this.nameplateId === other.nameplateId &&
 			this.bot === other.bot &&
 			this.system === other.system &&
 			this.flags === other.flags &&
@@ -765,6 +770,7 @@ export class User {
 			global_name: this.globalName,
 			avatar: this.avatar,
 			avatar_color: this.avatarColor ?? null,
+			...(this.nameplateId !== undefined ? {nameplate_id: this.nameplateId} : {}),
 			bot: this.bot,
 			system: this.system,
 			flags: this.flags,

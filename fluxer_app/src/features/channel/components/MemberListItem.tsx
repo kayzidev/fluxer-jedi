@@ -11,6 +11,8 @@ import {useMemberListCustomStatus} from '@app/features/member/hooks/useMemberLis
 import {useMemberListMobile} from '@app/features/member/hooks/useMemberListMobile';
 import {useMemberListPresence} from '@app/features/member/hooks/useMemberListPresence';
 import type {GuildMember} from '@app/features/member/models/GuildMember';
+import {NameplateLayer} from '@app/features/nameplates/components/NameplateLayer';
+import NameplateCatalog from '@app/features/nameplates/state/NameplateCatalog';
 import RollingTypingStore from '@app/features/typing/rolling/RollingTypingStore';
 import {GroupDMMemberContextMenu} from '@app/features/ui/action_menu/GroupDMContextMenu';
 import {GuildMemberContextMenu} from '@app/features/ui/action_menu/GuildMemberContextMenu';
@@ -20,6 +22,7 @@ import {ListStatusAwareAvatar} from '@app/features/ui/components/StatusAwareAvat
 import {useTextOverflow} from '@app/features/ui/hooks/useTextOverflow';
 import {Tooltip} from '@app/features/ui/tooltip/Tooltip';
 import {getAppRemScale} from '@app/features/ui/utils/AppZoomUtils';
+import {useAutoplayExpandedProfileAnimations} from '@app/features/user/hooks/useAutoplayExpandedProfileAnimations';
 import type {User} from '@app/features/user/models/User';
 import type {CustomStatus} from '@app/features/user/state/CustomStatus';
 import * as AvatarUtils from '@app/features/user/utils/AvatarUtils';
@@ -154,6 +157,16 @@ export const MemberListItem: React.FC<MemberListItemProps> = observer((props) =>
 		() => (roleColor ? {'--member-role-color': roleColor} : undefined),
 		[roleColor],
 	);
+	const allowAnimations = useAutoplayExpandedProfileAnimations();
+	let effectiveNameplateId: string | null = user.nameplateId ?? null;
+	if (guildMember) {
+		if (guildMember.isNameplateUnset()) {
+			effectiveNameplateId = null;
+		} else if (guildMember.nameplateId) {
+			effectiveNameplateId = guildMember.nameplateId;
+		}
+	}
+	const nameplate = NameplateCatalog.getById(effectiveNameplateId);
 	const memberAvatarUrl = useMemo(() => {
 		if (!guildId || !guildMember) {
 			return undefined;
@@ -183,7 +196,7 @@ export const MemberListItem: React.FC<MemberListItemProps> = observer((props) =>
 	const nameContent = (
 		<span
 			ref={nameRef}
-			className={clsx(styles.name, roleColor && styles.nameRoleColored)}
+			className={clsx(styles.name, roleColor && styles.nameRoleColored, nameplate && styles.nameOnNameplate)}
 			style={nameStyle}
 			data-flx="channel.member-list-item.name"
 		>
@@ -199,6 +212,7 @@ export const MemberListItem: React.FC<MemberListItemProps> = observer((props) =>
 				type="button"
 				className={clsx(
 					styles.button,
+					nameplate && styles.buttonWithNameplate,
 					!isCurrentUser && isOfflineStatus(status) && !contextMenuOpen && styles.buttonOffline,
 					contextMenuOpen && styles.buttonContextMenuOpen,
 				)}
@@ -206,6 +220,13 @@ export const MemberListItem: React.FC<MemberListItemProps> = observer((props) =>
 				data-member-list-focus-item="true"
 				data-flx="channel.member-list-item.button.context-menu"
 			>
+				{nameplate && (
+					<NameplateLayer
+						nameplate={nameplate}
+						animated={allowAnimations}
+						data-flx="channel.member-list-item.nameplate-layer"
+					/>
+				)}
 				<div className={styles.grid} data-flx="channel.member-list-item.grid">
 					<span className={styles.content} data-flx="channel.member-list-item.content">
 						<div className={styles.avatarContainer} data-flx="channel.member-list-item.avatar-container">

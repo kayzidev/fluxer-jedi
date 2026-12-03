@@ -16,6 +16,10 @@ import * as GuildMemberCommands from '@app/features/member/commands/GuildMemberC
 import GuildMembers from '@app/features/member/state/GuildMembers';
 import {convertMarkdownToSegments} from '@app/features/messaging/utils/MarkdownToSegmentUtils';
 import type {MentionSegment} from '@app/features/messaging/utils/TextareaSegmentManager';
+import {
+	NameplatePickerSection,
+	type NameplateSelectionMode,
+} from '@app/features/nameplates/components/NameplatePickerSection';
 import Permission from '@app/features/permissions/state/Permission';
 import {Logger} from '@app/features/platform/utils/AppLogger';
 import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
@@ -191,6 +195,8 @@ interface FormInputs {
 	global_name: string | null;
 	pronouns: string | null;
 	accent_color: number | null;
+	nameplate_id: string | null;
+	nameplate_mode: NameplateSelectionMode;
 	timezone: string | null;
 	timezone_privacy_flags: number;
 	nick?: string | null;
@@ -266,6 +272,8 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 			global_name: null,
 			pronouns: null,
 			accent_color: null,
+			nameplate_id: null,
+			nameplate_mode: 'custom',
 			timezone: user?.timezone ?? null,
 			timezone_privacy_flags: user?.timezonePrivacyFlags ?? ProfileFieldPrivacyFlags.EVERYONE,
 			nick: null,
@@ -342,6 +350,12 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 				hasCustomAsset: Boolean(guildMember?.banner ?? guildProfile.banner),
 				isUnset: guildMember?.isBannerUnset() ?? false,
 			});
+			let guildNameplateMode: NameplateSelectionMode = 'inherit';
+			if (guildMember?.isNameplateUnset()) {
+				guildNameplateMode = 'unset';
+			} else if (guildMember?.nameplateId) {
+				guildNameplateMode = 'custom';
+			}
 			return {
 				formValues: {
 					...commonValues,
@@ -349,6 +363,8 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 					global_name: null,
 					pronouns,
 					accent_color: typeof accentColor === 'number' ? accentColor : null,
+					nameplate_id: guildMember?.nameplateId ?? null,
+					nameplate_mode: guildNameplateMode,
 					nick: guildMember?.nick || null,
 				},
 				bioMarkdown: markdownBio || '',
@@ -364,6 +380,8 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 				global_name: user.globalName || null,
 				pronouns: user.pronouns || null,
 				accent_color: typeof user.accentColor === 'number' ? user.accentColor : null,
+				nameplate_id: user.nameplateId ?? null,
+				nameplate_mode: 'custom',
 				nick: null,
 			},
 			bioMarkdown: markdownBio || '',
@@ -472,18 +490,24 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 				if (bannerAsset.mode === 'unset') {
 					profileFlags |= GuildMemberProfileFlags.BANNER_UNSET;
 				}
+				if (data.nameplate_mode === 'unset') {
+					profileFlags |= GuildMemberProfileFlags.NAMEPLATE_UNSET;
+				}
+				const guildNameplateIdToSave = data.nameplate_mode === 'custom' ? data.nameplate_id : null;
 				const updateData: {
 					avatar?: string | null;
 					banner?: string | null;
 					bio?: string | null;
 					pronouns?: string | null;
 					accent_color?: number | null;
+					nameplate_id?: string | null;
 					nick?: string | null;
 					profile_flags?: number | null;
 				} = {
 					bio: data.bio,
 					pronouns: data.pronouns,
 					accent_color: storedAccentColor,
+					nameplate_id: guildNameplateIdToSave,
 					nick: data.nick,
 					profile_flags: profileFlags || null,
 				};
@@ -503,6 +527,12 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 					hasCustomAsset: Boolean(updatedMember.banner),
 					isUnset: hasGuildMemberProfileFlag(updatedMember, GuildMemberProfileFlags.BANNER_UNSET),
 				});
+				let savedNameplateMode: NameplateSelectionMode = 'inherit';
+				if (hasGuildMemberProfileFlag(updatedMember, GuildMemberProfileFlags.NAMEPLATE_UNSET)) {
+					savedNameplateMode = 'unset';
+				} else if (updatedMember.nameplate_id) {
+					savedNameplateMode = 'custom';
+				}
 				if (activeProfileData) {
 					setProfileData(
 						activeProfileData.withUpdates({
@@ -523,6 +553,8 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 						global_name: null,
 						pronouns: data.pronouns,
 						accent_color: data.accent_color,
+						nameplate_id: updatedMember.nameplate_id ?? null,
+						nameplate_mode: savedNameplateMode,
 						timezone: user.timezone ?? null,
 						timezone_privacy_flags: user.timezonePrivacyFlags ?? ProfileFieldPrivacyFlags.EVERYONE,
 						nick: data.nick,
@@ -541,6 +573,7 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 					global_name: data.global_name,
 					pronouns: data.pronouns,
 					accent_color: data.accent_color,
+					nameplate_id: data.nameplate_id,
 				};
 				assignProfileAssetUploadPatch(updateData, 'avatar', avatarAsset);
 				assignProfileAssetUploadPatch(updateData, 'banner', bannerAsset);
@@ -581,6 +614,8 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 						global_name: newUser.global_name || null,
 						pronouns: newUser.pronouns || null,
 						accent_color: typeof newUser.accent_color === 'number' ? newUser.accent_color : null,
+						nameplate_id: newUser.nameplate_id ?? null,
+						nameplate_mode: 'custom',
 						timezone: newUser.timezone ?? null,
 						timezone_privacy_flags: newUser.timezone_privacy_flags ?? ProfileFieldPrivacyFlags.EVERYONE,
 						nick: null,
@@ -938,6 +973,31 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 											disabled={isProfileCustomizationLocked || isPerGuildProfileCustomizationDisabled}
 											errorMessage={form.formState.errors.accent_color?.message}
 											data-flx="user.my-profile-tab.my-profile-tab-component.accent-color-picker.set-value"
+										/>
+									</div>
+									<div data-flx="user.my-profile-tab.my-profile-tab-component.nameplate-picker-wrapper">
+										<NameplatePickerSection
+											user={user}
+											selectedNameplateId={form.watch('nameplate_id') ?? null}
+											globalNameplateId={user.nameplateId ?? null}
+											isPerGuildProfile={isPerGuildProfile}
+											mode={form.watch('nameplate_mode') ?? 'custom'}
+											onModeChange={(nextMode) => {
+												form.setValue('nameplate_mode', nextMode, {shouldDirty: true});
+												if (nextMode !== 'custom') {
+													form.setValue('nameplate_id', null, {shouldDirty: true});
+												}
+											}}
+											onSelectNameplate={(nextId) => {
+												form.setValue('nameplate_id', nextId, {shouldDirty: true});
+											}}
+											previewDisplayName={
+												isPerGuildProfile
+													? (form.watch('nick') ?? NicknameUtils.getNickname(user, selectedGuildId))
+													: (form.watch('global_name') ?? user.username)
+											}
+											disabled={isProfileCustomizationLocked}
+											data-flx="user.my-profile-tab.my-profile-tab-component.nameplate-picker-section"
 										/>
 									</div>
 									<div

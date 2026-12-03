@@ -86,6 +86,7 @@ const PROFILE_CUSTOMIZATION_FIELDS: ReadonlyArray<keyof UserUpdatePayload> = [
 	'bio',
 	'pronouns',
 	'accent_color',
+	'nameplate_id',
 	'timezone',
 	'timezone_privacy_flags',
 	'hidden_profile_badges',

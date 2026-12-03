@@ -25,6 +25,7 @@ export class GuildMember {
 	readonly avatar: string | null;
 	readonly banner: string | null;
 	readonly accentColor: number | null;
+	readonly nameplateId: string | null;
 	readonly roles: ReadonlySet<string>;
 	readonly joinedAt: Date;
 	readonly mute: boolean;
@@ -50,6 +51,7 @@ export class GuildMember {
 		this.avatar = guildMember.avatar ?? null;
 		this.banner = guildMember.banner ?? null;
 		this.accentColor = guildMember.accent_color ?? null;
+		this.nameplateId = guildMember.nameplate_id ?? null;
 		this.roles = new Set(guildMember.roles);
 		this.joinedAt = new Date(guildMember.joined_at);
 		this.mute = guildMember.mute ?? false;
@@ -71,6 +73,7 @@ export class GuildMember {
 			this.avatar === (guildMember.avatar ?? null) &&
 			this.banner === (guildMember.banner ?? null) &&
 			this.accentColor === (guildMember.accent_color ?? null) &&
+			this.nameplateId === (guildMember.nameplate_id ?? null) &&
 			this.mute === (guildMember.mute ?? false) &&
 			this.deaf === (guildMember.deaf ?? false) &&
 			this.profileFlags === (guildMember.profile_flags ?? 0) &&
@@ -87,6 +90,10 @@ export class GuildMember {
 
 	isBannerUnset(): boolean {
 		return (this.profileFlags & GuildMemberProfileFlags.BANNER_UNSET) !== 0;
+	}
+
+	isNameplateUnset(): boolean {
+		return (this.profileFlags & GuildMemberProfileFlags.NAMEPLATE_UNSET) !== 0;
 	}
 
 	getDisplayRoles(): ReadonlyArray<GuildRole> {
@@ -144,6 +151,7 @@ export class GuildMember {
 			avatar: this.avatar,
 			banner: this.banner,
 			accent_color: this.accentColor,
+			nameplate_id: this.nameplateId,
 			roles: Array.from(this.roles),
 			joined_at: this.joinedAt.toISOString(),
 			mute: this.mute,

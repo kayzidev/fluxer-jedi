@@ -40,7 +40,7 @@ type OptionalTimestamp = Option<MaybeEmpty<DateTime<Utc>>>;
 const PARTIAL_USER_COLUMNS: &str = "\
     user_id, username, discriminator, global_name, \
     avatar_hash, bot, system, flags, \
-    banner_hash, banner_color, accent_color, avatar_color, \
+    banner_hash, banner_color, accent_color, avatar_color, nameplate_id, \
     mention_flags, temp_banned_until, pending_deletion_at, deletion_reason_code, \
     content_hidden_since, hidden_profile_badges";
 const USER_BATCH_SIZE: usize = 128;
@@ -101,6 +101,8 @@ struct PartialUserDbRow {
     banner_color: Option<i32>,
     accent_color: Option<i32>,
     avatar_color: Option<i32>,
+    #[serde(default)]
+    nameplate_id: Option<String>,
     mention_flags: Option<i32>,
     #[serde(default)]
     temp_banned_until: Option<i64>,
@@ -129,6 +131,7 @@ struct PartialUserScyllaRow {
     banner_color: Option<i32>,
     accent_color: Option<i32>,
     avatar_color: Option<i32>,
+    nameplate_id: Option<String>,
     mention_flags: Option<i32>,
     temp_banned_until: OptionalTimestamp,
     pending_deletion_at: OptionalTimestamp,
@@ -153,6 +156,7 @@ impl From<PartialUserScyllaRow> for PartialUserDbRow {
             banner_color: row.banner_color,
             accent_color: row.accent_color,
             avatar_color: row.avatar_color,
+            nameplate_id: row.nameplate_id,
             mention_flags: row.mention_flags,
             temp_banned_until: optional_timestamp_millis(row.temp_banned_until),
             pending_deletion_at: optional_timestamp_millis(row.pending_deletion_at),
@@ -499,6 +503,7 @@ fn system_user_partial(instance_name: &str) -> UserPartial {
         banner_color: None,
         accent_color: None,
         avatar_color: None,
+        nameplate_id: None,
         mention_flags: None,
         content_hidden_since: None,
         hidden_profile_badges: Vec::new(),
@@ -652,6 +657,7 @@ impl From<PartialUserDbRow> for UserPartial {
             banner_color: row.banner_color,
             accent_color: row.accent_color,
             avatar_color: row.avatar_color,
+            nameplate_id: row.nameplate_id,
             mention_flags: row.mention_flags,
             content_hidden_since: row.content_hidden_since,
             hidden_profile_badges: row.hidden_profile_badges.unwrap_or_default(),
@@ -678,6 +684,7 @@ mod tests {
             banner_color: None,
             accent_color: None,
             avatar_color: None,
+            nameplate_id: None,
             mention_flags: None,
             temp_banned_until: None,
             pending_deletion_at: None,
