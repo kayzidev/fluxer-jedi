@@ -22,7 +22,11 @@ import {
 	mapWebhookToTokenResponse,
 	type WebhookSourceResolver,
 } from '@app/api/webhook/WebhookModel';
-import type {WebhookExecuteMessageData, WebhookService} from '@app/api/webhook/WebhookService';
+import type {
+	WebhookExecuteMessageData,
+	WebhookImportMessageData,
+	WebhookService,
+} from '@app/api/webhook/WebhookService';
 import type {MessageResponse} from '@fluxer/schema/src/domains/message/MessageResponseSchemas';
 import type {
 	SlackWebhookRequest,
@@ -110,6 +114,15 @@ interface WebhookExecuteParams {
 	threadId?: string;
 	data: WebhookExecuteMessageData;
 	wait: boolean;
+	requestCache: RequestCache;
+}
+
+interface WebhookImportRequestParams {
+	userId: UserID;
+	viewer: ThreadViewer;
+	webhookId: WebhookID;
+	threadId?: string;
+	data: WebhookImportMessageData;
 	requestCache: RequestCache;
 }
 
@@ -287,6 +300,18 @@ export class WebhookRequestService {
 		if (!params.wait) {
 			return null;
 		}
+		return this.mapMessageResponse(message);
+	}
+
+	async importWebhookMessage(params: WebhookImportRequestParams): Promise<MessageResponse> {
+		const message = await this.webhookService.importWebhookMessage({
+			userId: params.userId,
+			viewer: params.viewer,
+			webhookId: params.webhookId,
+			threadId: params.threadId,
+			data: params.data,
+			requestCache: params.requestCache,
+		});
 		return this.mapMessageResponse(message);
 	}
 

@@ -56,4 +56,8 @@ export const WebhookRateLimitConfigs = {
 		bucket: 'webhook:libredesk::webhook_id',
 		config: {limit: 200, windowMs: ms('1 minute'), exemptFromGlobal: true},
 	} as RouteRateLimitConfig,
+	WEBHOOK_IMPORT: {
+		bucket: 'webhook:import::webhook_id',
+		config: {limit: 300, windowMs: ms('1 minute'), exemptFromGlobal: true},
+	} as RouteRateLimitConfig,
 } as const;

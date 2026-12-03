@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {createHash} from 'node:crypto';
 import {isGuardedAttachmentUrl} from '@app/api/attachment/AttachmentPublicUrl';
 import {stripOwnAttachmentSignature} from '@app/api/attachment/AttachmentUrls';
 import {
 	type ChannelID,
 	createChannelID,
+	createMessageID,
 	createUserID,
 	createWebhookID,
 	createWebhookToken,
@@ -55,6 +57,7 @@ import {
 	Permissions,
 	WebhookTypes,
 } from '@fluxer/constants/src/ChannelConstants';
+import {FLUXER_EPOCH} from '@fluxer/constants/src/Core';
 import type {LimitKey} from '@fluxer/constants/src/LimitConfigMetadata';
 import {MAX_WEBHOOKS_PER_CHANNEL, MAX_WEBHOOKS_PER_GUILD} from '@fluxer/constants/src/LimitConstants';
 import {WEBHOOK_CHANNEL_TYPES} from '@fluxer/constants/src/ThreadConstants';
@@ -84,6 +87,7 @@ import {
 	type WebhookTokenUpdateRequest,
 	type WebhookUpdateRequest,
 } from '@fluxer/schema/src/domains/webhook/WebhookRequestSchemas';
+import {createSnowflake} from '@fluxer/snowflake/src/Snowflake';
 import type {ICacheService} from '@pkgs/cache/src/ICacheService';
 import {seconds} from 'itty-time';
 import {z} from 'zod';
@@ -95,6 +99,15 @@ export interface WebhookExecuteMessageData
 	avatar_url?: string | null;
 	thread_name?: unknown;
 	applied_tags?: unknown;
+}
+
+export interface WebhookImportMessageData extends WebhookExecuteMessageData {
+	timestamp?: string | number | null;
+	source_id?: string | null;
+	edited_timestamp?: string | number | null;
+	pinned?: boolean;
+	avatar_data?: string | null;
+	silent?: boolean;
 }
 
 const WebhookForumPostFields = z.object(WebhookForumPostRequestFields);
@@ -124,6 +137,11 @@ interface WebhookExecuteParams extends WebhookTokenParams, WebhookThreadParams {
 	data: WebhookExecuteMessageData;
 	requestCache: RequestCache;
 	service?: boolean;
+}
+
+interface WebhookImportParams extends WebhookUserParams, WebhookThreadParams {
+	data: WebhookImportMessageData;
+	requestCache: RequestCache;
 }
 
 interface WebhookMessageLookupParams extends WebhookTokenParams, WebhookThreadParams {
@@ -523,6 +541,100 @@ export class WebhookService {
 			username: data.username,
 			avatar,
 			requestCache,
+		});
+	}
+
+	async importWebhookMessage({
+		userId,
+		viewer,
+		webhookId,
+		threadId,
+		data,
+		requestCache,
+	}: WebhookImportParams): Promise<Message> {
+		const webhook = await this.repository.findUnique(webhookId);
+		if (!webhook?.guildId || !webhook.channelId) {
+			throw new UnknownWebhookError();
+		}
+		const {checkPermission} = await this.guildService.getGuildAuthenticated({userId, guildId: webhook.guildId});
+		await checkPermission(Permissions.MANAGE_GUILD);
+		const channel = await this.channelRepository.channelData.findUnique(webhook.channelId);
+		if (!channel || channel.guildId !== webhook.guildId) {
+			throw new UnknownChannelError();
+		}
+		if (channel.isThreadOnly() && !viewerActive(viewer, webhook.guildId)) {
+			throw new UnknownChannelError();
+		}
+		const forumPost = this.resolveForumPost(channel, data);
+		if (channel.isThreadOnly()) {
+			if (threadId !== undefined && forumPost?.thread_name !== undefined) throw new WebhookForumTargetConflictError();
+			if (threadId === undefined && forumPost?.thread_name === undefined) throw new WebhookForumTargetRequiredError();
+		}
+		const thread = await this.resolveWebhookThread(webhook, threadId);
+		const attachments = data.attachments?.filter((attachment) => this.isUploadedAttachmentData(attachment));
+		const avatar = await this.resolveImportAvatar({
+			webhookId: webhook.id,
+			avatarData: data.avatar_data ?? null,
+			avatarUrl: data.avatar_url ?? null,
+		});
+		const importedTimestampMs = this.parseImportedTimestamp(data.timestamp, 'timestamp');
+		const editedTimestampMs = this.parseImportedTimestamp(data.edited_timestamp, 'edited_timestamp');
+		const importedMessageId =
+			importedTimestampMs !== null
+				? this.buildImportedMessageId(importedTimestampMs, data.source_id ?? null)
+				: undefined;
+		const pinnedTimestamp = data.pinned === true ? new Date(importedTimestampMs ?? Date.now()) : null;
+		const importOptions = {
+			messageId: importedMessageId,
+			editedTimestamp: editedTimestampMs !== null ? new Date(editedTimestampMs) : null,
+			pinnedTimestamp,
+			silent: data.silent ?? true,
+		};
+		const messageData: MessageRequest = {
+			content: data.content,
+			embeds: data.embeds,
+			attachments,
+			message_reference: data.message_reference,
+			allowed_mentions: WebhookService.NO_ALLOWED_MENTIONS,
+			flags: data.flags,
+			nonce: data.nonce,
+			favorite_meme_id: data.favorite_meme_id,
+			sticker_ids: data.sticker_ids,
+			tts: false,
+		};
+		const threadName = forumPost?.thread_name;
+		if (threadName !== undefined && !thread) {
+			await this.channelService.messages.send.validateWebhookForumStarter({parent: channel, data: messageData});
+			return this.createThreadService().creation.createWebhookForumPost({
+				webhookId: createUserID(BigInt(webhook.id)),
+				parent: channel,
+				name: threadName,
+				appliedTags: (forumPost?.applied_tags ?? []).map((id) => BigInt(id)),
+				sendStarter: (created) =>
+					this.channelService.messages.send.sendWebhookMessage({
+						webhook,
+						thread: created,
+						data: messageData,
+						username: data.username,
+						avatar,
+						requestCache,
+						forumStarter: true,
+						importOptions: {
+							editedTimestamp: importOptions.editedTimestamp,
+							pinnedTimestamp: importOptions.pinnedTimestamp,
+							silent: importOptions.silent,
+						},
+					}),
+			});
+		}
+		return this.channelService.messages.send.sendWebhookMessage({
+			webhook,
+			thread,
+			data: messageData,
+			username: data.username,
+			avatar,
+			requestCache,
+			importOptions,
 		});
 	}
 
@@ -943,6 +1055,78 @@ export class WebhookService {
 			);
 			return null;
 		}
+	}
+
+	private async resolveImportAvatar({
+		webhookId,
+		avatarData,
+		avatarUrl,
+	}: {
+		webhookId: WebhookID;
+		avatarData: string | null;
+		avatarUrl: string | null;
+	}): Promise<string | null> {
+		if (avatarData) {
+			return this.getWebhookAvatarFromData({webhookId, avatarData});
+		}
+		if (avatarUrl) {
+			return this.getWebhookAvatar({webhookId, avatarUrl});
+		}
+		return null;
+	}
+
+	private async getWebhookAvatarFromData({
+		webhookId,
+		avatarData,
+	}: {
+		webhookId: WebhookID;
+		avatarData: string;
+	}): Promise<string | null> {
+		try {
+			const digest = createHash('sha256').update(avatarData).digest('hex');
+			const cacheKey = `webhook:${webhookId}:avatar_sha:${digest}`;
+			const cached = await this.cacheService.get<string>(cacheKey);
+			if (cached === WEBHOOK_AVATAR_MISSING_CACHE_VALUE) return null;
+			if (cached) return cached;
+			const avatar = await this.avatarService.uploadAvatar({
+				prefix: 'avatars',
+				entityId: webhookId,
+				errorPath: 'avatar',
+				base64Image: avatarData,
+			});
+			await this.cacheService.set(cacheKey, avatar, seconds('1 day'));
+			return avatar;
+		} catch (error) {
+			Logger.warn(
+				{error, webhookId: webhookId.toString()},
+				'Failed to upload imported webhook avatar data, proceeding without custom avatar',
+			);
+			return null;
+		}
+	}
+
+	private parseImportedTimestamp(value: string | number | null | undefined, field: string): number | null {
+		if (value === undefined || value === null) return null;
+		const parsed = typeof value === 'number' ? value : Date.parse(value);
+		const maxTimestampMs = Date.now() + 60_000;
+		if (!Number.isFinite(parsed) || parsed < FLUXER_EPOCH || parsed > maxTimestampMs) {
+			throw InputValidationError.fromCode(field, ValidationErrorCodes.INVALID_MESSAGE_DATA);
+		}
+		return Math.trunc(parsed);
+	}
+
+	private buildImportedMessageId(timestampMs: number, sourceId: string | null): MessageID {
+		let workerId: number;
+		let sequence: number;
+		if (sourceId && /^\d{1,20}$/.test(sourceId)) {
+			const parsedSource = BigInt(sourceId);
+			workerId = Number((parsedSource >> 12n) & 1023n);
+			sequence = Number(parsedSource & 4095n);
+		} else {
+			workerId = Math.floor(Math.random() * 1024);
+			sequence = Math.floor(Math.random() * 4096);
+		}
+		return createMessageID(createSnowflake({timestamp: timestampMs, workerId, sequence}));
 	}
 
 	private async getGitHubWebhookAvatar(webhookId: WebhookID): Promise<string | null> {

@@ -1046,6 +1046,7 @@ export class MessageSendService {
 		avatar,
 		requestCache,
 		forumStarter,
+		importOptions,
 	}: {
 		webhook: Webhook;
 		thread?: Channel | null;
@@ -1054,6 +1055,12 @@ export class MessageSendService {
 		avatar?: string | null;
 		requestCache: RequestCache;
 		forumStarter?: boolean;
+		importOptions?: {
+			messageId?: MessageID;
+			editedTimestamp?: Date | null;
+			pinnedTimestamp?: Date | null;
+			silent?: boolean;
+		};
 	}): Promise<Message> {
 		const channelId = thread?.id ?? webhook.channelId!;
 		const channel = thread ?? (await this.deps.channelRepository.channelData.findUnique(channelId));
@@ -1083,9 +1090,16 @@ export class MessageSendService {
 			existing: (message) => message,
 			send: (recordNonce) =>
 				this.deleteForwardCopiesOnFailure(async (forwardCopyKeys, keepForwardCopies) => {
-					const messageIdTask = startEarly(
-						thread && forumStarter ? Promise.resolve(channelIdToMessageId(thread.id)) : this.generateMessageId(channel),
-					);
+					const resolveImportedMessageId = (): Promise<MessageID> => {
+						if (thread && forumStarter) {
+							return Promise.resolve(channelIdToMessageId(thread.id));
+						}
+						if (importOptions?.messageId !== undefined) {
+							return Promise.resolve(importOptions.messageId);
+						}
+						return this.generateMessageId(channel);
+					};
+					const messageIdTask = startEarly(resolveImportedMessageId());
 					const attachmentUploadUserIdTask = startEarly(
 						this.resolveWebhookAttachmentUploadUserId(webhook, data.attachments),
 					);
@@ -1204,29 +1218,41 @@ export class MessageSendService {
 						mentionData,
 						allowEmbeds: true,
 						threadInsert: thread != null,
+						editedTimestamp: importOptions?.editedTimestamp ?? null,
+						pinnedTimestamp: importOptions?.pinnedTimestamp ?? null,
+						skipDeferredEmbeds: importOptions?.silent ?? false,
 					});
+					if (importOptions?.pinnedTimestamp) {
+						await this.deps.channelRepository.messageInteractions.addChannelPin(
+							channelId,
+							messageId,
+							importOptions.pinnedTimestamp,
+						);
+					}
 					await recordNonce(messageId);
 					this.cacheMentionChannels({
 						requestCache,
 						messageId,
 						mentionChannels: mentionData?.mentionChannels,
 					});
-					await this.deps.mentionService.handleMentionTasks({
-						guildId: channel.guildId,
-						message,
-						authorId: webhookActorId,
-						mentionHere: mentionData?.mentionHere ?? false,
-					});
-					await dispatchMessageCreateBroadcast({
-						gatewayService: this.deps.gatewayService,
-						channel,
-						message,
-						nonce: data.nonce,
-						mentionHere: mentionData?.mentionHere ?? false,
-					});
-					void enqueueDeferredEmbeds().catch((error) => {
-						Logger.warn({error, messageId: messageId.toString()}, 'Failed to enqueue deferred embed extraction');
-					});
+					if (!importOptions?.silent) {
+						await this.deps.mentionService.handleMentionTasks({
+							guildId: channel.guildId,
+							message,
+							authorId: webhookActorId,
+							mentionHere: mentionData?.mentionHere ?? false,
+						});
+						await dispatchMessageCreateBroadcast({
+							gatewayService: this.deps.gatewayService,
+							channel,
+							message,
+							nonce: data.nonce,
+							mentionHere: mentionData?.mentionHere ?? false,
+						});
+						void enqueueDeferredEmbeds().catch((error) => {
+							Logger.warn({error, messageId: messageId.toString()}, 'Failed to enqueue deferred embed extraction');
+						});
+					}
 					if (thread) enqueueThreadSearchSync(thread.id, {activity: true});
 					if (channel.indexedAt != null) {
 						this.deps.searchService.indexMessage(message, false);
