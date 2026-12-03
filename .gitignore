@@ -3,6 +3,10 @@
 **/.env.local
 /config/env/local.env
 /deploy/hostinger/connections.env
+/deploy/hostinger/fluxer.env
+/deploy/hostinger/backups/
+/discord-backup/
+**/import-state.json
 
 /.direnv/
 /.fluxer/

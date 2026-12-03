@@ -63,13 +63,15 @@ stdin). Valider le fichier avec `visudo` :
 fluxer-deploy ALL=(root) NOPASSWD: /usr/local/sbin/fluxer-jedi-deploy ""
 ```
 
-Dans l'environnement GitHub `fluxer-production`, définir
-`FLUXER_DEPLOY_KEY` et `FLUXER_KNOWN_HOSTS`. La seconde valeur est la ligne
-de clé publique de l'hôte vérifiée par un canal indépendant (format
+Dans l'environnement GitHub `fluxer-production`, définir les secrets
+`FLUXER_DEPLOY_KEY`, `FLUXER_KNOWN_HOSTS`, `FLUXER_SSH_HOST` et
+`FLUXER_SSH_PORT` (en tant que secrets et non variables de dépôt, afin qu'ils
+soient masqués dans les logs publics GitHub Actions). `FLUXER_KNOWN_HOSTS` est
+la ligne de clé publique de l'hôte vérifiée par un canal indépendant (format
 `[hôte]:port ssh-ed25519 …` pour un port non standard), pas une confiance
 aveugle au premier contact. Restreindre l'environnement à `main`. Dans les
-variables du dépôt, définir `FLUXER_SSH_HOST` et `FLUXER_SSH_PORT`, puis
-`FLUXER_DEPLOY_ENABLED=true` seulement une fois l'accès et le proxy validés.
+variables du dépôt, définir `FLUXER_DEPLOY_ENABLED=true` seulement une fois
+l'accès et le proxy validés.
 
 Après le premier run, vérifier le digest réellement lancé, la santé
 conteneur, HTTPS et l'assistant d'installation. Le volume du projet Compose
