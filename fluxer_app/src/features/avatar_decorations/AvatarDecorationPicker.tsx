@@ -85,7 +85,10 @@ export const AvatarDecorationPicker = observer(function AvatarDecorationPicker({
 								loading="lazy"
 								data-flx="avatar-decorations.avatar-decoration-picker.avatar"
 							/>
-							<AvatarDecorationOverlay id={item.id} />
+							<AvatarDecorationOverlay
+								id={item.id}
+								data-flx="avatar-decorations.avatar-decoration-picker.preview-overlay"
+							/>
 						</span>
 						<span data-flx="avatar-decorations.avatar-decoration-picker.name">{item.name}</span>
 					</button>
