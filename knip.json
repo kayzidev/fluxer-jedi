@@ -4,6 +4,7 @@
 	"ignoreExportsUsedInFile": true,
 	"ignoreDependencies": ["@bufbuild/protoc-gen-es", "@tailwindcss/cli", "@types/events", "events", "tailwindcss"],
 	"ignoreFiles": [
+		"deploy/hostinger/*.mjs",
 		"fluxer_admin/src/styles/app.css",
 		"fluxer_admin/static/htmx.min.js",
 		"fluxer_app/inline_scripts/*.js",
