@@ -777,6 +777,7 @@ mod tests {
             avatar: None,
             avatar_color: None,
             nameplate_id: None,
+            avatar_decoration_id: None,
             bot: None,
             system: None,
             flags: 0,

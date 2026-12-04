@@ -44,6 +44,7 @@ export interface UserRow {
 	pronouns: string | null;
 	accent_color: number | null;
 	nameplate_id?: string | null;
+	avatar_decoration_id?: string | null;
 	timezone: string | null;
 	timezone_privacy_flags: number | null;
 	date_of_birth: LocalDate | null;
@@ -115,6 +116,7 @@ export const USER_COLUMNS = [
 	'pronouns',
 	'accent_color',
 	'nameplate_id',
+	'avatar_decoration_id',
 	'timezone',
 	'timezone_privacy_flags',
 	'date_of_birth',
@@ -185,6 +187,7 @@ export const EMPTY_USER_ROW: UserRow = {
 	pronouns: null,
 	accent_color: null,
 	nameplate_id: null,
+	avatar_decoration_id: null,
 	timezone: null,
 	timezone_privacy_flags: null,
 	date_of_birth: null,

@@ -122,6 +122,7 @@ export const AvatarWithPresence: React.FC<Props> = observer(function AvatarWithP
 	}
 	return (
 		<BaseAvatar
+			decorationId={user.avatarDecorationId}
 			size={size}
 			avatarUrl={src}
 			hoverAvatarUrl={isAnimatedAvatarLoaded ? hoverSrc : undefined}

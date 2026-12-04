@@ -7,6 +7,7 @@ import {SettingsTabContainer} from '@app/features/app/components/dialogs/shared/
 import {useFormSubmit} from '@app/features/app/hooks/useFormSubmit';
 import {LimitResolver} from '@app/features/app/utils/LimitResolverAdapter';
 import {isLimitToggleEnabled} from '@app/features/app/utils/LimitUtils';
+import {AvatarDecorationPicker} from '@app/features/avatar_decorations/AvatarDecorationPicker';
 import type {FlatEmoji} from '@app/features/emoji/types/EmojiTypes';
 import {ExpressionPickerSheet} from '@app/features/expressions/components/modals/ExpressionPickerSheet';
 import Guilds from '@app/features/guild/state/Guilds';
@@ -68,6 +69,7 @@ import Users from '@app/features/user/state/Users';
 import {accountGateReason} from '@app/features/user/utils/AccountGatePresentation';
 import {canPerform} from '@app/features/user/utils/AccountGates';
 import {ACCOUNT_LIMITED_NOTICE_DESCRIPTOR} from '@app/features/user/utils/AccountLimitUtils';
+import {getUserAvatarURL} from '@app/features/user/utils/AvatarUtils';
 import * as NicknameUtils from '@app/features/user/utils/NicknameUtils';
 import {
 	COMMUNITY_NICKNAME_DESCRIPTOR,
@@ -196,6 +198,7 @@ interface FormInputs {
 	pronouns: string | null;
 	accent_color: number | null;
 	nameplate_id: string | null;
+	avatar_decoration_id: string | null;
 	nameplate_mode: NameplateSelectionMode;
 	timezone: string | null;
 	timezone_privacy_flags: number;
@@ -273,6 +276,7 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 			pronouns: null,
 			accent_color: null,
 			nameplate_id: null,
+			avatar_decoration_id: null,
 			nameplate_mode: 'custom',
 			timezone: user?.timezone ?? null,
 			timezone_privacy_flags: user?.timezonePrivacyFlags ?? ProfileFieldPrivacyFlags.EVERYONE,
@@ -326,6 +330,7 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 	const profileRemoteValues: ProfileRemoteValues | null = (() => {
 		if (!user) return null;
 		const commonValues = {
+			avatar_decoration_id: user.avatarDecorationId ?? null,
 			timezone: user.timezone ?? null,
 			timezone_privacy_flags: user.timezonePrivacyFlags ?? ProfileFieldPrivacyFlags.EVERYONE,
 			hidden_profile_badges: [...(user.hiddenProfileBadges ?? [])],
@@ -554,6 +559,7 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 						pronouns: data.pronouns,
 						accent_color: data.accent_color,
 						nameplate_id: updatedMember.nameplate_id ?? null,
+						avatar_decoration_id: user.avatarDecorationId ?? null,
 						nameplate_mode: savedNameplateMode,
 						timezone: user.timezone ?? null,
 						timezone_privacy_flags: user.timezonePrivacyFlags ?? ProfileFieldPrivacyFlags.EVERYONE,
@@ -574,6 +580,7 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 					pronouns: data.pronouns,
 					accent_color: data.accent_color,
 					nameplate_id: data.nameplate_id,
+					avatar_decoration_id: data.avatar_decoration_id,
 				};
 				assignProfileAssetUploadPatch(updateData, 'avatar', avatarAsset);
 				assignProfileAssetUploadPatch(updateData, 'banner', bannerAsset);
@@ -615,6 +622,7 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 						pronouns: newUser.pronouns || null,
 						accent_color: typeof newUser.accent_color === 'number' ? newUser.accent_color : null,
 						nameplate_id: newUser.nameplate_id ?? null,
+						avatar_decoration_id: newUser.avatar_decoration_id ?? null,
 						nameplate_mode: 'custom',
 						timezone: newUser.timezone ?? null,
 						timezone_privacy_flags: newUser.timezone_privacy_flags ?? ProfileFieldPrivacyFlags.EVERYONE,
@@ -975,6 +983,15 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 											data-flx="user.my-profile-tab.my-profile-tab-component.accent-color-picker.set-value"
 										/>
 									</div>
+									{!isPerGuildProfile && (
+										<AvatarDecorationPicker
+											selected={form.watch('avatar_decoration_id') ?? null}
+											avatarUrl={getUserAvatarURL(user, false, 96)}
+											disabled={isProfileCustomizationLocked}
+											onSelect={(id) => form.setValue('avatar_decoration_id', id, {shouldDirty: true})}
+											data-flx="user.my-profile-tab.my-profile-tab-component.avatar-decoration-picker"
+										/>
+									)}
 									<div data-flx="user.my-profile-tab.my-profile-tab-component.nameplate-picker-wrapper">
 										<NameplatePickerSection
 											user={user}

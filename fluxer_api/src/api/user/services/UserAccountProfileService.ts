@@ -4,6 +4,7 @@ import type {UserRow} from '@app/api/database/types/UserTypes';
 import type {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
 import {contentModerationService} from '@app/api/infrastructure/ContentModerationService';
 import type {EntityAssetService, PreparedAssetUpload} from '@app/api/infrastructure/EntityAssetService';
+import {hasAvatarDecoration} from '@app/api/instance/AvatarDecorationCatalog';
 import {isValidNameplateId} from '@app/api/instance/nameplates/NameplateCatalogService';
 import type {LimitConfigService} from '@app/api/limits/LimitConfigService';
 import {resolveLimitSafe} from '@app/api/limits/LimitConfigUtils';
@@ -90,6 +91,15 @@ export class UserAccountProfileService {
 			}
 			if (nextNameplateId !== user.nameplateId) {
 				updates.nameplate_id = nextNameplateId;
+			}
+		}
+		if (data.avatar_decoration_id !== undefined) {
+			const nextAvatarDecorationId = data.avatar_decoration_id ?? null;
+			if (nextAvatarDecorationId !== null && !(await hasAvatarDecoration(nextAvatarDecorationId))) {
+				throw InputValidationError.fromCode('avatar_decoration_id', ValidationErrorCodes.INVALID_FORMAT);
+			}
+			if (nextAvatarDecorationId !== user.nameplateId) {
+				updates.avatar_decoration_id = nextAvatarDecorationId;
 			}
 		}
 		if (data.timezone !== undefined) {

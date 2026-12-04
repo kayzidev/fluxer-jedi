@@ -9187,6 +9187,10 @@
 					"type": "text"
 				},
 				{
+					"name": "avatar_decoration_id",
+					"type": "text"
+				},
+				{
 					"name": "date_of_birth",
 					"type": "date"
 				},

@@ -2,6 +2,7 @@
 
 import Accessibility from '@app/features/accessibility/state/Accessibility';
 import {getStatusTypeLabel} from '@app/features/app/constants/AppConstants';
+import {AvatarDecorationOverlay} from '@app/features/avatar_decorations/AvatarDecorationOverlay';
 import {wasShownBeforeRestart} from '@app/features/boot_state/BootViewport';
 import {useImageRecovery} from '@app/features/messaging/hooks/useImageRecovery';
 import * as ImageCacheUtils from '@app/features/messaging/utils/ImageCacheUtils';
@@ -85,6 +86,8 @@ function getAvatarViewBox(size: number): string {
 const isImagePainted = (image: HTMLImageElement): boolean => image.complete && image.naturalWidth > 0;
 
 interface BaseAvatarProps {
+	decorationId?: string | null;
+	animateDecoration?: boolean;
 	size: number;
 	avatarUrl: string;
 	hoverAvatarUrl?: string;
@@ -116,6 +119,8 @@ interface BaseAvatarProps {
 export const BaseAvatar = React.forwardRef<HTMLDivElement, BaseAvatarProps>(
 	(
 		{
+			decorationId,
+			animateDecoration,
 			size,
 			avatarUrl,
 			hoverAvatarUrl,
@@ -425,6 +430,13 @@ export const BaseAvatar = React.forwardRef<HTMLDivElement, BaseAvatarProps>(
 						data-flx="ui.base-avatar.hover-overlay"
 					/>
 				</svg>
+				{decorationId && (
+					<AvatarDecorationOverlay
+						id={decorationId}
+						animate={animateDecoration}
+						data-flx="ui.base-avatar.avatar-decoration-overlay"
+					/>
+				)}
 				{statusBadge &&
 					(isTyping || disableStatusTooltip ? (
 						statusBadge

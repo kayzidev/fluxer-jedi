@@ -12356,6 +12356,105 @@
 				]
 			}
 		},
+		"/instance/avatar-decorations": {
+			"get": {
+				"operationId": "list_avatar_decorations",
+				"summary": "List avatar decorations",
+				"tags": ["Instance"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/AvatarDecorationCatalog"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Lists the avatar decorations hosted on this instance."
+			},
+			"put": {
+				"operationId": "replace_avatar_decorations",
+				"summary": "Replace the avatar decoration catalog",
+				"tags": ["Instance"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/AvatarDecorationCatalog"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Sets the catalog for media already hosted on this instance. Requires staff access.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/AvatarDecorationImport"}}}
+				}
+			}
+		},
 		"/instance/badges": {
 			"get": {
 				"operationId": "list_instance_badges",
@@ -30209,6 +30308,10 @@
 						"description": "The member list nameplate style ID selected by the user",
 						"anyOf": [{"$ref": "#/components/schemas/NameplateIdType"}, {"type": "null"}]
 					},
+					"avatar_decoration_id": {
+						"description": "The avatar decoration ID selected by the user",
+						"anyOf": [{"$ref": "#/components/schemas/AvatarDecorationId"}, {"type": "null"}]
+					},
 					"bot": {"description": "Whether the user is a bot account", "type": "boolean"},
 					"system": {"description": "Whether the user is an official system user", "type": "boolean"},
 					"flags": {"$ref": "#/components/schemas/PublicUserFlags"},
@@ -30373,6 +30476,10 @@
 					"nameplate_id": {
 						"description": "The member list nameplate style ID selected by the user",
 						"anyOf": [{"$ref": "#/components/schemas/NameplateIdType"}, {"type": "null"}]
+					},
+					"avatar_decoration_id": {
+						"description": "The avatar decoration ID selected by the user",
+						"anyOf": [{"$ref": "#/components/schemas/AvatarDecorationId"}, {"type": "null"}]
 					},
 					"bot": {"description": "Whether the user is a bot account", "type": "boolean"},
 					"system": {"description": "Whether the user is an official system user", "type": "boolean"},
@@ -34038,6 +34145,10 @@
 						"description": "Member list nameplate style ID, or null to clear",
 						"anyOf": [{"$ref": "#/components/schemas/NameplateIdTypeInput"}, {"type": "null"}]
 					},
+					"avatar_decoration_id": {
+						"description": "Avatar decoration ID, or null to clear",
+						"anyOf": [{"$ref": "#/components/schemas/AvatarDecorationId"}, {"type": "null"}]
+					},
 					"timezone": {
 						"description": "IANA timezone identifier saved for profile local time",
 						"type": ["string", "null"]
@@ -34125,6 +34236,10 @@
 					"nameplate_id": {
 						"description": "The member list nameplate style ID selected by the user",
 						"anyOf": [{"$ref": "#/components/schemas/NameplateIdType"}, {"type": "null"}]
+					},
+					"avatar_decoration_id": {
+						"description": "The avatar decoration ID selected by the user",
+						"anyOf": [{"$ref": "#/components/schemas/AvatarDecorationId"}, {"type": "null"}]
 					},
 					"bot": {"description": "Whether the user is a bot account", "type": "boolean"},
 					"system": {"description": "Whether the user is an official system user", "type": "boolean"},
@@ -37289,6 +37404,49 @@
 					}
 				},
 				"required": ["version", "badges", "next"],
+				"additionalProperties": false
+			},
+			"AvatarDecorationImport": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"maxItems": 1000,
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {"$ref": "#/components/schemas/AvatarDecorationId"},
+								"name": {"type": "string", "minLength": 1, "maxLength": 100},
+								"category": {"type": "string", "minLength": 1, "maxLength": 100},
+								"animated": {"type": "boolean"}
+							},
+							"required": ["id", "name", "category", "animated"]
+						}
+					}
+				},
+				"required": ["items"]
+			},
+			"AvatarDecorationCatalog": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {"$ref": "#/components/schemas/AvatarDecorationId"},
+								"name": {"type": "string", "minLength": 1, "maxLength": 100},
+								"category": {"type": "string", "minLength": 1, "maxLength": 100},
+								"animated": {"type": "boolean"},
+								"image_url": {"type": "string"},
+								"animated_url": {"type": ["string", "null"]}
+							},
+							"required": ["id", "name", "category", "animated", "image_url", "animated_url"],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": ["items"],
 				"additionalProperties": false
 			},
 			"HarvestArchiveResponse": {
@@ -42853,6 +43011,7 @@
 					{"name": "SPAMMER", "value": "64", "description": "User is flagged as a spammer"}
 				]
 			},
+			"AvatarDecorationId": {"type": "string", "pattern": "^[a-f0-9]{32}$"},
 			"NameplateIdType": {
 				"description": "Identifier of the member list nameplate style",
 				"type": "string",

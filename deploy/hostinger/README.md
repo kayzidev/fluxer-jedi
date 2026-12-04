@@ -84,3 +84,20 @@ schéma et la sauvegarde avant de restaurer ou relancer une ancienne image.
 Sources : [construction Fluxer](https://docs.fluxer.com/operator/build-from-source/),
 [reverse proxy](https://docs.fluxer.com/operator/reverse-proxy/) et
 [sauvegardes](https://docs.fluxer.com/operator/backups/).
+
+## Décorations d’avatar
+
+La sélection est globale et se fait dans **Paramètres → Mon profil → Décoration
+d’avatar**. Les plaques de la liste des membres ont leur propre sélection.
+
+Si vous avez l’autorisation d’héberger les médias Elwey, préparez-les avec Node.
+
+```bash
+node deploy/hostinger/prepare-avatar-decorations.mjs /chemin/prive/elwey-avatar-decorations
+```
+
+Publiez les fichiers PNG et APNG sous `/avatar-decorations/` sur le domaine de
+l’application. Gardez `catalog.json` dans le dossier privé. Il sert de corps JSON
+pour `PUT /api/v1/instance/avatar-decorations` avec une session Staff. Cette
+requête remplace le catalogue en une fois. Les identifiants sont dérivés des
+identifiants source afin de conserver les sélections entre les mises à jour.
