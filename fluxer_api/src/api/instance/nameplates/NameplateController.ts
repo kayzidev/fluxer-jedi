@@ -13,8 +13,6 @@ import {OpenAPI} from '@app/api/middleware/ResponseTypeMiddleware';
 import {RateLimitConfigs} from '@app/api/RateLimitConfig';
 import type {HonoApp} from '@app/api/types/HonoEnv';
 import {Validator} from '@app/api/Validator';
-import {UserFlags} from '@fluxer/constants/src/UserConstants';
-import {MissingAccessError} from '@fluxer/errors/src/domains/core/MissingAccessError';
 import {
 	CreateNameplateRequest,
 	ImportNameplatesResponse,
@@ -23,12 +21,6 @@ import {
 	NameplateIdParam,
 	UpdateNameplateRequest,
 } from '@fluxer/schema/src/domains/instance/NameplateSchemas';
-
-function requireStaff(flags: bigint): void {
-	if ((flags & UserFlags.STAFF) === 0n) {
-		throw new MissingAccessError();
-	}
-}
 
 export function NameplateController(app: HonoApp): void {
 	app.get(
@@ -61,13 +53,11 @@ export function NameplateController(app: HonoApp): void {
 			statusCode: 201,
 			security: ['bearerToken', 'sessionToken'],
 			tags: ['Instance'],
-			description:
-				'Creates a new custom nameplate style (CSS gradient/animation, uploaded image/GIF, or video URL). Staff only.',
+			description: 'Creates a new custom nameplate style (CSS gradient/animation, uploaded image/GIF, or video URL).',
 		}),
 		Validator('json', CreateNameplateRequest),
 		async (ctx) => {
 			const user = ctx.get('user');
-			requireStaff(user.flags);
 			const payload = ctx.req.valid('json');
 			const created = await createCustomNameplate(payload, user);
 			return ctx.json(created, 201);
@@ -87,11 +77,9 @@ export function NameplateController(app: HonoApp): void {
 			security: ['bearerToken', 'sessionToken'],
 			tags: ['Instance'],
 			description:
-				'Fetches the latest nameplates catalog (WebM animations, static PNG fallbacks, categories, and palettes) from https://elwey.fr/api/collectibles and merges them idempotently into this instance catalog. Staff only.',
+				'Fetches the latest nameplates catalog (WebM animations, static PNG fallbacks, categories, and palettes) from https://elwey.fr/api/collectibles and merges them idempotently into this instance catalog.',
 		}),
 		async (ctx) => {
-			const user = ctx.get('user');
-			requireStaff(user.flags);
 			const result = await importNameplatesFromElwey();
 			return ctx.json(result, 200);
 		},
@@ -109,13 +97,12 @@ export function NameplateController(app: HonoApp): void {
 			statusCode: 200,
 			security: ['bearerToken', 'sessionToken'],
 			tags: ['Instance'],
-			description: 'Updates an existing custom nameplate style on this instance. Staff only.',
+			description: 'Updates an existing custom nameplate style on this instance.',
 		}),
 		Validator('param', NameplateIdParam),
 		Validator('json', UpdateNameplateRequest),
 		async (ctx) => {
 			const user = ctx.get('user');
-			requireStaff(user.flags);
 			const {nameplate_id} = ctx.req.valid('param');
 			const payload = ctx.req.valid('json');
 			const updated = await updateCustomNameplate(nameplate_id, payload, user);
@@ -135,12 +122,10 @@ export function NameplateController(app: HonoApp): void {
 			statusCode: 204,
 			security: ['bearerToken', 'sessionToken'],
 			tags: ['Instance'],
-			description: 'Deletes a custom nameplate style from this instance. Staff only.',
+			description: 'Deletes a custom nameplate style from this instance.',
 		}),
 		Validator('param', NameplateIdParam),
 		async (ctx) => {
-			const user = ctx.get('user');
-			requireStaff(user.flags);
 			const {nameplate_id} = ctx.req.valid('param');
 			await deleteCustomNameplate(nameplate_id);
 			return ctx.body(null, 204);

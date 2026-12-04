@@ -139,7 +139,6 @@ export const NameplatePickerSection: React.FC<NameplatePickerSectionProps> = obs
 		const [searchQuery, setSearchQuery] = useState('');
 		const [hoveredId, setHoveredId] = useState<string | null>(null);
 		const [isImportingElwey, setIsImportingElwey] = useState(false);
-		const isStaff = user.isStaff();
 
 		useEffect(() => {
 			void NameplateCatalog.ensureLoaded();
@@ -260,35 +259,33 @@ export const NameplatePickerSection: React.FC<NameplatePickerSectionProps> = obs
 							{i18n._(SUBTITLE_DESCRIPTOR)}
 						</span>
 					</div>
-					{isStaff && (
-						<div className={styles.headerActions} data-flx="nameplates.nameplate-picker-section.header-actions">
-							<Button
-								type="button"
-								variant="secondary"
-								submitting={isImportingElwey}
-								onClick={() => void handleImportElwey()}
-								disabled={disabled || isImportingElwey}
-								data-flx="nameplates.nameplate-picker-section.import-elwey"
-							>
-								<CloudArrowDownIcon
-									size={14}
-									weight="bold"
-									data-flx="nameplates.nameplate-picker-section.cloud-arrow-down-icon"
-								/>
-								<span data-flx="nameplates.nameplate-picker-section.span">{i18n._(IMPORT_ELWEY_DESCRIPTOR)}</span>
-							</Button>
-							<Button
-								type="button"
-								variant="secondary"
-								onClick={handleOpenCreateModal}
-								disabled={disabled}
-								data-flx="nameplates.nameplate-picker-section.add-style"
-							>
-								<PlusIcon size={14} weight="bold" data-flx="nameplates.nameplate-picker-section.plus-icon" />
-								<span data-flx="nameplates.nameplate-picker-section.span">{i18n._(ADD_STYLE_DESCRIPTOR)}</span>
-							</Button>
-						</div>
-					)}
+					<div className={styles.headerActions} data-flx="nameplates.nameplate-picker-section.header-actions">
+						<Button
+							type="button"
+							variant="secondary"
+							submitting={isImportingElwey}
+							onClick={() => void handleImportElwey()}
+							disabled={disabled || isImportingElwey}
+							data-flx="nameplates.nameplate-picker-section.import-elwey"
+						>
+							<CloudArrowDownIcon
+								size={14}
+								weight="bold"
+								data-flx="nameplates.nameplate-picker-section.cloud-arrow-down-icon"
+							/>
+							<span data-flx="nameplates.nameplate-picker-section.span">{i18n._(IMPORT_ELWEY_DESCRIPTOR)}</span>
+						</Button>
+						<Button
+							type="button"
+							variant="secondary"
+							onClick={handleOpenCreateModal}
+							disabled={disabled}
+							data-flx="nameplates.nameplate-picker-section.add-style"
+						>
+							<PlusIcon size={14} weight="bold" data-flx="nameplates.nameplate-picker-section.plus-icon" />
+							<span data-flx="nameplates.nameplate-picker-section.span">{i18n._(ADD_STYLE_DESCRIPTOR)}</span>
+						</Button>
+					</div>
 				</div>
 
 				{isPerGuildProfile && (
@@ -435,7 +432,7 @@ export const NameplatePickerSection: React.FC<NameplatePickerSectionProps> = obs
 												</span>
 											</div>
 										</button>
-										{isStaff && !item.builtin && (
+										{!item.builtin && (
 											<div className={styles.adminActions} data-flx="nameplates.nameplate-picker-section.admin-actions">
 												<button
 													type="button"

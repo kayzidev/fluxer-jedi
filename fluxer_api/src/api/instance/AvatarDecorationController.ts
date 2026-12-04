@@ -1,17 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {getAvatarDecorations, putAvatarDecorations} from '@app/api/instance/AvatarDecorationCatalog';
+import {
+	getAvatarDecorations,
+	importAvatarDecorationsFromElwey,
+	putAvatarDecorations,
+} from '@app/api/instance/AvatarDecorationCatalog';
 import {DefaultUserOnly, LoginRequired} from '@app/api/middleware/AuthMiddleware';
 import {RateLimitMiddleware} from '@app/api/middleware/RateLimitMiddleware';
 import {OpenAPI} from '@app/api/middleware/ResponseTypeMiddleware';
 import {RateLimitConfigs} from '@app/api/RateLimitConfig';
 import type {HonoApp} from '@app/api/types/HonoEnv';
 import {Validator} from '@app/api/Validator';
-import {UserFlags} from '@fluxer/constants/src/UserConstants';
-import {MissingAccessError} from '@fluxer/errors/src/domains/core/MissingAccessError';
 import {
 	AvatarDecorationCatalog,
 	AvatarDecorationImport,
+	ImportAvatarDecorationsResponse,
 } from '@fluxer/schema/src/domains/instance/AvatarDecorationSchemas';
 
 export function AvatarDecorationController(app: HonoApp): void {
@@ -40,14 +43,33 @@ export function AvatarDecorationController(app: HonoApp): void {
 			summary: 'Replace the avatar decoration catalog',
 			responseSchema: AvatarDecorationCatalog,
 			statusCode: 200,
-			security: ['sessionToken'],
+			security: ['bearerToken', 'sessionToken'],
 			tags: ['Instance'],
-			description: 'Sets the catalog for media already hosted on this instance. Requires staff access.',
+			description: 'Sets the catalog for avatar decoration media hosted on this instance.',
 		}),
 		async (ctx) => {
-			if ((ctx.get('user').flags & UserFlags.STAFF) === 0n) throw new MissingAccessError();
 			await putAvatarDecorations(ctx.req.valid('json'));
 			return ctx.json(await getAvatarDecorations());
+		},
+	);
+	app.post(
+		'/instance/avatar-decorations/import/elwey',
+		RateLimitMiddleware(RateLimitConfigs.THEME_SHARE_CREATE),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'import_elwey_avatar_decorations',
+			summary: 'Import avatar decorations catalog from elwey.fr',
+			responseSchema: ImportAvatarDecorationsResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['Instance'],
+			description:
+				'Fetches the latest avatar decorations catalog metadata from https://elwey.fr/api/collectibles and merges them idempotently into this instance catalog.',
+		}),
+		async (ctx) => {
+			const result = await importAvatarDecorationsFromElwey();
+			return ctx.json(result, 200);
 		},
 	);
 }
