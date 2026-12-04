@@ -738,7 +738,10 @@ fn connect(
   }
   let wire = raw_json.to_bits(replace_wire(state))
   let #(state, published) = publish(state, now_ms, False, False)
-  let self_activities = case state.activities != empty_activities, state.current {
+  let self_activities = case
+    state.activities != empty_activities,
+    state.current
+  {
     True, Some(outgoing) ->
       case frame(outgoing.user, outgoing.wire, event.facts(outgoing)) {
         Ok(message) -> send_to([request.session], message)
