@@ -163,13 +163,10 @@ fn fields(row: Row) -> List(#(String, Json)) {
     #("mobile", json.bool(row.mobile)),
     #("afk", json.bool(row.afk)),
     #("custom_status", json.nullable(row.custom_status, raw_json.to_json)),
-    #(
-      "activities",
-      case row.activities {
-        Some(raw) -> raw_json.to_json(raw)
-        None -> json.preprocessed_array([])
-      },
-    ),
+    #("activities", case row.activities {
+      Some(raw) -> raw_json.to_json(raw)
+      None -> json.preprocessed_array([])
+    }),
   ]
 }
 

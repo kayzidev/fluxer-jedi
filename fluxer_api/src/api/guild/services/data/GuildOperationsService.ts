@@ -446,6 +446,7 @@ export class GuildOperationsService {
 				nick: null,
 				avatar_hash: null,
 				banner_hash: null,
+				nameplate_id: null,
 				bio: null,
 				pronouns: null,
 				accent_color: null,

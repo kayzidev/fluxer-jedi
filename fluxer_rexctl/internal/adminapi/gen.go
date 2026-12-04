@@ -568,6 +568,7 @@ func (e CleanupModeSchema) Valid() bool {
 const (
 	ConnectionProviderConfigResponseKindOAUTH2 ConnectionProviderConfigResponseKind = "oauth2"
 	ConnectionProviderConfigResponseKindOIDC   ConnectionProviderConfigResponseKind = "oidc"
+	ConnectionProviderConfigResponseKindSTEAM  ConnectionProviderConfigResponseKind = "steam"
 )
 
 // Valid indicates whether the value is a known member of the ConnectionProviderConfigResponseKind enum.
@@ -576,6 +577,8 @@ func (e ConnectionProviderConfigResponseKind) Valid() bool {
 	case ConnectionProviderConfigResponseKindOAUTH2:
 		return true
 	case ConnectionProviderConfigResponseKindOIDC:
+		return true
+	case ConnectionProviderConfigResponseKindSTEAM:
 		return true
 	default:
 		return false
@@ -586,6 +589,7 @@ func (e ConnectionProviderConfigResponseKind) Valid() bool {
 const (
 	ConnectionProviderUpdateKindOAUTH2 ConnectionProviderUpdateKind = "oauth2"
 	ConnectionProviderUpdateKindOIDC   ConnectionProviderUpdateKind = "oidc"
+	ConnectionProviderUpdateKindSTEAM  ConnectionProviderUpdateKind = "steam"
 )
 
 // Valid indicates whether the value is a known member of the ConnectionProviderUpdateKind enum.
@@ -594,6 +598,8 @@ func (e ConnectionProviderUpdateKind) Valid() bool {
 	case ConnectionProviderUpdateKindOAUTH2:
 		return true
 	case ConnectionProviderUpdateKindOIDC:
+		return true
+	case ConnectionProviderUpdateKindSTEAM:
 		return true
 	default:
 		return false
