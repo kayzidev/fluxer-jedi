@@ -3,7 +3,11 @@
 import {Endpoints} from '@app/features/app/constants/Endpoints';
 import {http} from '@app/features/platform/transport/RestTransport';
 import {Logger} from '@app/features/platform/utils/AppLogger';
-import type {AvatarDecorationCatalog} from '@fluxer/schema/src/domains/instance/AvatarDecorationSchemas';
+import type {
+	AvatarDecorationCatalog,
+	AvatarDecorationImport,
+	ImportAvatarDecorationsResponse,
+} from '@fluxer/schema/src/domains/instance/AvatarDecorationSchemas';
 import {makeAutoObservable, runInAction} from 'mobx';
 
 const logger = new Logger('AvatarDecorationCatalog');
@@ -37,6 +41,27 @@ class Catalog {
 				this.loading = false;
 			});
 		}
+	}
+
+	async importFromElwey(): Promise<ImportAvatarDecorationsResponse> {
+		const response = await http.post<ImportAvatarDecorationsResponse>(
+			Endpoints.INSTANCE_AVATAR_DECORATIONS_IMPORT_ELWEY,
+			{body: {}},
+		);
+		runInAction(() => {
+			this.items = response.body.catalog.items;
+			this.loaded = true;
+		});
+		return response.body;
+	}
+
+	async replaceCatalog(payload: AvatarDecorationImport): Promise<AvatarDecorationCatalog> {
+		const response = await http.put<AvatarDecorationCatalog>(Endpoints.INSTANCE_AVATAR_DECORATIONS, {body: payload});
+		runInAction(() => {
+			this.items = response.body.items;
+			this.loaded = true;
+		});
+		return response.body;
 	}
 }
 

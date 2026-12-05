@@ -4128,6 +4128,11 @@ msgstr "Дадаць бота ў месца прызначэння"
 msgid "Add channel"
 msgstr "Дадаць канал"
 
+#. Button label to add another color stop to a CSS nameplate gradient.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Add color"
+msgstr ""
+
 #. Short label in the connection add connection modal.
 #: src/features/connection/components/modals/AddConnectionModal.tsx
 msgid "Add connection"
@@ -4596,6 +4601,7 @@ msgstr "Элементы кіравання выраўноўваннем дас�
 
 #. Column header in the notification overrides table. Short label for the All messages option. Standalone word; refers to "all messages".
 #. Date-range filter option meaning no time window is applied. Used on the community members page.
+#. Filter pill showing all nameplate categories.
 #. Label for the all-categories tab in the Explore page.
 #. Label for the all-categories tab in the Explore page.
 #. Short label in the channel and chat memes picker header. Keep it concise.
@@ -4606,6 +4612,7 @@ msgstr "Элементы кіравання выраўноўваннем дас�
 #: src/features/discovery/discovery/DiscoveryNavbar.tsx
 #: src/features/discovery/discovery/DiscoverySearchFilters.tsx
 #: src/features/guild/components/modals/GuildNotificationSettingsModal.tsx
+#: src/features/nameplates/components/NameplatePickerSection.tsx
 msgid "All"
 msgstr "Усе"
 
@@ -5309,7 +5316,14 @@ msgstr "Для загрузкі аніміраваных файлаў патрэ
 msgid "Animated video"
 msgstr "Аніміраванае відэа"
 
+#. Label for external video URL input in video nameplate mode.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Animated video URL (.webm or .mp4)"
+msgstr ""
+
+#. Label for CSS nameplate animation selector.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Animation"
 msgstr "Анімацыя"
@@ -5660,6 +5674,11 @@ msgstr "Ужываць правілы пры пэўных памерах акн�
 msgid "Apply rules when the browser supports a feature"
 msgstr "Ужываць правілы, калі браўзер падтрымлівае функцыю"
 
+#. Checkbox label toggling directional fade mask over the nameplate.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Apply smooth fade towards username"
+msgstr ""
+
 #. Button or menu action label in the theme login and register pages. Keep it concise. Keep the tone plain and specific.
 #: src/features/theme/components/pages/ThemeAuthPageConfig.tsx
 msgid "Apply theme"
@@ -5698,6 +5717,11 @@ msgstr "Арабская"
 #: src/features/user/components/modals/tabs/component_gallery_tab/index.tsx
 msgid "Archive"
 msgstr "Архіваваць"
+
+#. Confirmation description when deleting a custom nameplate. Preserve {name}.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Are you sure you want to delete \"{name}\"? Members currently using it will fall back to no nameplate."
+msgstr ""
 
 #. Confirm dialog body before deleting a channel.
 #: src/features/ui/action_menu/items/ChannelMenuItems.tsx
@@ -6425,6 +6449,15 @@ msgstr "Даступна ў праграме для камп’ютара."
 msgid "Avatar"
 msgstr "Аватар"
 
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Avatar decoration"
+msgstr ""
+
+#. Toast shown after clearing the avatar decorations catalog
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Avatar decorations catalog cleared."
+msgstr ""
+
 #. Error message in the avatar uploader. Preserve {imageMaxSizeLabel}; it is inserted by code.
 #: src/features/user/components/modals/tabs/my_profile_tab/AvatarUploader.tsx
 msgid "Avatar file is too large. Choose a file smaller than {imageMaxSizeLabel}."
@@ -6566,6 +6599,11 @@ msgstr "Прэміум-перавагі бэкенда адключаны"
 #: src/features/voice/components/modals/CameraPreviewModal.tsx
 msgid "Background"
 msgstr "Фон"
+
+#. Checkbox label toggling a subtle accent color tint behind the nameplate.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Background accent tint"
+msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/VoiceVideoSections.ts
@@ -7891,8 +7929,10 @@ msgid "category"
 msgstr "катэгорыя"
 
 #. Channel type chip label for a community category container.
+#. Label for the nameplate category input.
 #: src/features/channel/utils/ChannelUtils.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/nameplates/components/CustomNameplateModal.tsx
 msgid "Category"
 msgstr "Катэгорыя"
 
@@ -8846,6 +8886,11 @@ msgstr "Выбраць"
 msgid "Choose a community"
 msgstr "Выберыце суполку"
 
+#. Option label for picking a community-specific nameplate.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Choose a custom nameplate"
+msgstr ""
+
 #. OAuth bot invite destination selector placeholder.
 #: src/features/auth/components/pages/oauth_authorize_page/OAuthCommunityStep.tsx
 msgid "Choose a destination"
@@ -9256,7 +9301,9 @@ msgstr "Ачышчае гук мікрафона, каб маўленне был
 
 #. Button in a forum channel tag filter that removes every selected tag.
 #. Button in the quick CSS editor window that deletes all quick CSS.
+#. Confirm button label when clearing the avatar decorations catalog
 #. Inline button in the Recent searches section that wipes the search history list.
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
 #: src/features/channel/components/message_search_bar/HistorySection.tsx
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 #: src/features/guild/components/modals/guild_tabs/GuildMembersDateRangeModal.tsx
@@ -9297,6 +9344,16 @@ msgstr "Скінуць усе змены колераў і шрыфтоў?"
 #: src/features/channel/components/channel_header_components/developer_tools/MockingMenu.tsx
 msgid "Clear attachment mocks"
 msgstr "Ачысціць імітацыі далучэнняў"
+
+#. Confirmation modal title when clearing the avatar decorations catalog
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Clear avatar decorations catalog"
+msgstr ""
+
+#. Button label to clear the avatar decorations catalog
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Clear catalog"
+msgstr ""
 
 #. Accessible label for the button that clears the slash command being composed in the message box.
 #. Accessible label for the composer button that clears the slash command currently being composed.
@@ -9381,6 +9438,11 @@ msgstr "Ачысціць давераныя дамены"
 #: src/features/channel/components/channel_header_components/developer_tools/ToolsMenu.tsx
 msgid "Clear trusted domains ({trustedDomainsCount})"
 msgstr "Ачысціць давераныя дамены ({trustedDomainsCount})"
+
+#. Button label to clear the locally selected nameplate image.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Clear uploaded file"
+msgstr ""
 
 #. Footer summary description for the text-focused screen-share quality preset.
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
@@ -11400,6 +11462,16 @@ msgstr "Не ўдалося дэкадзіраваць гэты аўдыяфай
 msgid "Could not download your data export"
 msgstr "Не ўдалося спампаваць экспарт вашых даных"
 
+#. Error toast shown when importing avatar decorations from elwey.fr fails
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Could not import avatar decorations from Elwey."
+msgstr ""
+
+#. Toast shown when fetching the elwey.fr nameplates catalog fails.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Could not import nameplates from elwey.fr. Try again later."
+msgstr ""
+
 #. Error shown when the setup wizard fails to load the instance configuration.
 #: src/features/app/components/setup/SelfHostedSetupWizardGate.tsx
 msgid "Could not load the instance configuration. Try reloading the page."
@@ -12290,6 +12362,11 @@ msgstr "Стварыць суполку"
 msgid "Create community form"
 msgstr "Форма стварэння суполкі"
 
+#. Modal title when an admin creates a new custom member list nameplate style.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Create custom nameplate"
+msgstr ""
+
 #. Accessible label for the create-DM trigger in the DM list header.
 #. Button or menu action label in the create dm modal utils helper. Keep it concise.
 #: src/features/channel/components/direct_message/DirectMessageList.tsx
@@ -12375,6 +12452,11 @@ msgstr "Стварыць набор для аднаўлення"
 #: src/features/guild/components/modals/guild_tabs/guild_roles_tab/RoleSidebar.tsx
 msgid "Create role"
 msgstr "Стварыць ролю"
+
+#. Primary button label to create a new custom nameplate style.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Create style"
+msgstr ""
 
 #. Title of the tag editor for a new forum tag.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -12543,6 +12625,11 @@ msgstr "Рэдактар CSS"
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "CSS files"
 msgstr "Файлы CSS"
+
+#. Tab label for CSS gradient animated nameplate style.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "CSS gradient"
+msgstr ""
 
 #. Keyboard keycap label for Control on non-Mac platforms. Keep it short.
 #. Keyboard shortcut keycap label for Control on non-Mac platforms. Keep it short.
@@ -12733,6 +12820,21 @@ msgstr "Уласныя спалучэнні клавіш"
 msgid "Custom max uses"
 msgstr "Уласная максімальная колькасць выкарыстанняў"
 
+#. Toast notification shown after creating a custom nameplate.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Custom nameplate created"
+msgstr ""
+
+#. Toast notification after deleting a custom nameplate.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Custom nameplate deleted"
+msgstr ""
+
+#. Toast notification shown after updating a custom nameplate.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Custom nameplate updated"
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/NotificationsSections.ts
 msgid "Custom notification"
@@ -12869,6 +12971,11 @@ msgstr "Наладзьце элементы інтэрфейсу і іх пав�
 msgid "Customize the action bar that appears when hovering over messages"
 msgstr "Наладзьце панэль дзеянняў, якая з’яўляецца пры навядзенні на паведамленні"
 
+#. Helper subtitle explaining what the member list nameplate customizes.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Customize the background banner behind your name in the right member list."
+msgstr ""
+
 #. Label in the messages tab.
 #: src/features/user/components/modals/tabs/appearance_tab/MessagesTab.tsx
 msgid "Customize the spacing and size"
@@ -12878,6 +12985,11 @@ msgstr "Наладзьце водступы і памер"
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
 msgid "Customize which buttons and indicators appear on media attachments and embeds"
 msgstr "Наладзьце, якія кнопкі і індыкатары паказваюцца на медыядалучэннях і ўбудаваннях"
+
+#. Settings search entry description for member list nameplates.
+#: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
+msgid "Customize your member list nameplate banner"
+msgstr ""
 
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
@@ -13359,6 +13471,7 @@ msgstr "Дэлавэр"
 #. Danger button label that confirms deleting a custom emoji.
 #. Destructive action label. Surface varies, see surrounding code for the specific object being deleted.
 #. Native Edit menu item that deletes the current selection. Imperative verb.
+#. Primary button label to confirm deleting a custom nameplate.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Tooltip for the custom emoji delete button.
 #: src/features/channel/components/embeds/media/EmbedAudio.tsx
@@ -13367,6 +13480,7 @@ msgstr "Дэлавэр"
 #: src/features/emoji/components/emojis/EmojiListItem.tsx
 #: src/features/emoji/components/stickers/StickerGridItem.tsx
 #: src/features/messaging/commands/MessageCommands.tsx
+#: src/features/nameplates/components/NameplatePickerSection.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
@@ -13463,6 +13577,11 @@ msgstr "Выдаліць канал"
 #: src/features/guild/components/modals/GuildDeleteModal.tsx
 msgid "Delete community"
 msgstr "Выдаліць суполку"
+
+#. Confirmation modal title when deleting a custom nameplate style.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Delete custom nameplate"
+msgstr ""
 
 #. Confirmation modal title for deleting a custom emoji.
 #: src/features/emoji/components/emojis/EmojiListItem.tsx
@@ -15284,6 +15403,11 @@ msgstr "Рэдагаваць падключэнне"
 msgid "Edit CSS"
 msgstr "Рэдагаваць CSS"
 
+#. Modal title when an admin edits an existing custom member list nameplate style.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Edit custom nameplate"
+msgstr ""
+
 #. Menu item on a theme in Settings > Themes that opens a modal to change its name, author, version and tags.
 #: src/features/theme_settings/components/YourThemesSection.tsx
 msgid "Edit details"
@@ -15504,6 +15628,11 @@ msgstr "Налады рэдактара"
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Education"
 msgstr "Адукацыя"
+
+#. Toast shown after syncing nameplates from elwey.fr. Preserve {imported} and {updated}.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Elwey catalog synced: {imported} added, {updated} updated"
+msgstr ""
 
 #. Generic form-field label for an email address.
 #. Review row label for the email service.
@@ -19130,6 +19259,16 @@ msgstr "Зразумела!"
 msgid "Grace period (still have access)"
 msgstr "Льготны перыяд (доступ яшчэ ёсць)"
 
+#. Label for CSS gradient angle slider.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Gradient angle"
+msgstr ""
+
+#. Label for CSS gradient color stops.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Gradient colors (2 to 4)"
+msgstr ""
+
 #. Activity log detail line under a created or edited role, listing the permissions the role now gives its members. The actor in the summary granted them to the role. Do not write it as someone receiving them. It continues the entry summary, so it has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader. Do not write it as a command, a button label or in first or second person. {permissions} is a list of permission names that the app joins with commas and the word for "and" in your language. When the list is long it ends with a count of the permissions not named, such as "3 more permissions".
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogRoleMessages.ts
 msgid "Granted {permissions}"
@@ -19717,6 +19856,11 @@ msgstr "Схаваць, калі вы атрымалі {operatorPassName}"
 msgid "Hide window"
 msgstr "Схаваць акно"
 
+#. Description for hiding the global nameplate in a community.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Hide your nameplate in this community, ignoring your global profile"
+msgstr ""
+
 #: src/features/voice/components/modals/HideOwnCameraConfirmModal.tsx
 msgid "Hide your own camera?"
 msgstr "Схаваць уласную камеру?"
@@ -20291,6 +20435,11 @@ msgstr "Ілінойс"
 msgid "Image"
 msgstr "Выява"
 
+#. Tab label for image or animated GIF nameplate style.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Image / GIF"
+msgstr ""
+
 #. Success toast confirming that an image was copied as a bitmap to the clipboard.
 #: src/features/ui/action_menu/items/MediaMenuData.tsx
 msgid "Image copied to clipboard"
@@ -20350,6 +20499,11 @@ msgstr "загрузка выявы"
 msgid "Image upload"
 msgstr "Загрузка выявы"
 
+#. Label for external image URL input in image nameplate mode.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Image URL (optional if uploading a file)"
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short label in the channel and chat memes picker header. Keep it concise.
 #: src/features/channel/components/pickers/memes/MemesPickerHeader.tsx
@@ -20404,10 +20558,22 @@ msgstr "Імпартаваць абраныя GIF"
 msgid "Import folder"
 msgstr "Імпартаваць папку"
 
+#. Admin button label to sync the full animated nameplate catalog from elwey.fr.
+#. Button label to import avatar decorations catalog from elwey.fr
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Import from Elwey"
+msgstr ""
+
 #. Short label in the channel and chat gif picker header. Keep it concise.
 #: src/features/channel/components/pickers/gif/GifPickerHeader.tsx
 msgid "Import GIFs"
 msgstr "Імпартаваць GIF"
+
+#. Button label to import avatar decorations from a catalog.json file
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Import JSON"
+msgstr ""
 
 #. Row title and button in Settings > Themes that adds themes and assets from a library file, also used as its settings search entry.
 #: src/features/theme_settings/utils/ThemeSettingsMessageDescriptors.ts
@@ -20451,6 +20617,16 @@ msgstr "Важна"
 #: src/features/auth/components/modals/AccountDeleteModal.tsx
 msgid "Important information"
 msgstr "Важная інфармацыя"
+
+#. Toast shown after replacing the avatar decoration catalog from a JSON file
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Imported {count} avatar decorations from JSON."
+msgstr ""
+
+#. Toast shown after importing avatar decorations from elwey.fr
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Imported {imported} avatar decorations ({updated} updated)."
+msgstr ""
 
 #. Toast after importing one or more CSS files into the theme library.
 #: src/features/theme_settings/components/YourThemesSection.tsx
@@ -20938,6 +21114,11 @@ msgstr "Няправільны аўдыяфайл"
 #: src/features/auth/components/pages/oauth_authorize_page/OAuthErrorState.tsx
 msgid "Invalid authorization request"
 msgstr "Няправільны запыт на аўтарызацыю"
+
+#. Error toast shown when uploading an invalid avatar decorations catalog JSON file
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Invalid avatar decorations catalog JSON."
+msgstr ""
 
 #. OAuth authorize page error shown when the permissions query parameter is not a valid integer.
 #: src/features/auth/components/pages/oauth_authorize_page/state/useAuthorizeFlow.ts
@@ -22612,6 +22793,11 @@ msgctxt "operators-wall-status"
 msgid "Live"
 msgstr "У эфіры"
 
+#. Label above the live nameplate preview row in the custom nameplate modal.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Live member list preview"
+msgstr ""
+
 #. Label with a green dot at the top of the card that appears above the channel list while a stage in this community is live.
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "Live now"
@@ -23507,6 +23693,16 @@ msgstr "Удзельнік выгнаны"
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "Member list"
 msgstr "Спіс удзельнікаў"
+
+#. Section title for choosing a member list nameplate style in user profile settings.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Member list nameplate"
+msgstr ""
+
+#. Label above the live member list preview inside profile settings.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Member list preview"
+msgstr ""
 
 #. Short label in the channel and chat member list unavailable fallback. Keep it concise.
 #: src/features/channel/components/shared/MemberListUnavailableFallback.tsx
@@ -24994,6 +25190,7 @@ msgstr "імя"
 #. Form label for the editable webhook display name.
 #. Form label for the name that messages from a followed announcement channel are posted under.
 #. Label for the instance name field in the setup wizard.
+#. Label for the nameplate display name input.
 #. Review row label for the instance name.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short label in the branding section. Keep it concise.
@@ -25006,6 +25203,7 @@ msgstr "імя"
 #: src/features/expressions/components/modals/meme_form/MemeFormFields.tsx
 #: src/features/expressions/components/modals/sticker_form/StickerFormFields.tsx
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/BrandingSection.tsx
+#: src/features/nameplates/components/CustomNameplateModal.tsx
 #: src/features/theme_settings/components/ThemeDetailsModal.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 #: src/features/webhook/components/FollowedChannelListItem.tsx
@@ -25069,6 +25267,16 @@ msgstr "Форма назвы ключа доступу"
 #: src/features/app/components/setup/SetupNameStep.tsx
 msgid "Name your instance"
 msgstr "Дайце назву свайму экзэмпляру"
+
+#. Settings search entry label for member list nameplates.
+#: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
+msgid "Nameplate"
+msgstr ""
+
+#. Aria label for the per-guild nameplate mode radio group.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Nameplate mode selection"
+msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/NotificationsSections.ts
@@ -25368,6 +25576,11 @@ msgstr "Новыя налады"
 msgid "New settings stay here for 30 days."
 msgstr "Новыя налады застаюцца тут 30 дзён."
 
+#. Admin button label to create a new custom nameplate style.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "New style"
+msgstr ""
+
 #. Title of the pane used to start a new thread.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
 msgid "New thread"
@@ -25530,6 +25743,10 @@ msgstr "Няма аўтарызаваных праграм"
 msgid "No autocomplete suggestion"
 msgstr "Няма падказкі аўтадапаўнення"
 
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "No avatar decorations imported yet. Import the Elwey catalog or upload a catalog.json file."
+msgstr ""
+
 #. Empty-state text in the background image gallery modal.
 #: src/features/theme/components/modals/BackgroundImageGalleryModal.tsx
 msgid "No background"
@@ -25637,6 +25854,10 @@ msgstr "Няма ўласных спалучэнняў клавіш, якія а
 #: src/features/user/components/modals/tabs/keybinds_tab/CustomKeybindsList.tsx
 msgid "No custom keybinds yet."
 msgstr "Пакуль няма ўласных спалучэнняў клавіш."
+
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "No decoration"
+msgstr ""
 
 #. Empty-state text in the Explore community card.
 #. Empty-state text shown in the Explore community preview modal when a community has no description.
@@ -26182,6 +26403,7 @@ msgid "Non-convert"
 msgstr "Non-convert"
 
 #. Activity log value naming the lowest member verification level of a community, where no verification is required.
+#. Card label to clear the active nameplate.
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #. Member verification level option in the community moderation settings tab. Short standalone label for the lowest level (no verification).
 #. SMTP encryption option that never encrypts the connection.
@@ -26190,6 +26412,7 @@ msgstr "Non-convert"
 #: src/features/channel/components/channel_header_components/developer_tools/DeveloperToolsShared.ts
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogSharedMessages.ts
+#: src/features/nameplates/components/NameplatePickerSection.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 #: src/features/voice/components/AudioSourcePickerLinux.tsx
 msgid "None"
@@ -26776,7 +26999,11 @@ msgid "online"
 msgstr "у сетцы"
 
 #. Generic presence-status label indicating the user is connected and available.
+#. Short status subtitle shown inside the nameplate live preview.
+#. Subtitle shown under the display name in the member list preview.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+#: src/features/nameplates/components/NameplatePickerSection.tsx
 msgid "Online"
 msgstr "У сетцы"
 
@@ -28622,6 +28849,11 @@ msgstr "Фота"
 #: src/features/theme_settings/components/QuickCssShortcutsModal.tsx
 msgid "Pick a child element while picking"
 msgstr "Выбраць даччыны элемент падчас выбару"
+
+#. Description for picking a community-specific nameplate.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Pick a dedicated nameplate style for this community"
+msgstr ""
 
 #. Text in the dialog where you pick who gets one of your Operator Passes. Only friends can get a pass. They means the friend you pick. Take it back means canceling your offer. It moves means the pass moves to their account. Never word it as a present.
 #: src/features/premium/components/operator_pass/OperatorPassPassItOnModal.tsx
@@ -30731,6 +30963,11 @@ msgstr "Прыбраць усе"
 msgid "Remove all {emojiNameWithColons} reactions from this message?"
 msgstr "Прыбраць усе рэакцыі {emojiNameWithColons} з гэтага паведамлення?"
 
+#. Confirmation modal body when clearing the avatar decorations catalog
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Remove all avatar decorations from this instance catalog?"
+msgstr ""
+
 #. Destructive message context menu item for moderators that clears every reaction on a message.
 #. Title of the confirmation alert shown when clearing every reaction on a message.
 #: src/features/channel/components/MessageActionMenu.tsx
@@ -32565,6 +32802,11 @@ msgstr "Захаваць значок"
 msgid "Save some media from messages to get started!"
 msgstr "Каб пачаць, захавайце медыя з паведамленняў!"
 
+#. Primary button label to save changes to a custom nameplate style.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Save style"
+msgstr ""
+
 #. Row in the quick CSS editor shortcuts dialog.
 #: src/features/theme_settings/components/QuickCssShortcutsModal.tsx
 msgid "Save the theme or apply changes"
@@ -32906,6 +33148,11 @@ msgstr "Шукаць уліковыя запісы"
 msgid "Search advanced settings"
 msgstr "Пошук у пашыраных наладах"
 
+#. Search field for the avatar decoration catalog
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Search avatar decorations"
+msgstr ""
+
 #. Button or menu action label in the guild bans tab. Keep it concise. Keep the tone plain and specific.
 #: src/features/guild/components/modals/guild_tabs/GuildBansTab.tsx
 msgid "Search bans"
@@ -33049,6 +33296,11 @@ msgstr "Шукаць удзельнікаў або ролі"
 #: src/features/input/state/input_keybind/shared.ts
 msgid "Search messages"
 msgstr "Пошук паведамленняў"
+
+#. Placeholder for filtering the nameplate gallery.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Search nameplates..."
+msgstr ""
 
 #. Placeholder text in the search input of the Online tab in the DM friends view.
 #: src/features/channel/components/direct_message/DMFriendsView.tsx
@@ -35030,6 +35282,10 @@ msgstr "Паказваць папярэдні прагляд паведамле�
 msgid "Show messages that contain:"
 msgstr "Паказаць паведамленні, якія змяшчаюць:"
 
+#: src/features/avatar_decorations/AvatarDecorationPicker.tsx
+msgid "Show more"
+msgstr ""
+
 #. Button label in the sounds section for revealing less common sound effects.
 #: src/features/user/components/modals/tabs/notifications_tab/NotificationsTabSounds.tsx
 msgid "Show more sound effects"
@@ -35241,6 +35497,11 @@ msgstr "Паказваць колькасць непрачытаных асаб�
 #: src/features/user/components/modals/tabs/appearance_tab/ChannelListTab.tsx
 msgid "Show unread indicator on muted channels"
 msgstr "Паказваць індыкатар непрачытаных на заглушаных каналах"
+
+#. Description for inheriting the global profile nameplate in a community.
+#: src/features/nameplates/components/NameplatePickerSection.tsx
+msgid "Show your global nameplate in this community"
+msgstr ""
 
 #. Label in the avatar uploader.
 #: src/features/user/components/modals/tabs/my_profile_tab/AvatarUploader.tsx
@@ -36754,6 +37015,11 @@ msgstr "STARTTLS, звычайна порт 587"
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
 msgid "Startup"
 msgstr "Запуск"
+
+#. Label for optional static fallback image shown when reduced motion is enabled.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Static fallback image URL (optional)"
+msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AppearanceIndex.ts
@@ -42326,6 +42592,11 @@ msgstr "Загрузіць новы"
 msgid "Upload new emoji and stickers, and manage your own creations."
 msgstr "Загружаць новыя эмодзі і стыкеры і кіраваць уласнымі."
 
+#. Button label to pick a local image or animated GIF file for a custom nameplate.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Upload PNG / GIF / WebP"
+msgstr ""
+
 #. Description for the screen-share preview toggle in the informational modal.
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
 msgid "Upload preview frames for screen shares."
@@ -43342,6 +43613,11 @@ msgstr "загрузка відэа"
 #: src/features/search/components/search/HasFilterSheet.tsx
 msgid "Video upload"
 msgstr "Загрузка відэа"
+
+#. Tab label for WebM/MP4 animated video nameplate style.
+#: src/features/nameplates/components/CustomNameplateModal.tsx
+msgid "Video WebM"
+msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short label in the channel and chat memes picker header. Keep it concise.

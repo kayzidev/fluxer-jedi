@@ -26,3 +26,11 @@ export const AvatarDecorationCatalog = z.object({
 	items: z.array(AvatarDecorationEntry.extend({image_url: z.string(), animated_url: z.string().nullable()})),
 });
 export type AvatarDecorationCatalog = z.infer<typeof AvatarDecorationCatalog>;
+
+export const ImportAvatarDecorationsResponse = z.object({
+	imported: z.number().int().min(0),
+	updated: z.number().int().min(0),
+	total: z.number().int().min(0),
+	catalog: AvatarDecorationCatalog,
+});
+export type ImportAvatarDecorationsResponse = z.infer<typeof ImportAvatarDecorationsResponse>;
