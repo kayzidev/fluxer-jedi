@@ -20,6 +20,10 @@ on:
           - both
           - linux
           - windows
+      publish_release:
+        description: "Publier une GitHub Release (liens du README) avec les installeurs"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,6 +34,7 @@ concurrency:
 
 env:
   BUILD_CHANNEL: stable
+  ELECTRON_ARCH: x64
   NODE_ENV: production
   FLUXER_OFFLINE: "1"
   FLUXER_ALLOW_STOCK_ELECTRON: "1"
@@ -86,26 +91,70 @@ jobs:
         shell: bash
         run: pnpm install --frozen-lockfile --filter 'fluxer_desktop...' --filter 'fluxer_app...'
 
-      - name: Build + package (dossier décompressé)
+      - name: "Build + package Linux (AppImage, rpm, tar.gz)"
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get install -y rpm binutils ruby
+          sudo gem install --no-document fpm
+          export USE_SYSTEM_FPM=true
+          pnpm --filter fluxer_desktop build
+          pnpm --filter fluxer_desktop exec electron-builder --config electron-builder.config.cjs --linux --x64
+
+      - name: "Build + package Windows (dossier décompressé)"
+        if: runner.os == 'Windows'
         shell: bash
         run: pnpm --filter fluxer_desktop package:dir
 
-      - name: Archive
+      - name: Installeur Windows (Velopack)
+        if: runner.os == 'Windows'
         shell: bash
         run: |
-          cd fluxer_desktop/dist-electron
-          dir="$(ls -d *-unpacked | head -n1)"
-          name="fluxer-jedi-desktop-${BUILD_VERSION}-${{ matrix.key }}-x64"
+          dotnet tool install -g vpk
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          vpk pack --packId app.fluxer --packVersion "$BUILD_VERSION" --packDir fluxer_desktop/dist-electron/win-unpacked --mainExe Fluxer.exe --packTitle "Fluxer Jedi" --outputDir velopack-out
+          ls velopack-out
+
+      - name: Nommer les artefacts
+        shell: bash
+        run: |
+          mkdir -p out
           if [ "${{ matrix.key }}" = windows ]; then
-            7z a -tzip "../../${name}.zip" "./${dir}/*" >/dev/null
+            setup="$(ls velopack-out/*Setup.exe | head -n1)"
+            cp "$setup" out/Fluxer-Jedi-win-x64-Setup.exe
+            (cd fluxer_desktop/dist-electron/win-unpacked && 7z a -tzip "$GITHUB_WORKSPACE/out/Fluxer-Jedi-win-x64-Portable.zip" ./* >/dev/null)
           else
-            tar -czf "../../${name}.tar.gz" "${dir}"
+            cd fluxer_desktop/dist-electron
+            cp ./*.AppImage "$GITHUB_WORKSPACE/out/Fluxer-Jedi-linux-x64.AppImage"
+            cp ./*.rpm "$GITHUB_WORKSPACE/out/Fluxer-Jedi-linux-x64.rpm"
+            cp ./*.tar.gz "$GITHUB_WORKSPACE/out/Fluxer-Jedi-linux-x64.tar.gz"
           fi
+          ls -la "$GITHUB_WORKSPACE/out"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: fluxer-jedi-desktop-${{ matrix.key }}
-          path: |
-            fluxer-jedi-desktop-*.zip
-            fluxer-jedi-desktop-*.tar.gz
+          path: out/*
           retention-days: 14
+
+  release:
+    name: GitHub Release
+    needs: build
+    if: inputs.publish_release && inputs.platforms == 'both'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publier la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la out
+          tag="desktop-$(date -u +%Y%m%d-%H%M%S)"
+          gh release create "$tag" out/* --repo "$GITHUB_REPOSITORY" --latest \
+            --title "Client desktop $tag" \
+            --notes "Build du client desktop (commit ${GITHUB_SHA::7}). Windows : Setup.exe (installeur) ou Portable.zip. Linux : AppImage, rpm ou tar.gz."
