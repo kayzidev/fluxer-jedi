@@ -7,10 +7,17 @@ import Sound from '@app/features/ui/state/Sound';
 import {getEffectiveAudioState} from '@app/features/voice/engine/VoiceEffectiveAudioState';
 import {resolveAudioContextConstructor} from '@app/features/voice/engine/VoiceSharedAudioContext';
 import VoiceSettings from '@app/features/voice/state/VoiceSettings';
+import {SOUNDBOARD_MAX_BYTES, SOUNDBOARD_MAX_DURATION_MS} from '@fluxer/constants/src/SoundboardConstants';
 
 const logger = new Logger('SoundboardPlaybackEngine');
 const BUFFER_CACHE_LIMIT = 24;
+/** Decoded audio is uncompressed (a 20 s stereo clip is ~8 MB), so the cache is bounded by size, not just count. */
+const BUFFER_CACHE_MAX_BYTES = 64 * 1024 * 1024;
 const MAX_CONCURRENT_VOICES = 4;
+
+function decodedBytes(buffer: AudioBuffer): number {
+	return buffer.length * buffer.numberOfChannels * 4;
+}
 
 export interface SoundboardPlayParams {
 	hash: string;
@@ -42,15 +49,26 @@ class SoundboardPlaybackEngine {
 		}
 	}
 
+	private cachedBytes(): number {
+		let total = 0;
+		for (const buffer of this.bufferCache.values()) total += decodedBytes(buffer);
+		return total;
+	}
+
 	private async fetchAndDecode(ctx: AudioContext, url: string, hash: string): Promise<AudioBuffer | null> {
 		const cached = this.bufferCache.get(hash);
 		if (cached) return cached;
 		try {
 			const response = await fetch(wrapDesktopLocalResourceURL(url), {cache: 'force-cache'});
 			if (!response.ok) return null;
+			const declaredBytes = Number(response.headers.get('content-length'));
+			if (Number.isFinite(declaredBytes) && declaredBytes > SOUNDBOARD_MAX_BYTES) return null;
 			const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+			if (buffer.duration * 1000 > SOUNDBOARD_MAX_DURATION_MS + 500) return null;
+			const bufferBytes = decodedBytes(buffer);
+			if (bufferBytes > BUFFER_CACHE_MAX_BYTES) return buffer;
 			this.bufferCache.set(hash, buffer);
-			while (this.bufferCache.size > BUFFER_CACHE_LIMIT) {
+			while (this.bufferCache.size > BUFFER_CACHE_LIMIT || this.cachedBytes() > BUFFER_CACHE_MAX_BYTES) {
 				const oldest = this.bufferCache.keys().next().value;
 				if (oldest === undefined) break;
 				this.bufferCache.delete(oldest);

@@ -8,7 +8,7 @@ import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import type {IMediaService} from '@app/api/infrastructure/IMediaService';
 import type {IStorageService} from '@app/api/infrastructure/IStorageService';
 import {Logger} from '@app/api/Logger';
-import {validateSoundboardAudio} from '@app/api/soundboard/SoundboardAudio';
+import {validateSoundboardAudio, withSoundboardUploadSlot} from '@app/api/soundboard/SoundboardAudio';
 import {createSoundboardSoundID, type SoundboardSoundID} from '@app/api/soundboard/SoundboardIds';
 import {GuildSoundboardSound} from '@app/api/soundboard/SoundboardModel';
 import type {SoundboardRepository} from '@app/api/soundboard/SoundboardRepository';
@@ -86,13 +86,13 @@ export class SoundboardService {
 				`A guild can have at most ${SOUNDBOARD_MAX_SOUNDS_PER_GUILD} soundboard sounds.`,
 			);
 		}
-		const audio = await validateSoundboardAudio(this.mediaService, params.audio);
+		const audio = await withSoundboardUploadSlot(() => validateSoundboardAudio(this.mediaService, params.audio));
 		const key = soundboardStorageKey(guildId, audio.hash, audio.extension);
 		try {
 			await this.storageService.uploadObject({
 				bucket: Config.s3.buckets.cdn,
 				key,
-				body: new Uint8Array(audio.bytes),
+				body: new Uint8Array(audio.bytes.buffer, audio.bytes.byteOffset, audio.bytes.byteLength),
 				contentType: audio.contentType,
 			});
 		} catch (error) {

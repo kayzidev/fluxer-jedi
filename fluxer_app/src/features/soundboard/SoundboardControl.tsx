@@ -21,7 +21,7 @@ import Users from '@app/features/user/state/Users';
 import styles from '@app/features/voice/components/VoiceControlBar.module.css';
 import {getEffectiveAudioState} from '@app/features/voice/engine/VoiceEffectiveAudioState';
 import {Permissions} from '@fluxer/constants/src/ChannelConstants';
-import {SOUNDBOARD_EXTENSIONS} from '@fluxer/constants/src/SoundboardConstants';
+import {SOUNDBOARD_EXTENSIONS, SOUNDBOARD_MAX_BYTES} from '@fluxer/constants/src/SoundboardConstants';
 import type {SoundboardSoundResponse} from '@fluxer/schema/src/domains/guild/SoundboardSchemas';
 import {useLingui} from '@lingui/react/macro';
 import {MusicNotesIcon} from '@phosphor-icons/react';
@@ -70,6 +70,10 @@ function SoundboardMenu({guildId, channelId, locale, sounds, onClose}: Soundboar
 	const upload = async () => {
 		const [file] = await openFilePicker({accept: ACCEPT});
 		if (!file) return;
+		if (file.size > SOUNDBOARD_MAX_BYTES) {
+			toast('error', t('fileTooLarge'));
+			return;
+		}
 		try {
 			await createGuildSoundboardSound(guildId, {
 				name: sanitizeName(file.name),

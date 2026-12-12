@@ -22,6 +22,7 @@ import Users from '@app/features/user/state/Users';
 import {Permissions} from '@fluxer/constants/src/ChannelConstants';
 import {
 	SOUNDBOARD_EXTENSIONS,
+	SOUNDBOARD_MAX_BYTES,
 	SOUNDBOARD_MAX_SOUNDS_PER_GUILD,
 	SOUNDBOARD_NAME_MAX_LENGTH,
 	SOUNDBOARD_VOLUME_DEFAULT_PERCENT,
@@ -203,6 +204,13 @@ const GuildSoundboardTab = observer(function GuildSoundboardTab({guildId}: {guil
 	const pickFile = useCallback(async () => {
 		const [picked] = await openFilePicker({accept: ACCEPT});
 		if (!picked) return;
+		if (picked.size > SOUNDBOARD_MAX_BYTES) {
+			ToastCommands.createToast({
+				type: 'error',
+				children: <span data-flx="soundboard.guild-soundboard-tab.pick-file.too-large">{t('fileTooLarge')}</span>,
+			});
+			return;
+		}
 		setFile(picked);
 		setName((current) => current || defaultNameFromFile(picked.name));
 	}, []);

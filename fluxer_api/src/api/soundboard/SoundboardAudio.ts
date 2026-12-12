@@ -9,6 +9,7 @@ import {
 import {
 	SOUNDBOARD_EXT_TO_MIME,
 	SOUNDBOARD_MAX_BYTES,
+	SOUNDBOARD_MAX_CONCURRENT_UPLOADS,
 	SOUNDBOARD_MAX_DURATION_MS,
 	SOUNDBOARD_MIN_DURATION_MS,
 	type SoundboardExtension,
@@ -23,6 +24,31 @@ export interface ValidatedSoundboardAudio {
 	durationMs: number;
 	hash: string;
 }
+
+const waiters: Array<() => void> = [];
+let activeUploads = 0;
+
+/**
+ * Soundboard uploads arrive as base64 JSON, so one 100 MB clip briefly costs several hundred MB of memory
+ * (base64 string, decoded buffer, copy sent to the media service). Cap how many run at the same time.
+ */
+export async function withSoundboardUploadSlot<T>(task: () => Promise<T>): Promise<T> {
+	if (activeUploads >= SOUNDBOARD_MAX_CONCURRENT_UPLOADS) {
+		await new Promise<void>((resolve) => waiters.push(resolve));
+	} else {
+		activeUploads += 1;
+	}
+	try {
+		return await task();
+	} finally {
+		const next = waiters.shift();
+		if (next) next();
+		else activeUploads -= 1;
+	}
+}
+
+/** Largest request body accepted by the create route: base64 of the biggest clip plus the JSON envelope. */
+export const SOUNDBOARD_CREATE_BODY_LIMIT_BYTES = 4 * Math.ceil(SOUNDBOARD_MAX_BYTES / 3) + 1024 * 1024;
 
 const BASE64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
 
@@ -43,7 +69,7 @@ export async function validateSoundboardAudio(
 		throw InputValidationError.create('audio', 'Audio must not be empty.');
 	}
 	if (bytes.length > SOUNDBOARD_MAX_BYTES) {
-		throw InputValidationError.create('audio', `Audio must be at most ${SOUNDBOARD_MAX_BYTES} bytes.`);
+		throw InputValidationError.create('audio', `Audio must be at most ${SOUNDBOARD_MAX_BYTES / (1024 * 1024)} MB.`);
 	}
 	const metadata = await mediaService.getMetadata({type: 'base64', base64, version: 2, nsfw: 'allow'});
 	if (!metadata) {
@@ -66,7 +92,7 @@ export async function validateSoundboardAudio(
 	if (durationMs > SOUNDBOARD_MAX_DURATION_MS || durationMs < SOUNDBOARD_MIN_DURATION_MS) {
 		throw InputValidationError.create(
 			'audio',
-			`Audio duration must be between ${SOUNDBOARD_MIN_DURATION_MS} and ${SOUNDBOARD_MAX_DURATION_MS} ms.`,
+			`Audio duration must be between ${SOUNDBOARD_MIN_DURATION_MS / 1000} and ${SOUNDBOARD_MAX_DURATION_MS / 1000} seconds.`,
 		);
 	}
 	const hash = crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 32);
