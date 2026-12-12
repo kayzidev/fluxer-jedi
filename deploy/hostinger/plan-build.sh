@@ -117,9 +117,16 @@ classify_files() {
 			;;
 
 		# Changes that require a full monolith rebuild (native deps, base runtime, Cargo lock/workspace, dist scripts)
-		packaging/monolith/*|packaging/runtime-packages|tools/dist/*|fluxer_media_proxy/*|Cargo.toml|Cargo.lock|rust-toolchain.toml|.dockerignore)
+		packaging/monolith/*|packaging/runtime-packages|tools/dist/*|fluxer_media_proxy/*|rust-toolchain.toml|.dockerignore)
 			CLASS_REQUIRES_FULL=1
 			CLASS_FULL_TRIGGER="${CLASS_FULL_TRIGGER:-$path}"
+			;;
+
+		# Rust workspace manifest/lock: only the Rust consumers (unified server + app WASM crates) are rebuilt.
+		# Native system libraries live in packaging/monolith + fluxer_media_proxy/tools (full rebuild above).
+		Cargo.toml|Cargo.lock)
+			parts[server]=1
+			parts[app]=1
 			;;
 
 		# Incremental patchable components

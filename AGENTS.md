@@ -85,8 +85,8 @@ Le pipeline évite les recompilations monolithiques inutiles :
 
 1. **Planification automatique (`deploy/hostinger/plan-build.sh`)** :
    - **`skip`** : aucun fichier impactant l'image Docker n'a changé (`AGENTS.md`, `README.md`, `fluxer_docs/**`, `deploy/**`, `.github/**`, etc.) → aucun build ni redéploiement.
-   - **`patched`** : seuls des composants incrémentaux ont changé depuis `base-<arch>` (`fluxerd`, `gateway`, `api`, `app`, `server`, `share`) → reconstruit uniquement ces composants via `--target patched --build-arg BASE=ghcr.io/kayzidev/fluxer-jedi:base-<arch> --build-arg ONLY=...` en réutilisant le cache `toolchain`.
-   - **`full`** : premier build, ou changement de `fluxer_media_proxy/**`, `Cargo.toml`/`Cargo.lock`, `packaging/monolith/**`, `packaging/runtime-packages`, `tools/dist/**` (ou `workflow_dispatch` avec `build_mode=full`) → construit l'image complète et rafraîchit `base-<arch>`.
+   - **`patched`** : seuls des composants (un changement de `Cargo.toml`/`Cargo.lock` reconstruit `server` + `app`) incrémentaux ont changé depuis `base-<arch>` (`fluxerd`, `gateway`, `api`, `app`, `server`, `share`) → reconstruit uniquement ces composants via `--target patched --build-arg BASE=ghcr.io/kayzidev/fluxer-jedi:base-<arch> --build-arg ONLY=...` en réutilisant le cache `toolchain`.
+   - **`full`** : premier build, ou changement de `fluxer_media_proxy/**`, `rust-toolchain.toml`, `packaging/monolith/**`, `packaging/runtime-packages`, `tools/dist/**` (ou `workflow_dispatch` avec `build_mode=full`) → construit l'image complète et rafraîchit `base-<arch>`.
 2. **Cache BuildKit dans GHCR** :
    - `buildcache-native-<arch>` met en cache `toolchain` (OpenSSL, Erlang/OTP, Rust, Node, Go, Gleam) et `native` (FFmpeg, libheif, libvips, etc.).
    - `buildcache-runtime-<arch>` met en cache les couches `runtime` (Debian + PostgreSQL 17).

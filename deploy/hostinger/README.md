@@ -11,7 +11,7 @@ build minimale :
   de base `ghcr.io/kayzidev/fluxer-jedi:base-<arch>` (`fluxerd`, `gateway`,
   `api`, `app`, `server`, `share`), seuls ces composants sont recompilés par-dessus
   `base-<arch>` en réutilisant le cache `toolchain` dans GHCR.
-- **`full`** : lors du premier build ou lorsque les dépendances natives / Cargo /
+- **`full`** : lors du premier build ou lorsque les dépendances natives (hors `Cargo.toml`/`Cargo.lock`, qui ne reconstruisent que `server` + `app`) /
   `packaging/monolith/` / `tools/dist/` changent, l'image complète est construite
   avec les caches BuildKit GHCR (`buildcache-native-<arch>` pour OpenSSL, OTP,
   Rust, Node, Go, Gleam, FFmpeg et libheif ; `buildcache-runtime-<arch>` pour la
