@@ -1,0 +1,143 @@
+{
+  "_comment": "Inventaire des fonctionnalités propres au fork. Vérifié par tools/upstream-sync/check-fork-features.mjs après chaque fusion upstream. Toute nouvelle feature du fork DOIT être ajoutée ici.",
+  "features": {
+    "discord-claim": {
+      "description": "Revendication de compte/messages Discord (OAuth + webhooks importés)",
+      "owned": [
+        "fluxer_api/src/api/guild/controllers/DiscordClaimController.ts",
+        "fluxer_api/src/api/guild/services/DiscordClaimService.ts",
+        "fluxer_api/src/api/guild/services/DiscordClaimService.test.ts",
+        "fluxer_api/src/api/guild/repositories/DiscordClaimRepository.ts",
+        "fluxer_api/src/api/database/types/DiscordClaimTypes.ts",
+        "packages/schema/src/domains/guild/DiscordClaimSchemas.ts",
+        "fluxer_api/src/api/webhook/tests/WebhookImport.test.ts",
+        "fluxer_app/src/features/guild/components/modals/DiscordClaimModal.tsx",
+        "fluxer_app/src/features/guild/components/modals/DiscordClaimModal.module.css",
+        "fluxer_app/src/features/guild/state/DiscordClaimState.ts",
+        "fluxer_app/src/features/app/components/layout/app_layout/nagbars/DiscordClaimNagbar.tsx"
+      ],
+      "hooks": [
+        {
+          "file": "fluxer_api/src/api/guild/controllers/index.ts",
+          "pattern": "DiscordClaimController\\(app\\)"
+        },
+        {
+          "file": "fluxer_api/src/api/Tables.ts",
+          "pattern": "DiscordClaims\\s*=\\s*defineTable"
+        },
+        {
+          "file": "fluxer_app/src/features/app/components/layout/app_layout/NagbarContainer.tsx",
+          "pattern": "DiscordClaimNagbar"
+        }
+      ]
+    },
+    "discord-migrator": {
+      "description": "Outil CLI d'import Discord (+ API d'import historique)",
+      "owned": [
+        "tools/discord-migrator"
+      ],
+      "hooks": [
+        {
+          "file": "fluxer_api/src/api/webhook/WebhookService.ts",
+          "pattern": "(?i)import"
+        }
+      ]
+    },
+    "nameplates": {
+      "description": "Plaques de nom (catalogue instance, picker, couche membre)",
+      "owned": [
+        "fluxer_app/src/features/nameplates",
+        "fluxer_api/src/api/instance/nameplates",
+        "packages/constants/src/NameplateConstants.ts",
+        "packages/schema/src/domains/instance/NameplateSchemas.ts",
+        "packages/schema/src/domains/instance/NameplateSchemas.test.ts"
+      ],
+      "hooks": [
+        {
+          "file": "fluxer_api/src/api/app/ControllerRegistry.ts",
+          "pattern": "NameplateController\\(routes\\)"
+        },
+        {
+          "file": "fluxer_app/src/features/channel/components/MemberListItem.tsx",
+          "pattern": "NameplateLayer"
+        },
+        {
+          "file": "fluxer_app/src/features/user/components/modals/tabs/MyProfileTab.tsx",
+          "pattern": "NameplatePickerSection"
+        }
+      ]
+    },
+    "avatar-decorations": {
+      "description": "Décorations d'avatar hébergées (catalogue, picker, overlay)",
+      "owned": [
+        "fluxer_app/src/features/avatar_decorations",
+        "fluxer_api/src/api/instance/AvatarDecorationCatalog.ts",
+        "fluxer_api/src/api/instance/AvatarDecorationController.ts",
+        "packages/schema/src/domains/instance/AvatarDecorationSchemas.ts"
+      ],
+      "hooks": [
+        {
+          "file": "fluxer_api/src/api/app/ControllerRegistry.ts",
+          "pattern": "AvatarDecorationController\\(routes\\)"
+        },
+        {
+          "file": "fluxer_app/src/features/ui/components/BaseAvatar.tsx",
+          "pattern": "AvatarDecorationOverlay"
+        },
+        {
+          "file": "fluxer_app/src/features/user/components/modals/tabs/MyProfileTab.tsx",
+          "pattern": "AvatarDecorationPicker"
+        }
+      ]
+    },
+    "rich-presence": {
+      "description": "Rich presence Spotify/Twitch/Steam via connexions liées",
+      "owned": [
+        "fluxer_api/src/api/connection/RichPresenceService.ts",
+        "fluxer_api/src/api/connection/OAuthTokenCrypto.ts",
+        "fluxer_api/src/api/connection/tests/RichPresenceService.test.ts",
+        "fluxer_api/src/api/connection/tests/OAuthTokenCrypto.test.ts",
+        "fluxer_api/src/api/worker/tasks/SyncRichPresence.ts",
+        "fluxer_app/src/features/presence/types/PresenceActivity.ts",
+        "fluxer_app/src/features/user/components/profile/RichPresenceCard.tsx",
+        "fluxer_app/src/features/user/components/profile/RichPresenceSection.tsx",
+        "fluxer_app/src/features/user/components/profile/RichPresenceCard.module.css",
+        "fluxer_app/src/features/channel/components/CompactMemberActivity.tsx",
+        "fluxer_app/src/features/channel/components/CompactMemberActivity.module.css"
+      ],
+      "hooks": [
+        {
+          "file": "fluxer_api/src/api/worker/WorkerTaskRegistry.ts",
+          "pattern": "syncRichPresence"
+        },
+        {
+          "file": "fluxer_api/src/api/worker/WorkerMain.ts",
+          "pattern": "syncRichPresence"
+        },
+        {
+          "file": "fluxer_api/src/api/worker/WorkerLaneConfig.ts",
+          "pattern": "syncRichPresence"
+        }
+      ]
+    },
+    "admin-connection-presets": {
+      "description": "Presets OAuth 1 clic pour les connexions de profil (admin)",
+      "owned": [],
+      "hooks": [
+        {
+          "file": "fluxer_admin/src/templates/pages/instance_config/connections.rs",
+          "pattern": "(?i)preset"
+        }
+      ]
+    },
+    "hostinger-deploy": {
+      "description": "Déploiement prod VPS Hostinger (GHCR + SSH)",
+      "owned": [
+        "deploy/hostinger",
+        ".github/workflows/jedi-hostinger.yml",
+        "AGENTS.md"
+      ],
+      "hooks": []
+    }
+  }
+}
