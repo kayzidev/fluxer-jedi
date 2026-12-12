@@ -56,7 +56,9 @@ jobs:
       # Windows : sans ça git convertit en CRLF et les garde-fous de GenerateThemeVariables (qui cherchent des \n) échouent.
       - name: Fins de ligne LF
         shell: bash
-        run: git config --global core.autocrlf false
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
 
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
