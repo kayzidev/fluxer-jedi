@@ -101,15 +101,26 @@ export class DiscordClaimService {
 		data: DiscordClaimImportRequest;
 	}): Promise<DiscordClaimImportResponse> {
 		const {userId, guildId, data} = params;
-		const {checkPermission} = await this.deps.guildService.getGuildAuthenticated({userId, guildId});
+		const {checkPermission, canManageRoles} = await this.deps.guildService.getGuildAuthenticated({userId, guildId});
 		await checkPermission(Permissions.MANAGE_GUILD);
 
 		const guildRoles = await this.deps.guildService.roles.listRoles({userId, guildId});
 		const validRoleIds = new Set(guildRoles.filter((role) => role.id !== guildId.toString()).map((role) => role.id));
 
+		// Only keep roles the importer could hand out themselves (owner, or MANAGE_ROLES and strictly below
+		// their highest role), so MANAGE_GUILD alone cannot stage a role escalation through the claim flow.
+		const assignableRoleIds = new Set<string>();
+		const requestedRoleIds = new Set(data.entries.flatMap((entry) => entry.role_ids));
+		for (const roleId of requestedRoleIds) {
+			if (!validRoleIds.has(roleId)) continue;
+			if (await canManageRoles(userId, createRoleID(BigInt(roleId)))) {
+				assignableRoleIds.add(roleId);
+			}
+		}
+
 		let importedMessages = 0;
 		for (const entry of data.entries) {
-			const filteredRoleIds = entry.role_ids.filter((roleId) => validRoleIds.has(roleId));
+			const filteredRoleIds = entry.role_ids.filter((roleId) => assignableRoleIds.has(roleId));
 			const messages = entry.messages.map((ref) => ({
 				channelId: ref.channel_id,
 				messageId: ref.message_id,
@@ -121,6 +132,7 @@ export class DiscordClaimService {
 				displayName: entry.display_name ?? null,
 				nick: entry.nick ?? null,
 				roleIds: filteredRoleIds,
+				rolesImportedByUserId: userId,
 				joinedAt: entry.joined_at ?? null,
 				avatarUrl: entry.avatar_url ?? null,
 				avatarData: entry.avatar_data ?? null,
@@ -275,20 +287,33 @@ export class DiscordClaimService {
 		}
 
 		const ownerId = createUserID(BigInt(guildData.owner_id));
+		const claimAuditReason = `Discord account claim (${claim.username} / ${claim.discord_user_id})`;
 		const restoredRoles: Array<string> = [];
-		if (options.restore_roles) {
+		const rolesImportedByUserId = claim.roles_imported_by_user_id;
+		if (options.restore_roles && rolesImportedByUserId === null && parseClaimRoleIds(claim.role_ids_json).length > 0) {
+			Logger.warn(
+				{guildId: guildId.toString(), userId: userId.toString(), discordUserId: claim.discord_user_id},
+				'Skipping Discord claim role restore: entry has no recorded importer, re-run the claim import',
+			);
+		}
+		if (options.restore_roles && rolesImportedByUserId !== null) {
 			const guildRoles = await this.deps.guildService.roles.listRoles({userId, guildId});
 			const validRoleIds = new Set(guildRoles.filter((role) => role.id !== guildId.toString()).map((role) => role.id));
 			const roleIds = parseClaimRoleIds(claim.role_ids_json).filter((roleId) => validRoleIds.has(roleId));
 			for (const roleId of roleIds) {
 				try {
-					await this.deps.guildService.members.systemAddMemberRole({
-						targetId: userId,
-						guildId,
-						roleId: createRoleID(BigInt(roleId)),
-						initiatorId: ownerId,
-						requestCache,
-					});
+					// Act as the member who imported the roles: the regular role assignment path re-checks that they
+					// still hold MANAGE_ROLES and outrank the role (or own the guild) at claim time.
+					await this.deps.guildService.members.addMemberRole(
+						{
+							userId: rolesImportedByUserId,
+							targetId: userId,
+							guildId,
+							roleId: createRoleID(BigInt(roleId)),
+							requestCache,
+						},
+						claimAuditReason,
+					);
 					restoredRoles.push(roleId);
 				} catch (error) {
 					Logger.warn(
@@ -310,7 +335,7 @@ export class DiscordClaimService {
 						data: {nick: claim.nick},
 						requestCache,
 					},
-					`Discord account claim (${claim.username} / ${claim.discord_user_id})`,
+					claimAuditReason,
 				);
 				restoredNick = true;
 			} catch (error) {

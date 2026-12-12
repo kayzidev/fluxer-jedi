@@ -5998,6 +5998,10 @@
 					"type": "text"
 				},
 				{
+					"name": "roles_imported_by_user_id",
+					"type": "bigint"
+				},
+				{
 					"name": "message_chunks",
 					"type": "int"
 				},
