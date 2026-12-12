@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/sizing"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/sizing"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
 )
 
 func TestGatewayEnv(t *testing.T) {

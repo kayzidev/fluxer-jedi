@@ -1,4 +1,4 @@
-module github.com/fluxerapp/fluxer/fluxer_native
+module github.com/kayzidev/fluxer-jedi/fluxer_native
 
 go 1.27.0
 

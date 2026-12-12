@@ -17,16 +17,16 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/adminapi"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/checks"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/deploy"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/engine"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/host"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/instance"
-	rt "github.com/fluxerapp/fluxer/fluxer_rexctl/internal/runtime"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/settings"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/stack"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/ui"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/adminapi"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/checks"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/deploy"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/engine"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/host"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/instance"
+	rt "github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/runtime"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/settings"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/stack"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/ui"
 )
 
 type GlobalFlags struct {

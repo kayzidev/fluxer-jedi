@@ -11,11 +11,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/adminapi"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/backup"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/engine"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/instance"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/ui"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/adminapi"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/backup"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/engine"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/instance"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/ui"
 )
 
 const (

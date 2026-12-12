@@ -18,9 +18,9 @@ import (
 	"github.com/compose-spec/compose-go/v2/template"
 	"go.yaml.in/yaml/v4"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/envfile"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/settings"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/stack"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/envfile"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/settings"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/stack"
 )
 
 var (

@@ -6,9 +6,9 @@ import (
 	"context"
 	"strings"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/notify"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/supervise"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/notify"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/supervise"
 )
 
 func unitStatus(h spec.Health, wasReady bool) string {

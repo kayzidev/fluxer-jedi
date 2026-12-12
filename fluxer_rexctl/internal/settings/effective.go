@@ -12,8 +12,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/host"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/stack"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/host"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/stack"
 )
 
 func Effective(set *stack.Set, chosen, secrets, adminImport map[string]string) (map[string]string, error) {

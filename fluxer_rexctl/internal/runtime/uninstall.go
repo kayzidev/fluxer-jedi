@@ -12,11 +12,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/engine"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/host"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/instance"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/proxyconf"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/ui"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/engine"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/host"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/instance"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/proxyconf"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/ui"
 )
 
 func exists(path string) bool {

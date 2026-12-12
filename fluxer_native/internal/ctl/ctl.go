@@ -17,10 +17,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/procstat"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/supervise"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/updates"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/procstat"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/supervise"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/updates"
 )
 
 func Listen(path string) (net.Listener, error) {

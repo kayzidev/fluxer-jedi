@@ -8,9 +8,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/sizing"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/updates"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/sizing"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/updates"
 )
 
 const (

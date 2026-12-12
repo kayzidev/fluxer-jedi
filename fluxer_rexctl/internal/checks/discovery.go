@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/native"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/settings"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/native"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/settings"
 )
 
 const (

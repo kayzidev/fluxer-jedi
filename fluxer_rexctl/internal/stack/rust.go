@@ -14,7 +14,7 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/envdiff"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/envdiff"
 )
 
 const (

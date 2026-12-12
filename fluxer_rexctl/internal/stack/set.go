@@ -16,7 +16,7 @@ import (
 	"sync"
 
 	"github.com/compose-spec/compose-go/v2/template"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/envfile"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/envfile"
 	"go.yaml.in/yaml/v4"
 )
 

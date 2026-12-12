@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/instance"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/ui"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/voice"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/instance"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/ui"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/voice"
 )
 
 func checkJoinEndpoint(domain, endpoint string) error {

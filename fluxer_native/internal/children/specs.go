@@ -17,13 +17,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/edge"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/envdiff"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/natsembed"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/pg"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/probe"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/seaweed"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/edge"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/envdiff"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/natsembed"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/pg"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/probe"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/seaweed"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
 )
 
 const serverBinary = "fluxer-server"

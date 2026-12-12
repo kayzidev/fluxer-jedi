@@ -9,7 +9,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/settings"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/settings"
 )
 
 const originVar = "FLUXER_PUBLIC_ORIGIN"

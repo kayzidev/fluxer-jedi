@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/adminapi"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/adminapi"
 )
 
 func init() {

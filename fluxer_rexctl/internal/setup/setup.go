@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/adminapi"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/envfile"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/secrets"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/adminapi"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/envfile"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/secrets"
 )
 
 const TokenKey = "FLUXER_SETUP_TOKEN"

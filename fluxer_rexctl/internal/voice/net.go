@@ -23,7 +23,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/settings"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/settings"
 )
 
 var cgnatRange = netip.MustParsePrefix("100.64.0.0/10")

@@ -13,7 +13,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/envfile"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/envfile"
 )
 
 var errAlreadyManaged = errors.New("instance: already managed by rexctl")

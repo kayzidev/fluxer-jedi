@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/config"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/config"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
 )
 
 func Fill(l spec.Layout, env spec.Env) error {

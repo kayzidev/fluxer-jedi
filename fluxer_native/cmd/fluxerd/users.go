@@ -15,9 +15,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/children"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/updates"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/children"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/updates"
 )
 
 const (

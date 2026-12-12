@@ -16,9 +16,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/config"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/edge"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/config"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/edge"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
 )
 
 const (

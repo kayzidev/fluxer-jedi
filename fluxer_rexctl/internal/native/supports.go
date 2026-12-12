@@ -5,7 +5,7 @@ package native
 import (
 	"strings"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/settings"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/settings"
 )
 
 var unsupportedVars = map[string]string{

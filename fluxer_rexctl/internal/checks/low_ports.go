@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/host"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/host"
 )
 
 func init() {

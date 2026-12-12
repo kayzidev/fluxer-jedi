@@ -1,4 +1,4 @@
-module github.com/fluxerapp/fluxer/fluxer_stage_relay
+module github.com/kayzidev/fluxer-jedi/fluxer_stage_relay
 
 go 1.27.0
 

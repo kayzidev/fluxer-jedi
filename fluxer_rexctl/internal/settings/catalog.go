@@ -6,7 +6,7 @@ import (
 	_ "embed"
 	"sync"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/stack"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/stack"
 )
 
 //go:generate sh -c "cd ../../../fluxer_native && GOTOOLCHAIN=local go run ./cmd/fluxerd print-env --catalog --json > ../fluxer_rexctl/internal/settings/catalog.json"
