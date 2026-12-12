@@ -38,6 +38,8 @@ env:
   NODE_ENV: production
   FLUXER_OFFLINE: "1"
   FLUXER_ALLOW_STOCK_ELECTRON: "1"
+  # Linux buildé sur ubuntu-24.04 : binaires qui demandent glibc >= 2.39 (Fedora 40+, Ubuntu 24.04+, Debian 13+, Arch)
+  FLUXER_ALLOW_NEWER_GLIBC: "1"
   FLUXER_LAUNCH_COMMAND: fluxer
   pnpm_config_pm_on_fail: ignore
 
@@ -54,7 +56,9 @@ jobs:
       # Windows : sans ça git convertit en CRLF et les garde-fous de GenerateThemeVariables (qui cherchent des \n) échouent.
       - name: Fins de ligne LF
         shell: bash
-        run: git config --global core.autocrlf false
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
 
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -64,6 +68,11 @@ jobs:
       - name: Version (CalVer YYYY.MDD.RUN)
         shell: bash
         run: echo "BUILD_VERSION=$(date -u +%Y.%-m%d).${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
+      - name: pnpm utilise bash pour les scripts (VAR=valeur cmd) sur Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: echo 'pnpm_config_script_shell=C:\Program Files\Git\bin\bash.exe' >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:

@@ -1111,6 +1111,13 @@ async function findLinuxGlibcCompatibilityViolations(elfFiles) {
 
 function throwLinuxGlibcCompatibilityError(violations, formatPath) {
 	if (violations.length === 0) return;
+	// Fork : builds de CI sur ubuntu-24.04 (glibc 2.39), distribués à un petit groupe sur des distros récentes.
+	if (process.env.FLUXER_ALLOW_NEWER_GLIBC === '1') {
+		console.warn(
+			`FLUXER_ALLOW_NEWER_GLIBC=1 : ${violations.length} ELF dépassent ${linuxGlibcBaseline.name} (distros récentes uniquement).`,
+		);
+		return;
+	}
 	const lines = [
 		`Linux package exceeds the supported ${linuxGlibcBaseline.name} ABI baseline.`,
 		'Build Linux artifacts on Ubuntu 22.04 and keep every shipped ELF at or below that glibc requirement.',
