@@ -5,6 +5,7 @@ import path from 'node:path';
 import {getDesktopWindowBehaviorSettings} from '@electron/common/DesktopConfig';
 import {DESKTOP_APP_NAME} from '@electron/common/DesktopIdentity';
 import {errorMessage} from '@electron/common/ErrorMessage';
+import {IS_OFFLINE_BUILD} from '@electron/common/OfflineBuild';
 import {configureUserDataPath} from '@electron/common/UserDataPath';
 import {isAccountEngineAvailable} from '@electron/main/AccountEngineHost';
 import {startAccountEngine, stopAccountEngine} from '@electron/main/AccountEngineIpc';
@@ -813,7 +814,7 @@ export async function startMainApp(
 export {readBootSession};
 
 export async function finishMainAppStartup(): Promise<void> {
-	if (process.env.FLUXER_OFFLINE !== '1' && !shouldDisableModuleUpdatesForLaunch()) {
+	if (IS_OFFLINE_BUILD || !shouldDisableModuleUpdatesForLaunch()) {
 		runStartupPhase('updater', () => registerUpdater(getMainWindow));
 	}
 	await new Promise<void>((resolve) => setImmediate(resolve));

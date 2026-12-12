@@ -4,7 +4,9 @@ name: Fluxer Jedi · Desktop (Linux + Windows)
 # Le client desktop embarque sa propre copie de l'app web : il faut donc le rebuilder
 # à chaque feature UI. Aucun secret, aucune release publique : les builds sont des artefacts
 # du run (téléchargeables par les gens ayant accès au repo). FLUXER_OFFLINE=1 coupe l'updater
-# upstream (pkgs.fluxer.com) qui écraserait sinon l'UI du fork par celle d'upstream.
+# upstream (pkgs.fluxer.com) et branche la mise à jour automatique sur les GitHub Releases de ce dépôt :
+# Windows (Velopack) lit releases.win.json + le .nupkg de la dernière release, Linux (AppImage) lit latest.json.
+# Chaque release a une version CalVer strictement croissante (YYYY.MDD.N° de run) = version de l'app.
 on:
   workflow_dispatch:
     inputs:
@@ -131,6 +133,8 @@ jobs:
           if [ "${{ matrix.key }}" = windows ]; then
             setup="$(ls velopack-out/*Setup.exe | head -n1)"
             cp "$setup" out/Fluxer-Jedi-win-x64-Setup.exe
+            # Feed Velopack : les fichiers doivent garder leur nom d'origine (releases.win.json les référence).
+            cp velopack-out/releases.win.json velopack-out/*-full.nupkg out/
             (cd fluxer_desktop/dist-electron/win-unpacked && 7z a -tzip "$GITHUB_WORKSPACE/out/Fluxer-Jedi-win-x64-Portable.zip" ./* >/dev/null)
           else
             cd fluxer_desktop/dist-electron
@@ -158,12 +162,31 @@ jobs:
         with:
           path: out
           merge-multiple: true
+      - name: Feed de mise à jour (latest.json)
+        run: |
+          nupkg="$(ls out/app.fluxer-*-full.nupkg | head -n1)"
+          version="$(basename "$nupkg" -full.nupkg)"; version="${version#app.fluxer-}"
+          test -f out/releases.win.json
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "TAG=desktop-$(date -u +%Y%m%d-%H%M%S)" >> "$GITHUB_ENV"
       - name: Publier la release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          tag="$TAG"
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag"
+          entry() { printf '"%s":{"url":"%s/%s","sha256":"%s"}' "$1" "$base" "$2" "$(sha256sum "out/$2" | cut -d' ' -f1)"; }
+          {
+            printf '{"version":"%s","pub_date":"%s","files":{' "$VERSION" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            entry setup Fluxer-Jedi-win-x64-Setup.exe; printf ','
+            entry zip Fluxer-Jedi-win-x64-Portable.zip; printf ','
+            entry appimage Fluxer-Jedi-linux-x64.AppImage; printf ','
+            entry rpm Fluxer-Jedi-linux-x64.rpm; printf ','
+            entry tar_gz Fluxer-Jedi-linux-x64.tar.gz
+            printf '}}\n'
+          } > out/latest.json
+          cat out/latest.json
           ls -la out
-          tag="desktop-$(date -u +%Y%m%d-%H%M%S)"
           gh release create "$tag" out/* --repo "$GITHUB_REPOSITORY" --latest \
             --title "Client desktop $tag" \
-            --notes "Build du client desktop (commit ${GITHUB_SHA::7}). Windows : Setup.exe (installeur) ou Portable.zip. Linux : AppImage, rpm ou tar.gz."
+            --notes "Build du client desktop $VERSION (commit ${GITHUB_SHA::7}). Windows : Setup.exe (installeur, mise à jour automatique) ou Portable.zip. Linux : AppImage (mise à jour automatique), rpm ou tar.gz. Les fichiers .nupkg, releases.win.json et latest.json sont le feed de mise à jour : ne pas les supprimer."

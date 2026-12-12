@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {BUILD_CHANNEL, type BuildChannel} from '@electron/common/BuildChannel';
+import {IS_OFFLINE_BUILD} from '@electron/common/OfflineBuild';
+import {JEDI_APPIMAGE_URL, JEDI_FEED_BASE_URL, JEDI_LATEST_INFO_URL} from '@electron/main/JediUpdateFeed';
 
 type DesktopDownloadArch = 'x64' | 'arm64';
 
@@ -38,9 +40,20 @@ export function resolveDesktopPackageOrigin(): string {
 }
 
 export function getUpdateBaseUrl(platform: NodeJS.Platform = process.platform): string {
+	if (IS_OFFLINE_BUILD) {
+		return JEDI_FEED_BASE_URL;
+	}
 	return `${resolveDesktopPackageOrigin()}/desktop/${BUILD_CHANNEL}/${platform}/${DESKTOP_DOWNLOAD_ARCH}`;
 }
 
 export const MANUAL_DESKTOP_FORMATS = ['setup', 'dmg', 'zip', 'appimage', 'deb', 'rpm', 'tar_gz'] as const;
 
 export type ManualDesktopFormat = (typeof MANUAL_DESKTOP_FORMATS)[number];
+
+export function getLatestInfoUrl(): string {
+	return IS_OFFLINE_BUILD ? JEDI_LATEST_INFO_URL : `${getUpdateBaseUrl()}/latest`;
+}
+
+export function getAppImageDownloadUrl(version: string): string {
+	return IS_OFFLINE_BUILD ? JEDI_APPIMAGE_URL : `${getUpdateBaseUrl()}/${version}/appimage`;
+}

@@ -2,17 +2,18 @@ import {isRecord} from '@fluxer/record_utils/src/RecordGuards';
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {errorMessage as getErrorMessage} from '@electron/common/ErrorMessage';
+import {IS_OFFLINE_BUILD} from '@electron/common/OfflineBuild';
 import {checkDesktopUpdateNow} from '@electron/main/DesktopUpdateGate';
+import {isJediReleaseDownloadUrl} from '@electron/main/JediUpdateFeed';
 import {getFlatpakAppId} from '@electron/main/LinuxSandbox';
 import {compareShellVersions} from '@electron/main/ModuleVersion';
-import {MANUAL_DESKTOP_FORMATS, type ManualDesktopFormat} from '@electron/main/ShellDownloadFormats';
+import {getLatestInfoUrl, MANUAL_DESKTOP_FORMATS, type ManualDesktopFormat} from '@electron/main/ShellDownloadFormats';
 import {resolveShellUpdatePlan, ShellUpdateCapability} from '@electron/main/ShellUpdateCapability';
 import {
 	DOWNLOAD_PAGE_URL,
 	getManualDownloadFile,
 	type ManualLatestFile,
 	type ManualLatestInfo,
-	UPDATE_BASE_URL,
 } from '@electron/main/UpdaterDownloads';
 import {app, type BrowserWindow, ipcMain, net} from 'electron';
 import log from 'electron-log';
@@ -65,6 +66,9 @@ function parseManualLatestFiles(value: unknown): Partial<Record<ManualDesktopFor
 		if (!isRecord(entry) || typeof entry.url !== 'string' || entry.url.trim().length === 0) {
 			continue;
 		}
+		if (IS_OFFLINE_BUILD && !isJediReleaseDownloadUrl(entry.url)) {
+			continue;
+		}
 		files[format] = {
 			url: entry.url,
 			sha256: typeof entry.sha256 === 'string' ? entry.sha256 : null,
@@ -74,7 +78,7 @@ function parseManualLatestFiles(value: unknown): Partial<Record<ManualDesktopFor
 }
 
 async function fetchFluxerLatest(): Promise<ManualLatestInfo> {
-	const response = await net.fetch(`${UPDATE_BASE_URL}/latest`, {
+	const response = await net.fetch(getLatestInfoUrl(), {
 		cache: 'no-store',
 		headers: {
 			Accept: 'application/json',

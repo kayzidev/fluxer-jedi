@@ -12,6 +12,7 @@ import {
 	readBundledRendererVersion,
 	resolveModuleSystemLaunch,
 } from '@electron/common/ModuleSystem';
+import {IS_OFFLINE_BUILD} from '@electron/common/OfflineBuild';
 import {configureUserDataPath} from '@electron/common/UserDataPath';
 import {isStartMinimizedLaunch} from '@electron/main/AutostartLaunch';
 import {decryptBootStatePrewarm, prewarmBootState, whenBootStatePrewarmed} from '@electron/main/BootState';
@@ -21,6 +22,7 @@ import {prewarmSystemCertificateStore} from '@electron/main/DesktopTrustedCertif
 import {armDesktopUpdate, checkDesktopUpdateNow} from '@electron/main/DesktopUpdateGate';
 import {armDesktopUpdatePoll, wakeDesktopUpdatePoll} from '@electron/main/DesktopUpdatePoll';
 import {DesktopUpdateRun, type DesktopUpdateTakeover} from '@electron/main/DesktopUpdateRun';
+import {JEDI_UPDATE_POLL_INTERVAL_MS, probeJediRelease} from '@electron/main/JediUpdateProbe';
 import {isDesktopUpdateRequested, shouldDisableModuleUpdatesForLaunch} from '@electron/main/LaunchOptions';
 import {relaunchStableLaunchPath} from '@electron/main/LinuxLaunchPath';
 import {getDesktopLocalAppProtocol} from '@electron/main/LocalAppProtocol';
@@ -756,27 +758,28 @@ async function runModuleBootstrap(
 			},
 		};
 
-		const desktopUpdate = moduleUpdatesForcedOff
-			? null
-			: new DesktopUpdateRun({
-					probe: () => updater.checkForUpdate(),
-					stageModules: () => updater.stageModules(),
-					activateStagedModules: () => updater.activateStagedForReload(),
-					shellUpdatePlan,
-					takeover: updateTakeover,
-					reportFailure: (failure) => {
-						void import('@electron/main/DesktopUpdatePrompt')
-							.then(({reportDesktopUpdateFailure}) => reportDesktopUpdateFailure(failure))
-							.catch((error: unknown) => {
-								logger.error('Failed to report the desktop update failure', error);
-							});
-					},
-					openDownloadsPage: async () => {
-						const {DOWNLOAD_PAGE_URL} = await import('@electron/main/UpdaterDownloads');
-						await shell.openExternal(DOWNLOAD_PAGE_URL);
-					},
-					logger,
-				});
+		const desktopUpdate =
+			moduleUpdatesForcedOff && !IS_OFFLINE_BUILD
+				? null
+				: new DesktopUpdateRun({
+						probe: IS_OFFLINE_BUILD ? probeJediRelease : () => updater.checkForUpdate(),
+						stageModules: () => updater.stageModules(),
+						activateStagedModules: () => updater.activateStagedForReload(),
+						shellUpdatePlan,
+						takeover: updateTakeover,
+						reportFailure: (failure) => {
+							void import('@electron/main/DesktopUpdatePrompt')
+								.then(({reportDesktopUpdateFailure}) => reportDesktopUpdateFailure(failure))
+								.catch((error: unknown) => {
+									logger.error('Failed to report the desktop update failure', error);
+								});
+						},
+						openDownloadsPage: async () => {
+							const {DOWNLOAD_PAGE_URL} = await import('@electron/main/UpdaterDownloads');
+							await shell.openExternal(DOWNLOAD_PAGE_URL);
+						},
+						logger,
+					});
 
 		const permit = await runModuleUpdateLoop();
 		if (hasQuitStarted()) return;
@@ -787,15 +790,17 @@ async function runModuleBootstrap(
 		await refreshModuleRoots(permit.launchAttempt.committed);
 		if (hasQuitStarted()) return;
 		if (desktopUpdate != null) {
-			setOnDemandModuleInstaller(
-				createOnDemandModuleInstaller({
-					ensure: (moduleName) => updater.ensureModule(moduleName),
-					refresh: serveOnDemandModules,
-					onFailure: (moduleName, error) => {
-						logger.error('Failed to install a module on demand', {module: moduleName, error});
-					},
-				}),
-			);
+			if (!IS_OFFLINE_BUILD) {
+				setOnDemandModuleInstaller(
+					createOnDemandModuleInstaller({
+						ensure: (moduleName) => updater.ensureModule(moduleName),
+						refresh: serveOnDemandModules,
+						onFailure: (moduleName, error) => {
+							logger.error('Failed to install a module on demand', {module: moduleName, error});
+						},
+					}),
+				);
+			}
 			armDesktopUpdate({
 				check: (manual) => desktopUpdate.check({manual}),
 				start: () => desktopUpdate.start(),
@@ -807,7 +812,7 @@ async function runModuleBootstrap(
 			}
 			desktopUpdate.markLaunchSettled();
 			armDesktopUpdatePoll({
-				plan: resolveModulePollPlan(readDevModulePollInterval()),
+				plan: resolveModulePollPlan(IS_OFFLINE_BUILD ? JEDI_UPDATE_POLL_INTERVAL_MS : readDevModulePollInterval()),
 				check: () => checkDesktopUpdateNow(),
 				logger,
 			});
