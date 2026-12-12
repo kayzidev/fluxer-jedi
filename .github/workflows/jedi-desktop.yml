@@ -1,13 +1,21 @@
 name: Fluxer Jedi · Desktop (Linux + Windows)
 
-# Build manuel du client desktop depuis CE fork (avec le soundboard etc.).
+# Build du client desktop depuis CE dépôt (manuel, ou automatique à chaque merge sur main touchant le client) (avec le soundboard etc.).
 # Le client desktop embarque sa propre copie de l'app web : il faut donc le rebuilder
-# à chaque feature UI. Aucun secret, aucune release publique : les builds sont des artefacts
-# du run (téléchargeables par les gens ayant accès au repo). FLUXER_OFFLINE=1 coupe l'updater
+# à chaque feature UI. Aucun secret. FLUXER_OFFLINE=1 coupe l'updater
 # upstream (pkgs.fluxer.com) et branche la mise à jour automatique sur les GitHub Releases de ce dépôt :
 # Windows (Velopack) lit releases.win.json + le .nupkg de la dernière release, Linux (AppImage) lit latest.json.
 # Chaque release a une version CalVer strictement croissante (YYYY.MDD.N° de run) = version de l'app.
 on:
+  # Release automatique à chaque merge sur main qui touche le client (UI embarquée, desktop ou packages partagés).
+  push:
+    branches: [main]
+    paths:
+      - fluxer_app/**
+      - fluxer_desktop/**
+      - packages/**
+      - pnpm-lock.yaml
+      - .github/workflows/jedi-desktop.yml
   workflow_dispatch:
     inputs:
       ref:
@@ -31,7 +39,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: jedi-desktop-${{ github.run_id }}
+  # Une release à la fois (versions et « latest » restent cohérents) ; un run en attente max, jamais d'annulation d'un build en cours.
+  group: jedi-desktop-release
   cancel-in-progress: false
 
 env:
@@ -51,7 +60,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        key: ${{ fromJSON(inputs.platforms == 'both' && '["linux","windows"]' || format('["{0}"]', inputs.platforms)) }}
+        key: ${{ fromJSON((inputs.platforms || 'both') == 'both' && '["linux","windows"]' || format('["{0}"]', inputs.platforms)) }}
     runs-on: ${{ matrix.key == 'windows' && 'windows-2025' || 'ubuntu-24.04' }}
     timeout-minutes: 90
     steps:
@@ -64,7 +73,7 @@ jobs:
 
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
 
       - name: Version (CalVer YYYY.MDD.RUN)
@@ -153,7 +162,7 @@ jobs:
   release:
     name: GitHub Release
     needs: build
-    if: inputs.publish_release && inputs.platforms == 'both'
+    if: (github.event_name == 'push' || inputs.publish_release) && (inputs.platforms || 'both') == 'both'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
