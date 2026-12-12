@@ -42,6 +42,8 @@ export interface UpsertDiscordClaimInput {
 	displayName: string | null;
 	nick: string | null;
 	roleIds: Array<string>;
+	/** Member who imported `roleIds`; their permissions gate role restoration at claim time. */
+	rolesImportedByUserId: UserID;
 	joinedAt: string | null;
 	avatarUrl: string | null;
 	avatarData: string | null;
@@ -136,7 +138,11 @@ export class DiscordClaimRepository {
 				}),
 			);
 		}
-		const roleIds = input.roleIds.length > 0 ? input.roleIds : parseClaimRoleIds(existing?.role_ids_json ?? '[]');
+		const replacesRoles = input.roleIds.length > 0;
+		const roleIds = replacesRoles ? input.roleIds : parseClaimRoleIds(existing?.role_ids_json ?? '[]');
+		const rolesImportedByUserId = replacesRoles
+			? input.rolesImportedByUserId
+			: (existing?.roles_imported_by_user_id ?? null);
 		const now = new Date();
 		await upsertOne(
 			DiscordClaims.upsertAll({
@@ -149,6 +155,7 @@ export class DiscordClaimRepository {
 				joined_at: input.joinedAt ?? existing?.joined_at ?? null,
 				avatar_url: input.avatarUrl ?? existing?.avatar_url ?? null,
 				avatar_data: input.avatarData ?? existing?.avatar_data ?? null,
+				roles_imported_by_user_id: rolesImportedByUserId,
 				message_chunks: chunkCount,
 				message_count: allPairs.length,
 				claimed_by_user_id: existing?.claimed_by_user_id ?? null,

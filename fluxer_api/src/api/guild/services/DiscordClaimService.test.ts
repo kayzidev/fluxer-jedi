@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {createChannelID, createGuildID, createMessageID, createUserID} from '@app/api/BrandedTypes';
+import {createChannelID, createGuildID, createMessageID, createRoleID, createUserID} from '@app/api/BrandedTypes';
 import type {DiscordClaimGuildRow, DiscordClaimRow} from '@app/api/database/types/DiscordClaimTypes';
 import type {
 	DiscordClaimMessagePair,
@@ -52,7 +52,11 @@ class InMemoryDiscordClaimRepository {
 			username: input.username,
 			display_name: input.displayName ?? existing?.display_name ?? null,
 			nick: input.nick ?? existing?.nick ?? null,
-			role_ids_json: JSON.stringify(input.roleIds),
+			role_ids_json: JSON.stringify(
+				input.roleIds.length > 0 ? input.roleIds : JSON.parse(existing?.role_ids_json ?? '[]'),
+			),
+			roles_imported_by_user_id:
+				input.roleIds.length > 0 ? input.rolesImportedByUserId : (existing?.roles_imported_by_user_id ?? null),
 			joined_at: input.joinedAt ?? existing?.joined_at ?? null,
 			avatar_url: input.avatarUrl ?? existing?.avatar_url ?? null,
 			avatar_data: input.avatarData ?? existing?.avatar_data ?? null,
@@ -102,11 +106,18 @@ function createHarness() {
 	const ownerId = createUserID(2000n);
 	const memberId = createUserID(3000n);
 	const otherUserId = createUserID(4000n);
+	const managerId = createUserID(6000n);
 	const channelInGuild = createChannelID(5000n);
 	const channelOutsideGuild = createChannelID(5001n);
 	const repo = new InMemoryDiscordClaimRepository();
 
-	const systemAddMemberRole = vi.fn().mockResolvedValue(undefined);
+	const addMemberRole = vi.fn().mockResolvedValue(undefined);
+	// Mirrors guild.can_manage_roles: the owner manages every role, the MANAGE_GUILD-only manager only '102'.
+	const manageableRolesByUser = new Map<string, Set<string>>([[managerId.toString(), new Set(['102'])]]);
+	const canManageRoles = vi.fn().mockImplementation(async (actorId: bigint, roleId: bigint) => {
+		if (actorId === ownerId) return true;
+		return manageableRolesByUser.get(actorId.toString())?.has(roleId.toString()) ?? false;
+	});
 	const updateMember = vi.fn().mockResolvedValue({});
 	const updateUser = vi.fn().mockResolvedValue({});
 	const reattributeImportedMessage = vi.fn().mockResolvedValue('reattributed');
@@ -116,10 +127,11 @@ function createHarness() {
 	const service = new DiscordClaimService({
 		repository: repo as unknown as DiscordClaimRepository,
 		guildService: {
-			getGuildAuthenticated: vi.fn().mockResolvedValue({
+			getGuildAuthenticated: vi.fn().mockImplementation(async ({userId}: {userId: bigint}) => ({
 				guildData: {owner_id: ownerId.toString()},
 				checkPermission: vi.fn().mockResolvedValue(undefined),
-			}),
+				canManageRoles: (_targetId: bigint, roleId: bigint) => canManageRoles(userId, roleId),
+			})),
 			roles: {
 				listRoles: vi.fn().mockResolvedValue([
 					{id: guildId.toString(), name: '@everyone'},
@@ -128,7 +140,7 @@ function createHarness() {
 				]),
 			},
 			members: {
-				systemAddMemberRole,
+				addMemberRole,
 				updateMember,
 			},
 		} as never,
@@ -166,12 +178,14 @@ function createHarness() {
 		ownerId,
 		memberId,
 		otherUserId,
+		managerId,
+		manageableRolesByUser,
 		channelInGuild,
 		channelOutsideGuild,
 		repo,
 		service,
 		connectionsByUser,
-		systemAddMemberRole,
+		addMemberRole,
 		updateMember,
 		updateUser,
 		reattributeImportedMessage,
@@ -308,7 +322,11 @@ describe('DiscordClaimService', () => {
 		});
 		expect(h.reattributeImportedMessage).toHaveBeenCalledTimes(1);
 		expect(h.reattributeImportedMessage).toHaveBeenCalledWith(h.channelInGuild, createMessageID(7001n), h.memberId);
-		expect(h.systemAddMemberRole).toHaveBeenCalledTimes(2);
+		expect(h.addMemberRole).toHaveBeenCalledTimes(2);
+		expect(h.addMemberRole).toHaveBeenCalledWith(
+			expect.objectContaining({userId: h.ownerId, targetId: h.memberId, roleId: createRoleID(101n)}),
+			'Discord account claim (jedi_pote / 123456789012345678)',
+		);
 		expect(h.updateMember).toHaveBeenCalledTimes(1);
 		expect(h.updateUser).toHaveBeenCalledTimes(1);
 
@@ -332,5 +350,109 @@ describe('DiscordClaimService', () => {
 				requestCache: {} as never,
 			}),
 		).rejects.toThrow(ConflictError);
+	});
+
+	describe('role escalation guard', () => {
+		const discordUserId = '223456789012345678';
+		const claimOptions = {
+			claim_messages: false,
+			restore_roles: true,
+			restore_nick: false,
+			restore_display_name: false,
+			restore_avatar: false,
+		};
+
+		function linkDiscord(h: ReturnType<typeof createHarness>, userId: bigint) {
+			h.connectionsByUser.set(userId.toString(), [
+				{connection_type: ConnectionTypes.OAUTH, identifier: `discord:deadbeef:${discordUserId}`},
+			]);
+		}
+
+		function claim(h: ReturnType<typeof createHarness>, userId: bigint) {
+			return h.service.executeClaim({
+				user: {id: createUserID(userId)} as User,
+				authSession: {} as AuthSession,
+				guildId: h.guildId,
+				options: claimOptions,
+				request: new Request('https://fluxer.kayzi.fr/api/v1/guilds/1000/discord-claim'),
+				requestCache: {} as never,
+			});
+		}
+
+		async function importAs(h: ReturnType<typeof createHarness>, importerId: bigint, roleIds: Array<string>) {
+			await h.service.importClaims({
+				userId: createUserID(importerId),
+				guildId: h.guildId,
+				data: {entries: [{discord_user_id: discordUserId, username: 'self_import', role_ids: roleIds, messages: []}]},
+			});
+		}
+
+		it('drops roles the importer cannot manage and records the importer', async () => {
+			const h = createHarness();
+			await importAs(h, h.managerId, ['101', '102']);
+
+			const row = await h.repo.getClaim(h.guildId, discordUserId);
+			expect(row?.role_ids_json).toBe(JSON.stringify(['102']));
+			expect(row?.roles_imported_by_user_id).toBe(h.managerId);
+		});
+
+		it('stores nothing when a MANAGE_GUILD-only importer targets admin roles for themselves', async () => {
+			const h = createHarness();
+			h.manageableRolesByUser.set(h.managerId.toString(), new Set());
+			await importAs(h, h.managerId, ['101']);
+			linkDiscord(h, h.managerId);
+
+			const result = await claim(h, h.managerId);
+			expect(result.restored_roles).toEqual([]);
+			expect(h.addMemberRole).not.toHaveBeenCalled();
+		});
+
+		it('restores roles as the importer, never as the guild owner', async () => {
+			const h = createHarness();
+			await importAs(h, h.managerId, ['102']);
+			linkDiscord(h, h.memberId);
+
+			const result = await claim(h, h.memberId);
+			expect(result.restored_roles).toEqual(['102']);
+			expect(h.addMemberRole).toHaveBeenCalledTimes(1);
+			expect(h.addMemberRole).toHaveBeenCalledWith(
+				expect.objectContaining({userId: h.managerId, targetId: h.memberId, roleId: createRoleID(102n)}),
+				expect.any(String),
+			);
+		});
+
+		it('does not restore a role once the importer is refused by the role assignment checks', async () => {
+			const h = createHarness();
+			await importAs(h, h.managerId, ['102']);
+			linkDiscord(h, h.memberId);
+			h.addMemberRole.mockRejectedValueOnce(new Error('Missing permissions'));
+
+			const result = await claim(h, h.memberId);
+			expect(result.restored_roles).toEqual([]);
+		});
+
+		it('keeps the original importer when a later import does not touch roles', async () => {
+			const h = createHarness();
+			await importAs(h, h.managerId, ['102']);
+			await importAs(h, h.ownerId, []);
+
+			const row = await h.repo.getClaim(h.guildId, discordUserId);
+			expect(row?.role_ids_json).toBe(JSON.stringify(['102']));
+			expect(row?.roles_imported_by_user_id).toBe(h.managerId);
+		});
+
+		it('skips role restore for legacy entries without a recorded importer', async () => {
+			const h = createHarness();
+			await importAs(h, h.ownerId, ['101']);
+			const key = `${h.guildId.toString()}:${discordUserId}`;
+			const row = h.repo.claims.get(key);
+			if (!row) throw new Error('missing claim row');
+			h.repo.claims.set(key, {...row, roles_imported_by_user_id: null});
+			linkDiscord(h, h.memberId);
+
+			const result = await claim(h, h.memberId);
+			expect(result.restored_roles).toEqual([]);
+			expect(h.addMemberRole).not.toHaveBeenCalled();
+		});
 	});
 });
