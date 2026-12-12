@@ -7,9 +7,6 @@ import {compareShellVersions} from '@electron/main/ModuleVersion';
 import {isRecord} from '@fluxer/record_utils/src/RecordGuards';
 import {app} from 'electron';
 
-// Les builds du fork ont leur UI embarquée : seule la coque (Velopack / AppImage) se met à jour, depuis les GitHub Releases.
-export const JEDI_UPDATE_POLL_INTERVAL_MS = 30 * 60 * 1000;
-
 export async function probeJediRelease(): Promise<DesktopUpdateProbe> {
 	const response = await moduleNetworkFetch(JEDI_LATEST_INFO_URL, {
 		headers: {Accept: 'application/json', 'Cache-Control': 'no-cache'},

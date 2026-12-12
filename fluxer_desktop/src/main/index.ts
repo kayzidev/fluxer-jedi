@@ -76,6 +76,7 @@ import {
 	registerIpcHandlers,
 	warmGatewayTransport,
 } from '@electron/main/IpcHandlers';
+import {startJediDesktopUpdates} from '@electron/main/JediUpdateRuntime';
 import {initializeJumpList} from '@electron/main/JumpList';
 import {describeLaunchDiagnosticOptions, shouldDisableModuleUpdatesForLaunch} from '@electron/main/LaunchOptions';
 import {cleanupLegacyHarvestHandlers, registerLegacyHarvestHandlers} from '@electron/main/LegacyHarvestIpc';
@@ -819,6 +820,9 @@ export async function finishMainAppStartup(): Promise<void> {
 	}
 	await new Promise<void>((resolve) => setImmediate(resolve));
 	await new Promise<void>((resolve) => onMainWindowReady(resolve));
+	if (IS_OFFLINE_BUILD) {
+		runStartupPhase('jedi-updater', startJediDesktopUpdates);
+	}
 	const launchNetLog = startLaunchNetLog();
 	stopStartupIfQuitting();
 	runStartupPhase('gateway-transport-warmup', warmGatewayTransport);
