@@ -170,6 +170,18 @@
 				{
 					"file": "fluxer_app/src/features/voice/components/VoiceControlBar.tsx",
 					"pattern": "SoundboardControl"
+				},
+				{
+					"file": "fluxer_app/src/features/user/components/settings_utils/GuildSettingsConstants.ts",
+					"pattern": "type: 'soundboard'"
+				},
+				{
+					"file": "fluxer_app/src/features/user/components/settings_utils/GuildSettingsTabComponents.ts",
+					"pattern": "GuildSoundboardTab"
+				},
+				{
+					"file": "fluxer_app/src/features/ui/action_menu/items/VoiceParticipantMenuData.tsx",
+					"pattern": "SoundboardListenerPrefs"
 				}
 			]
 		}

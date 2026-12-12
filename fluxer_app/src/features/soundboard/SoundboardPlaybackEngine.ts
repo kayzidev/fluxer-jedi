@@ -16,6 +16,8 @@ export interface SoundboardPlayParams {
 	hash: string;
 	url: string;
 	volumePercent: number;
+	/** Skip the in-call deafen/streamer-mode guards, e.g. for the settings preview. */
+	force?: boolean;
 }
 
 class SoundboardPlaybackEngine {
@@ -60,10 +62,12 @@ class SoundboardPlaybackEngine {
 		}
 	}
 
-	async play({hash, url, volumePercent}: SoundboardPlayParams): Promise<void> {
-		if (getEffectiveAudioState().effectiveDeaf) return;
-		if (StreamerMode.shouldDisableSounds) return;
-		if (!Sound.getSoundEnabled()) return;
+	async play({hash, url, volumePercent, force = false}: SoundboardPlayParams): Promise<void> {
+		if (!force) {
+			if (getEffectiveAudioState().effectiveDeaf) return;
+			if (StreamerMode.shouldDisableSounds) return;
+			if (!Sound.getSoundEnabled()) return;
+		}
 		const ctx = this.ensureContext();
 		if (!ctx) return;
 		const buffer = await this.fetchAndDecode(ctx, url, hash);

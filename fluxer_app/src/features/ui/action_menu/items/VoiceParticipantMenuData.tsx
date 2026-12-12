@@ -50,6 +50,8 @@ import {
 	REMOVE_FRIEND_DESCRIPTOR,
 	UNBLOCK_USER_ACTION_DESCRIPTOR,
 } from '@app/features/relationship/utils/RelationshipMessageDescriptors';
+import SoundboardListenerPrefs from '@app/features/soundboard/SoundboardListenerPrefs';
+import {soundboardText} from '@app/features/soundboard/SoundboardStrings';
 import {
 	AcceptFriendRequestIcon,
 	AddNoteIcon,
@@ -331,6 +333,7 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 	const participantVolume = ParticipantVolume.getVolume(user.id);
 	const isParticipantLocallyMuted = ParticipantVolume.isLocalMuted(user.id);
 	const entranceSoundMuted = EntranceSoundListenerPrefs.isMuted(user.id);
+	const soundboardMuted = SoundboardListenerPrefs.isMuted(user.id);
 	const entranceSoundVolume = EntranceSoundListenerPrefs.getVolume(user.id);
 	const connectionVolume = connectionId ? ParticipantVolume.getConnectionVolume(connectionId) : 100;
 	const streamVolume = streamKey ? StreamAudioPrefs.getVolume(streamKey) : 100;
@@ -914,6 +917,15 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 					},
 				},
 				...(isStageTarget ? [] : [buildEntranceSoundControls()]),
+				...(isStageTarget
+					? []
+					: [
+							{
+								label: soundboardText('muteUserSoundboard', i18n.locale),
+								checked: soundboardMuted,
+								onChange: (checked: boolean) => SoundboardListenerPrefs.setMuted(user.id, checked),
+							},
+						]),
 			);
 			if (isTargetInLocalVoiceRoom && connectionId && source.kind === 'camera') {
 				mediaActions.push({
@@ -1542,6 +1554,7 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 		participantVolume,
 		isParticipantLocallyMuted,
 		entranceSoundMuted,
+		soundboardMuted,
 		entranceSoundVolume,
 		connectionVolume,
 		isVideoDisabled,

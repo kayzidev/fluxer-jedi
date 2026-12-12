@@ -6,7 +6,7 @@ import {
 	type EntranceSoundExtension,
 } from '@fluxer/constants/src/EntranceSoundConstants';
 
-export const SOUNDBOARD_MAX_SOUNDS_PER_GUILD = 8;
+export const SOUNDBOARD_MAX_SOUNDS_PER_GUILD = 40;
 export const SOUNDBOARD_MAX_BYTES = 512 * 1024;
 export const SOUNDBOARD_MAX_DURATION_MS = 5200;
 export const SOUNDBOARD_MIN_DURATION_MS = 100;

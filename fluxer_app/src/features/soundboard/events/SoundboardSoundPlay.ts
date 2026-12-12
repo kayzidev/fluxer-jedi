@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type {GatewayHandlerContext} from '@app/features/gateway/events/EventRouter';
+import SoundboardListenerPrefs from '@app/features/soundboard/SoundboardListenerPrefs';
 import SoundboardPlaybackEngine from '@app/features/soundboard/SoundboardPlaybackEngine';
 import VoiceRuntime from '@app/features/voice/engine/VoiceRuntime';
 
@@ -17,5 +18,6 @@ interface SoundboardSoundPlayPayload {
 
 export function handleSoundboardSoundPlay(data: SoundboardSoundPlayPayload, _context: GatewayHandlerContext): void {
 	if (!VoiceRuntime.connected || VoiceRuntime.channelId !== data.channel_id) return;
+	if (SoundboardListenerPrefs.isMuted(data.user_id)) return;
 	void SoundboardPlaybackEngine.play({hash: data.hash, url: data.url, volumePercent: data.volume});
 }

@@ -19,6 +19,7 @@ import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import {Tooltip} from '@app/features/ui/tooltip/Tooltip';
 import Users from '@app/features/user/state/Users';
 import styles from '@app/features/voice/components/VoiceControlBar.module.css';
+import {getEffectiveAudioState} from '@app/features/voice/engine/VoiceEffectiveAudioState';
 import {Permissions} from '@fluxer/constants/src/ChannelConstants';
 import {SOUNDBOARD_EXTENSIONS} from '@fluxer/constants/src/SoundboardConstants';
 import type {SoundboardSoundResponse} from '@fluxer/schema/src/domains/guild/SoundboardSchemas';
@@ -56,6 +57,11 @@ function SoundboardMenu({guildId, channelId, locale, sounds, onClose}: Soundboar
 	const canCreate = Permission.can(Permissions.CREATE_EXPRESSIONS, {guildId});
 	const canManage = Permission.can(Permissions.MANAGE_EXPRESSIONS, {guildId});
 	const play = (sound: SoundboardSoundResponse) => {
+		const audio = getEffectiveAudioState();
+		if (audio.serverMute || audio.serverDeaf) {
+			toast('error', t('serverMuted'));
+			return;
+		}
 		playSoundboardSound(channelId, sound.id).catch((error) => {
 			logger.warn('Failed to play soundboard sound', {error});
 			toast('error', t('playFailed'));

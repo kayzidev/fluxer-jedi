@@ -1,0 +1,93 @@
+.root {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.intro {
+	color: var(--text-secondary);
+	font-size: 14px;
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+}
+
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-inline-size: 120px;
+	flex: 1 1 140px;
+}
+
+.label {
+	color: var(--text-secondary);
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+}
+
+.input {
+	padding-block: 8px;
+	padding-inline: 10px;
+	border: 1px solid var(--background-modifier-accent);
+	border-radius: 6px;
+	background: var(--background-primary);
+	color: var(--text-primary);
+}
+
+.emojiInput {
+	inline-size: 72px;
+	text-align: center;
+}
+
+.meta {
+	color: var(--text-tertiary);
+	font-size: 12px;
+}
+
+.sound {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	padding: 12px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+}
+
+.soundName {
+	flex: 2 1 160px;
+}
+
+.slider {
+	flex: 1 1 120px;
+}
+
+.actions {
+	display: flex;
+	gap: 8px;
+}
+
+.counter {
+	font-weight: 600;
+}
+
+.empty {
+	padding: 24px;
+	text-align: center;
+	color: var(--text-tertiary);
+}
