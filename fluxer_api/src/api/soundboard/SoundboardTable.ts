@@ -20,7 +20,7 @@ export interface GuildSoundboardSoundRow {
 	version: number;
 }
 
-export const GUILD_SOUNDBOARD_SOUND_COLUMNS = [
+const GUILD_SOUNDBOARD_SOUND_COLUMNS = [
 	'guild_id',
 	'sound_id',
 	'name',

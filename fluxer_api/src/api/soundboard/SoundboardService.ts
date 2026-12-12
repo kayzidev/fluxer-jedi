@@ -32,7 +32,7 @@ import {generateSnowflake} from '@fluxer/snowflake/src/Snowflake';
  */
 const STORAGE_PREFIX = 'entrance-sounds';
 
-export function soundboardStorageKey(guildId: GuildID, hash: string, extension: string): string {
+function soundboardStorageKey(guildId: GuildID, hash: string, extension: string): string {
 	return `${STORAGE_PREFIX}/${guildId}/${hash}.${extension}`;
 }
 

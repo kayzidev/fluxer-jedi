@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {wrapDesktopLocalResourceURL} from '@app/features/messaging/utils/DesktopResourceUrl';
+import {Logger} from '@app/features/platform/utils/AppLogger';
+import StreamerMode from '@app/features/streamer_mode/state/StreamerMode';
+import Sound from '@app/features/ui/state/Sound';
+import {getEffectiveAudioState} from '@app/features/voice/engine/VoiceEffectiveAudioState';
+import {resolveAudioContextConstructor} from '@app/features/voice/engine/VoiceSharedAudioContext';
+import VoiceSettings from '@app/features/voice/state/VoiceSettings';
+
+const logger = new Logger('SoundboardPlaybackEngine');
+const BUFFER_CACHE_LIMIT = 24;
+const MAX_CONCURRENT_VOICES = 4;
+
+export interface SoundboardPlayParams {
+	hash: string;
+	url: string;
+	volumePercent: number;
+}
+
+class SoundboardPlaybackEngine {
+	private audioContext: AudioContext | null = null;
+	private readonly bufferCache = new Map<string, AudioBuffer>();
+	private readonly activeSources = new Set<AudioBufferSourceNode>();
+
+	private ensureContext(): AudioContext | null {
+		if (typeof window === 'undefined') return null;
+		if (this.audioContext && this.audioContext.state !== 'closed') {
+			if (this.audioContext.state === 'suspended') void this.audioContext.resume().catch(() => {});
+			return this.audioContext;
+		}
+		const Ctor = resolveAudioContextConstructor();
+		if (!Ctor) return null;
+		try {
+			this.audioContext = new Ctor({latencyHint: 'interactive'});
+			return this.audioContext;
+		} catch (error) {
+			logger.warn('Failed to create AudioContext', {error});
+			return null;
+		}
+	}
+
+	private async fetchAndDecode(ctx: AudioContext, url: string, hash: string): Promise<AudioBuffer | null> {
+		const cached = this.bufferCache.get(hash);
+		if (cached) return cached;
+		try {
+			const response = await fetch(wrapDesktopLocalResourceURL(url), {cache: 'force-cache'});
+			if (!response.ok) return null;
+			const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+			this.bufferCache.set(hash, buffer);
+			while (this.bufferCache.size > BUFFER_CACHE_LIMIT) {
+				const oldest = this.bufferCache.keys().next().value;
+				if (oldest === undefined) break;
+				this.bufferCache.delete(oldest);
+			}
+			return buffer;
+		} catch (error) {
+			logger.warn('Soundboard fetch/decode failed', {url, error});
+			return null;
+		}
+	}
+
+	async play({hash, url, volumePercent}: SoundboardPlayParams): Promise<void> {
+		if (getEffectiveAudioState().effectiveDeaf) return;
+		if (StreamerMode.shouldDisableSounds) return;
+		if (!Sound.getSoundEnabled()) return;
+		const ctx = this.ensureContext();
+		if (!ctx) return;
+		const buffer = await this.fetchAndDecode(ctx, url, hash);
+		if (!buffer) return;
+		if (this.activeSources.size >= MAX_CONCURRENT_VOICES) return;
+		const gainValue = Math.max(
+			0,
+			Math.min(2, (volumePercent / 100) * (VoiceSettings.getOutputVolume() / 100) * (Sound.getMasterVolume() / 100)),
+		);
+		try {
+			const source = ctx.createBufferSource();
+			source.buffer = buffer;
+			const gain = ctx.createGain();
+			gain.gain.value = gainValue;
+			source.connect(gain).connect(ctx.destination);
+			this.activeSources.add(source);
+			source.onended = () => this.activeSources.delete(source);
+			source.start();
+		} catch (error) {
+			logger.warn('Failed to play soundboard sound', {hash, error});
+		}
+	}
+}
+
+export default new SoundboardPlaybackEngine();
