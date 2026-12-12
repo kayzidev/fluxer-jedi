@@ -11412,7 +11412,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Uploads a short audio clip to the guild soundboard. Requires create_expressions. Format, size and duration are validated server-side.",
+				"description": "Uploads an audio clip (up to 20 seconds and 100 MB, base64-encoded in the JSON body) to the guild soundboard. Requires create_expressions. Format, size and duration are validated server-side.",
 				"security": [{"botToken": []}, {"sessionToken": []}],
 				"parameters": [
 					{
@@ -38167,8 +38167,8 @@
 					"hash": {"type": "string"},
 					"extension": {"type": "string", "enum": ["mp3", "ogg", "m4a", "wav"]},
 					"content_type": {"type": "string"},
-					"duration_ms": {"type": "integer", "minimum": 0, "maximum": 5200},
-					"size_bytes": {"type": "integer", "minimum": 0, "maximum": 524288},
+					"duration_ms": {"type": "integer", "minimum": 0, "maximum": 20000},
+					"size_bytes": {"type": "integer", "minimum": 0, "maximum": 104857600},
 					"url": {"type": "string", "format": "uri"},
 					"creator_id": {"$ref": "#/components/schemas/SnowflakeStringType"},
 					"created_at": {

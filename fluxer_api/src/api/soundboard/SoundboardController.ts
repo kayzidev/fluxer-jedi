@@ -3,8 +3,10 @@
 import {createChannelID, createGuildID} from '@app/api/BrandedTypes';
 import {LoginRequired} from '@app/api/middleware/AuthMiddleware';
 import {RateLimitMiddleware} from '@app/api/middleware/RateLimitMiddleware';
+import {RequestBodyLimit} from '@app/api/middleware/RequestBodyLimitMiddleware';
 import {OpenAPI} from '@app/api/middleware/ResponseTypeMiddleware';
 import {RateLimitConfigs} from '@app/api/RateLimitConfig';
+import {SOUNDBOARD_CREATE_BODY_LIMIT_BYTES} from '@app/api/soundboard/SoundboardAudio';
 import {createSoundboardSoundID} from '@app/api/soundboard/SoundboardIds';
 import type {GuildSoundboardSound} from '@app/api/soundboard/SoundboardModel';
 import {soundboardCdnUrl} from '@app/api/soundboard/SoundboardService';
@@ -63,6 +65,7 @@ export function SoundboardController(app: HonoApp) {
 	app.post(
 		'/guilds/:guild_id/soundboard-sounds',
 		RateLimitMiddleware(RateLimitConfigs.GUILD_SOUNDBOARD_WRITE),
+		RequestBodyLimit(SOUNDBOARD_CREATE_BODY_LIMIT_BYTES),
 		LoginRequired,
 		Validator('param', GuildIdParam),
 		Validator('json', SoundboardSoundCreateRequest),
@@ -75,7 +78,7 @@ export function SoundboardController(app: HonoApp) {
 			security: ['botToken', 'bearerToken', 'sessionToken'],
 			tags: ['Guilds'],
 			description:
-				'Uploads a short audio clip to the guild soundboard. Requires create_expressions. Format, size and duration are validated server-side.',
+				'Uploads an audio clip (up to 20 seconds and 100 MB, base64-encoded in the JSON body) to the guild soundboard. Requires create_expressions. Format, size and duration are validated server-side.',
 		}),
 		async (ctx) => {
 			const user = ctx.get('user');

@@ -101,3 +101,11 @@ l’application. Gardez `catalog.json` dans le dossier privé. Il sert de corps 
 pour `PUT /api/v1/instance/avatar-decorations` avec une session Staff. Cette
 requête remplace le catalogue en une fois. Les identifiants sont dérivés des
 identifiants source afin de conserver les sélections entre les mises à jour.
+
+## Soundboard : sons jusqu'à 100 Mo
+
+L'envoi d'un son (20 s / 100 Mo max) passe par une requête JSON en base64
+(~134 Mo). Si le reverse proxy devant `127.0.0.1:18080` impose une limite de
+corps de requête, la relever pour `fluxer.kayzi.fr` (nginx :
+`client_max_body_size 150m;`, Caddy : `request_body { max_size 150MB }`) et
+prévoir un `proxy_read_timeout`/`proxy_send_timeout` d'au moins 120 s.

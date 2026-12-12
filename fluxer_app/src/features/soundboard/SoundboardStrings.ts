@@ -15,6 +15,7 @@ const STRINGS = {
 		fr: 'Tu ne peux pas utiliser le soundboard quand tu es rendu muet ou sourd par le serveur',
 	},
 	playFailed: {en: 'Could not play this sound', fr: 'Impossible de jouer ce son'},
+	fileTooLarge: {en: 'This file is larger than 100 MB', fr: 'Ce fichier dépasse 100 Mo'},
 	uploadFailed: {en: 'Could not add this sound', fr: "Impossible d'ajouter ce son"},
 	deleteFailed: {en: 'Could not delete this sound', fr: 'Impossible de supprimer ce son'},
 	uploaded: {en: 'Sound added', fr: 'Son ajouté'},
@@ -40,8 +41,8 @@ const STRINGS = {
 	confirmDelete: {en: 'Delete this sound?', fr: 'Supprimer ce son ?'},
 	addedBy: {en: 'Added by', fr: 'Ajouté par'},
 	limits: {
-		en: 'mp3, ogg, m4a or wav, up to 5 seconds and 512 KB',
-		fr: 'mp3, ogg, m4a ou wav, 5 secondes et 512 Ko maximum',
+		en: 'mp3, ogg, m4a or wav, up to 20 seconds and 100 MB',
+		fr: 'mp3, ogg, m4a ou wav, 20 secondes et 100 Mo maximum',
 	},
 } as const;
 
