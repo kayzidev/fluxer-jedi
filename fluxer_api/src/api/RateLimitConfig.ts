@@ -14,6 +14,7 @@ import {OAuthRateLimitConfigs} from '@app/api/rate_limit_configs/OAuthRateLimitC
 import {OperatorPassRateLimitConfigs} from '@app/api/rate_limit_configs/OperatorPassRateLimitConfig';
 import type {RateLimitSection} from '@app/api/rate_limit_configs/RateLimitHelpers';
 import {mergeRateLimitSections} from '@app/api/rate_limit_configs/RateLimitHelpers';
+import {SoundboardRateLimitConfigs} from '@app/api/rate_limit_configs/SoundboardRateLimitConfig';
 import {StageRateLimitConfigs} from '@app/api/rate_limit_configs/StageRateLimitConfig';
 import {StoreBillingRateLimitConfigs} from '@app/api/rate_limit_configs/StoreBillingRateLimitConfig';
 import {UserRateLimitConfigs} from '@app/api/rate_limit_configs/UserRateLimitConfig';
@@ -30,6 +31,7 @@ const rateLimitSections = [
 	GuildRateLimitConfigs,
 	GuildVisitRateLimitConfigs,
 	StageRateLimitConfigs,
+	SoundboardRateLimitConfigs,
 	InviteRateLimitConfigs,
 	WebhookRateLimitConfigs,
 	IntegrationRateLimitConfigs,

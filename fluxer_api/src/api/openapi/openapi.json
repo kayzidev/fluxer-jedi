@@ -11303,6 +11303,255 @@
 				]
 			}
 		},
+		"/guilds/{guild_id}/soundboard-sounds": {
+			"get": {
+				"operationId": "list_guild_soundboard_sounds",
+				"summary": "List guild soundboard sounds",
+				"tags": ["Guilds"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/SoundboardSoundListResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Lists the soundboard sounds of a guild. The caller must be a member of the guild.",
+				"security": [{"botToken": []}, {"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the guild"
+					}
+				]
+			},
+			"post": {
+				"operationId": "create_guild_soundboard_sound",
+				"summary": "Create guild soundboard sound",
+				"tags": ["Guilds"],
+				"responses": {
+					"201": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/SoundboardSoundResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Uploads a short audio clip to the guild soundboard. Requires create_expressions. Format, size and duration are validated server-side.",
+				"security": [{"botToken": []}, {"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the guild"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/SoundboardSoundCreateRequest"}}}
+				}
+			}
+		},
+		"/guilds/{guild_id}/soundboard-sounds/{sound_id}": {
+			"patch": {
+				"operationId": "update_guild_soundboard_sound",
+				"summary": "Update guild soundboard sound",
+				"tags": ["Guilds"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/SoundboardSoundResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Updates the name, emoji or volume of a soundboard sound. Requires create_expressions for your own sounds, manage_expressions for others.",
+				"security": [{"botToken": []}, {"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"$ref": "#/components/schemas/SnowflakeType"}
+					},
+					{"name": "sound_id", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/SnowflakeType"}}
+				],
+				"requestBody": {
+					"required": false,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/SoundboardSoundUpdateRequest"}}}
+				}
+			},
+			"delete": {
+				"operationId": "delete_guild_soundboard_sound",
+				"summary": "Delete guild soundboard sound",
+				"tags": ["Guilds"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Deletes a soundboard sound. Requires create_expressions for your own sounds, manage_expressions for others.",
+				"security": [{"botToken": []}, {"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"$ref": "#/components/schemas/SnowflakeType"}
+					},
+					{"name": "sound_id", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/SnowflakeType"}}
+				]
+			}
+		},
 		"/guilds/{guild_id}/stickers": {
 			"post": {
 				"operationId": "create_guild_sticker",
@@ -27238,6 +27487,69 @@
 				}
 			}
 		},
+		"/voice/channels/{channel_id}/soundboard": {
+			"post": {
+				"operationId": "play_soundboard_sound",
+				"summary": "Play a soundboard sound in a voice channel",
+				"tags": ["Voice"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Fans out a SOUNDBOARD_SOUND_PLAY gateway event to everyone connected to the voice channel. The caller must be connected to the channel and hold connect and speak there. Clients fetch and play the audio locally.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "channel_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the channel", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the channel"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/SoundboardPlayRequest"}}}
+				}
+			}
+		},
 		"/voice/join": {
 			"post": {
 				"operationId": "create_voice_join",
@@ -30338,6 +30650,11 @@
 				},
 				"required": ["server_id", "region_id", "endpoint", "webhook_url", "node_url", "turn_servers"],
 				"additionalProperties": false
+			},
+			"SoundboardPlayRequest": {
+				"type": "object",
+				"properties": {"sound_id": {"$ref": "#/components/schemas/SnowflakeType"}},
+				"required": ["sound_id"]
 			},
 			"EntranceSoundPlayRequest": {
 				"type": "object",
@@ -37826,6 +38143,68 @@
 					}
 				},
 				"required": ["name", "image"]
+			},
+			"SoundboardSoundUpdateRequest": {
+				"type": "object",
+				"properties": {
+					"name": {"type": "string"},
+					"emoji": {"type": ["string", "null"]},
+					"volume": {"type": "integer", "minimum": 0, "maximum": 100, "description": "Playback volume as a percentage"}
+				}
+			},
+			"SoundboardSoundResponse": {
+				"type": "object",
+				"properties": {
+					"id": {"$ref": "#/components/schemas/SnowflakeStringType"},
+					"guild_id": {"$ref": "#/components/schemas/SnowflakeStringType"},
+					"name": {"type": "string"},
+					"emoji": {"type": ["string", "null"]},
+					"volume": {"type": "integer", "minimum": 0, "maximum": 100, "description": "Playback volume as a percentage"},
+					"hash": {"type": "string"},
+					"extension": {"type": "string", "enum": ["mp3", "ogg", "m4a", "wav"]},
+					"content_type": {"type": "string"},
+					"duration_ms": {"type": "integer", "minimum": 0, "maximum": 5200},
+					"size_bytes": {"type": "integer", "minimum": 0, "maximum": 524288},
+					"url": {"type": "string", "format": "uri"},
+					"creator_id": {"$ref": "#/components/schemas/SnowflakeStringType"},
+					"created_at": {
+						"type": "string",
+						"format": "date-time",
+						"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+					}
+				},
+				"required": [
+					"id",
+					"guild_id",
+					"name",
+					"emoji",
+					"volume",
+					"hash",
+					"extension",
+					"content_type",
+					"duration_ms",
+					"size_bytes",
+					"url",
+					"creator_id",
+					"created_at"
+				],
+				"additionalProperties": false
+			},
+			"SoundboardSoundCreateRequest": {
+				"type": "object",
+				"properties": {
+					"name": {"description": "Display name of the sound", "type": "string"},
+					"emoji": {"description": "Unicode emoji shown next to the sound", "type": ["string", "null"]},
+					"volume": {"type": "integer", "minimum": 0, "maximum": 100, "description": "Playback volume as a percentage"},
+					"audio": {"description": "Base64-encoded audio bytes", "$ref": "#/components/schemas/Base64ImageType"}
+				},
+				"required": ["name", "audio"]
+			},
+			"SoundboardSoundListResponse": {
+				"type": "object",
+				"properties": {"sounds": {"type": "array", "items": {"$ref": "#/components/schemas/SoundboardSoundResponse"}}},
+				"required": ["sounds"],
+				"additionalProperties": false
 			},
 			"GuildRoleUpdateRequest": {
 				"type": "object",
@@ -50977,7 +51356,7 @@
 		{"name": "Emojis"},
 		{"name": "Stickers"},
 		{"name": "Operator Pass"},
-		{"name": "Debug"},
-		{"name": "Voice"}
+		{"name": "Voice"},
+		{"name": "Debug"}
 	]
 }
