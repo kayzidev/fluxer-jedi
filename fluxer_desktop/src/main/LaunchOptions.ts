@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {IS_OFFLINE_BUILD} from '@electron/common/OfflineBuild';
+
 type LinuxInputHookMode = 'auto' | 'off' | 'evdev' | 'native';
 type LaunchToggleMode = 'auto' | 'off';
 type NativeNotificationsMode = 'auto' | 'off' | 'native' | 'electron';
@@ -169,7 +171,8 @@ export function describeLaunchDiagnosticOptions(argv: ReadonlyArray<string> = pr
 }
 
 export function shouldDisableModuleUpdatesForLaunch(argv: ReadonlyArray<string> = process.argv): boolean {
-	return hasFlag(argv, DISABLE_MODULE_UPDATES_ARGS) || truthyEnv('FLUXER_DISABLE_MODULE_UPDATES');
+	// Fork : un build FLUXER_OFFLINE=1 ne doit jamais récupérer le renderer ou le shell d'upstream (pkgs.fluxer.com).
+	return IS_OFFLINE_BUILD || hasFlag(argv, DISABLE_MODULE_UPDATES_ARGS) || truthyEnv('FLUXER_DISABLE_MODULE_UPDATES');
 }
 
 export function isDesktopUpdateRequested(argv: ReadonlyArray<string> = process.argv): boolean {
