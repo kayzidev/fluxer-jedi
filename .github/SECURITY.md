@@ -1,3 +1,3 @@
 # Security policy
 
-Report security problems privately. Our security policy, with how to report and what we cover, is at [fluxer.com/security](https://fluxer.com/security).
+Ce projet est maintenu pour un petit groupe d'amis. Pour signaler une faille, utilise le signalement privé de GitHub (onglet **Security** > **Report a vulnerability**) ou contacte directement le mainteneur, `@kayzidev`. N'ouvre pas d'issue publique pour une vulnérabilité.
