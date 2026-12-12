@@ -139,6 +139,9 @@ export const NameplatePickerSection: React.FC<NameplatePickerSectionProps> = obs
 		const [searchQuery, setSearchQuery] = useState('');
 		const [hoveredId, setHoveredId] = useState<string | null>(null);
 		const [isImportingElwey, setIsImportingElwey] = useState(false);
+		const isStaff = user.isStaff();
+		const canManageNameplate = (item: NameplateDefinition): boolean =>
+			!item.builtin && (isStaff || (item.created_by !== undefined && item.created_by === user.id));
 
 		useEffect(() => {
 			void NameplateCatalog.ensureLoaded();
@@ -260,21 +263,23 @@ export const NameplatePickerSection: React.FC<NameplatePickerSectionProps> = obs
 						</span>
 					</div>
 					<div className={styles.headerActions} data-flx="nameplates.nameplate-picker-section.header-actions">
-						<Button
-							type="button"
-							variant="secondary"
-							submitting={isImportingElwey}
-							onClick={() => void handleImportElwey()}
-							disabled={disabled || isImportingElwey}
-							data-flx="nameplates.nameplate-picker-section.import-elwey"
-						>
-							<CloudArrowDownIcon
-								size={14}
-								weight="bold"
-								data-flx="nameplates.nameplate-picker-section.cloud-arrow-down-icon"
-							/>
-							<span data-flx="nameplates.nameplate-picker-section.span">{i18n._(IMPORT_ELWEY_DESCRIPTOR)}</span>
-						</Button>
+						{isStaff && (
+							<Button
+								type="button"
+								variant="secondary"
+								submitting={isImportingElwey}
+								onClick={() => void handleImportElwey()}
+								disabled={disabled || isImportingElwey}
+								data-flx="nameplates.nameplate-picker-section.import-elwey"
+							>
+								<CloudArrowDownIcon
+									size={14}
+									weight="bold"
+									data-flx="nameplates.nameplate-picker-section.cloud-arrow-down-icon"
+								/>
+								<span data-flx="nameplates.nameplate-picker-section.span">{i18n._(IMPORT_ELWEY_DESCRIPTOR)}</span>
+							</Button>
+						)}
 						<Button
 							type="button"
 							variant="secondary"
@@ -432,7 +437,7 @@ export const NameplatePickerSection: React.FC<NameplatePickerSectionProps> = obs
 												</span>
 											</div>
 										</button>
-										{!item.builtin && (
+										{canManageNameplate(item) && (
 											<div className={styles.adminActions} data-flx="nameplates.nameplate-picker-section.admin-actions">
 												<button
 													type="button"

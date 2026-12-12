@@ -7,7 +7,7 @@ import {
 	importNameplatesFromElwey,
 	updateCustomNameplate,
 } from '@app/api/instance/nameplates/NameplateCatalogService';
-import {DefaultUserOnly, LoginRequired} from '@app/api/middleware/AuthMiddleware';
+import {DefaultUserOnly, LoginRequired, StaffOnly} from '@app/api/middleware/AuthMiddleware';
 import {RateLimitMiddleware} from '@app/api/middleware/RateLimitMiddleware';
 import {OpenAPI} from '@app/api/middleware/ResponseTypeMiddleware';
 import {RateLimitConfigs} from '@app/api/RateLimitConfig';
@@ -69,6 +69,7 @@ export function NameplateController(app: HonoApp): void {
 		RateLimitMiddleware(RateLimitConfigs.THEME_SHARE_CREATE),
 		LoginRequired,
 		DefaultUserOnly,
+		StaffOnly,
 		OpenAPI({
 			operationId: 'import_elwey_nameplates',
 			summary: 'Import nameplates catalog from elwey.fr',
@@ -77,7 +78,7 @@ export function NameplateController(app: HonoApp): void {
 			security: ['bearerToken', 'sessionToken'],
 			tags: ['Instance'],
 			description:
-				'Fetches the latest nameplates catalog (WebM animations, static PNG fallbacks, categories, and palettes) from https://elwey.fr/api/collectibles and merges them idempotently into this instance catalog.',
+				'Fetches the latest nameplates catalog (WebM animations, static PNG fallbacks, categories, and palettes) from https://elwey.fr/api/collectibles and merges them idempotently into this instance catalog. Requires instance staff access.',
 		}),
 		async (ctx) => {
 			const result = await importNameplatesFromElwey();
@@ -97,7 +98,8 @@ export function NameplateController(app: HonoApp): void {
 			statusCode: 200,
 			security: ['bearerToken', 'sessionToken'],
 			tags: ['Instance'],
-			description: 'Updates an existing custom nameplate style on this instance.',
+			description:
+				'Updates an existing custom nameplate style on this instance. Only its creator or instance staff can update it.',
 		}),
 		Validator('param', NameplateIdParam),
 		Validator('json', UpdateNameplateRequest),
@@ -122,12 +124,14 @@ export function NameplateController(app: HonoApp): void {
 			statusCode: 204,
 			security: ['bearerToken', 'sessionToken'],
 			tags: ['Instance'],
-			description: 'Deletes a custom nameplate style from this instance.',
+			description:
+				'Deletes a custom nameplate style from this instance. Only its creator or instance staff can delete it.',
 		}),
 		Validator('param', NameplateIdParam),
 		async (ctx) => {
+			const user = ctx.get('user');
 			const {nameplate_id} = ctx.req.valid('param');
-			await deleteCustomNameplate(nameplate_id);
+			await deleteCustomNameplate(nameplate_id, user);
 			return ctx.body(null, 204);
 		},
 	);

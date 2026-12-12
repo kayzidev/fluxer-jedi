@@ -9,6 +9,7 @@ import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {modal} from '@app/features/ui/commands/ModalCommands';
 import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
 import {Input} from '@app/features/ui/components/form/FormInput';
+import Users from '@app/features/user/state/Users';
 import {AvatarDecorationImport} from '@fluxer/schema/src/domains/instance/AvatarDecorationSchemas';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
@@ -86,6 +87,7 @@ export const AvatarDecorationPicker = observer(function AvatarDecorationPicker({
 	const [isImportingElwey, setIsImportingElwey] = useState(false);
 	const [isImportingJson, setIsImportingJson] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	const isStaff = Users.currentUser?.isStaff() ?? false;
 
 	useEffect(() => {
 		void AvatarDecorationCatalog.load();
@@ -180,64 +182,66 @@ export const AvatarDecorationPicker = observer(function AvatarDecorationPicker({
 			<summary data-flx="avatar-decorations.avatar-decoration-picker.summary">
 				<Trans>Avatar decoration</Trans>
 			</summary>
-			<div className={styles.actions} data-flx="avatar-decorations.avatar-decoration-picker.actions">
-				<Button
-					type="button"
-					variant="secondary"
-					submitting={isImportingElwey}
-					disabled={disabled || isBusy}
-					onClick={() => void handleImportElwey()}
-					data-flx="avatar-decorations.avatar-decoration-picker.import-elwey"
-				>
-					<CloudArrowDownIcon
-						size={14}
-						weight="bold"
-						data-flx="avatar-decorations.avatar-decoration-picker.import-elwey-icon"
-					/>
-					<span data-flx="avatar-decorations.avatar-decoration-picker.import-elwey-label">
-						{i18n._(IMPORT_ELWEY_DESCRIPTOR)}
-					</span>
-				</Button>
-				<Button
-					type="button"
-					variant="secondary"
-					submitting={isImportingJson}
-					disabled={disabled || isBusy}
-					onClick={() => fileInputRef.current?.click()}
-					data-flx="avatar-decorations.avatar-decoration-picker.import-json"
-				>
-					<UploadSimpleIcon
-						size={14}
-						weight="bold"
-						data-flx="avatar-decorations.avatar-decoration-picker.import-json-icon"
-					/>
-					<span data-flx="avatar-decorations.avatar-decoration-picker.import-json-label">
-						{i18n._(IMPORT_JSON_DESCRIPTOR)}
-					</span>
-				</Button>
-				<input
-					ref={fileInputRef}
-					type="file"
-					accept=".json,application/json"
-					className={styles.hiddenInput}
-					onChange={(event) => void handleJsonFileChange(event)}
-					data-flx="avatar-decorations.avatar-decoration-picker.file-input"
-				/>
-				{AvatarDecorationCatalog.items.length > 0 && (
+			{isStaff && (
+				<div className={styles.actions} data-flx="avatar-decorations.avatar-decoration-picker.actions">
 					<Button
 						type="button"
 						variant="secondary"
+						submitting={isImportingElwey}
 						disabled={disabled || isBusy}
-						onClick={handleClearCatalog}
-						data-flx="avatar-decorations.avatar-decoration-picker.clear-catalog"
+						onClick={() => void handleImportElwey()}
+						data-flx="avatar-decorations.avatar-decoration-picker.import-elwey"
 					>
-						<TrashIcon size={14} weight="bold" data-flx="avatar-decorations.avatar-decoration-picker.clear-icon" />
-						<span data-flx="avatar-decorations.avatar-decoration-picker.clear-label">
-							{i18n._(CLEAR_CATALOG_DESCRIPTOR)}
+						<CloudArrowDownIcon
+							size={14}
+							weight="bold"
+							data-flx="avatar-decorations.avatar-decoration-picker.import-elwey-icon"
+						/>
+						<span data-flx="avatar-decorations.avatar-decoration-picker.import-elwey-label">
+							{i18n._(IMPORT_ELWEY_DESCRIPTOR)}
 						</span>
 					</Button>
-				)}
-			</div>
+					<Button
+						type="button"
+						variant="secondary"
+						submitting={isImportingJson}
+						disabled={disabled || isBusy}
+						onClick={() => fileInputRef.current?.click()}
+						data-flx="avatar-decorations.avatar-decoration-picker.import-json"
+					>
+						<UploadSimpleIcon
+							size={14}
+							weight="bold"
+							data-flx="avatar-decorations.avatar-decoration-picker.import-json-icon"
+						/>
+						<span data-flx="avatar-decorations.avatar-decoration-picker.import-json-label">
+							{i18n._(IMPORT_JSON_DESCRIPTOR)}
+						</span>
+					</Button>
+					<input
+						ref={fileInputRef}
+						type="file"
+						accept=".json,application/json"
+						className={styles.hiddenInput}
+						onChange={(event) => void handleJsonFileChange(event)}
+						data-flx="avatar-decorations.avatar-decoration-picker.file-input"
+					/>
+					{AvatarDecorationCatalog.items.length > 0 && (
+						<Button
+							type="button"
+							variant="secondary"
+							disabled={disabled || isBusy}
+							onClick={handleClearCatalog}
+							data-flx="avatar-decorations.avatar-decoration-picker.clear-catalog"
+						>
+							<TrashIcon size={14} weight="bold" data-flx="avatar-decorations.avatar-decoration-picker.clear-icon" />
+							<span data-flx="avatar-decorations.avatar-decoration-picker.clear-label">
+								{i18n._(CLEAR_CATALOG_DESCRIPTOR)}
+							</span>
+						</Button>
+					)}
+				</div>
+			)}
 			{AvatarDecorationCatalog.items.length === 0 ? (
 				<p className={styles.empty} data-flx="avatar-decorations.avatar-decoration-picker.empty">
 					<Trans>No avatar decorations imported yet. Import the Elwey catalog or upload a catalog.json file.</Trans>

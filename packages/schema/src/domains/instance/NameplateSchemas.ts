@@ -11,7 +11,7 @@ import {
 	NAMEPLATE_URL_MAX_LENGTH,
 } from '@fluxer/constants/src/NameplateConstants';
 import {createBase64ImageType} from '@fluxer/schema/src/primitives/FileValidators';
-import {createStringType} from '@fluxer/schema/src/primitives/SchemaPrimitives';
+import {createStringType, SnowflakeStringType} from '@fluxer/schema/src/primitives/SchemaPrimitives';
 import {z} from 'zod';
 
 const NameplateHexColorSchema = z
@@ -56,6 +56,7 @@ export const NameplateDefinitionSchema = z.object({
 		.optional()
 		.describe('Optional static fallback image URL for video nameplates'),
 	animated: z.boolean().optional().describe('Whether the nameplate asset is animated'),
+	created_by: SnowflakeStringType.optional().describe('ID of the user who created this custom nameplate, when known'),
 	created_at: z.string().optional().describe('ISO8601 creation timestamp for custom nameplates'),
 });
 
