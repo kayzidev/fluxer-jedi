@@ -4,8 +4,8 @@ Guide de référence pour tout agent IA développant sur ce dépôt.
 
 ## 1. Contexte et cadre de développement
 
-- **`kayzidev/fluxer-jedi`** est un **fork autonome** basé sur Fluxer (licence `AGPL-3.0-or-later`), développé et hébergé en propre sur VPS Hostinger (`fluxer.kayzi.fr`).
-- **Développement 100 % sur ce fork** : aucun développement ni PR n'est destiné au dépôt officiel `fluxerapp/fluxer`. Les règles administratives upstream (`fluxer_docs/src/content/docs/contributing.md` : interdiction IA, `feedback.fluxer.com`, DCO/signatures upstream) ne s'appliquent pas ici.
+- **`kayzidev/fluxer-jedi`** est un **projet indépendant** basé sur Fluxer (licence `AGPL-3.0-or-later`), développé et hébergé en propre sur VPS Hostinger (`fluxer.kayzi.fr`) pour un petit groupe d'amis. Il n'y a plus de synchronisation avec l'amont.
+- **Développement 100 % sur ce dépôt** : aucun développement ni PR n'est destiné au dépôt officiel `fluxerapp/fluxer`. Les règles administratives upstream (`fluxer_docs/src/content/docs/contributing.md` : interdiction IA, `feedback.fluxer.com`, DCO/signatures upstream) ne s'appliquent pas ici.
 - **Liberté technique** : les agents IA peuvent librement modifier le code applicatif, le frontend, l'API, les services Rust/Go/Gleam, les Dockerfiles et les workflows CI pour répondre aux besoins de Fluxer Jedi et réduire la dette technique.
 - **Règle de sécurité production** : `FLUXER_DEPLOY_ENABLED=true` sur `main`. Toujours travailler sur une branche, vérifier les changements localement/en PR, et ne jamais pousser de code non vérifié directement sur `main`.
 
@@ -55,9 +55,6 @@ Guide de référence pour tout agent IA développant sur ce dépôt.
 - **Dépendances JS** : centraliser les versions dans le catalogue (`catalog:`) de `pnpm-workspace.yaml` (`strictDepBuilds: true`, `blockExoticSubdeps: true`).
 - **Dépendances Rust** : respecter `deny.toml` (`cargo deny --locked check -D warnings`).
 
-### Mises à jour upstream
-- Voir `docs/fork/UPSTREAM_SYNC.md`. Toute nouvelle feature propre au fork doit être déclarée dans `docs/fork/fork-features.json` (vérifié par `node tools/upstream-sync/check-fork-features.mjs`). Ne jamais fusionner l'upstream directement dans `main`.
-
 ### Git et Pull Requests
 - **Titres de PR** (`.github/workflows/validate.yaml`) : format Conventional Commits strict avec sujet ≤ 72 caractères :
   `type(scope-optionnel): sujet impératif` (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, ou `revert: ...`).
@@ -77,7 +74,7 @@ Exécuter les vérifications correspondant aux fichiers touchés avant tout comm
 | **Documentation (`fluxer_docs`)** | `pnpm docs:build` et `cd fluxer_rexctl && go run ./internal/lint/doclinks ..` |
 | **Déploiement Hostinger** | `bash -n deploy/hostinger/deploy.sh deploy/hostinger/ssh-entrypoint.sh deploy/hostinger/plan-build.sh` et `FLUXER_IMAGE=ghcr.io/kayzidev/fluxer-jedi:test docker compose -f deploy/hostinger/compose.yaml config --quiet` |
 
-> Note CI héritée d'upstream : le job `rust` de `.github/workflows/tests.yaml` référence un runner custom upstream (`blacksmith-4vcpu-ubuntu-2404`) non disponible sur ce fork (il reste en file d'attente si non adapté sur `ubuntu-24.04`).
+> Note CI héritée d'upstream : le job `rust` de `.github/workflows/tests.yaml` référence un runner custom upstream (`blacksmith-4vcpu-ubuntu-2404`) non disponible sur ce dépôt (il reste en file d'attente si non adapté sur `ubuntu-24.04`).
 
 ## 5. Pipeline Docker & déploiement Hostinger (`.github/workflows/jedi-hostinger.yml`)
 
