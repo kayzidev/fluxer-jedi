@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type {AuthTokenType, HonoEnv} from '@app/api/types/HonoEnv';
+import {UserFlags} from '@fluxer/constants/src/UserConstants';
 import {AccessDeniedError} from '@fluxer/errors/src/domains/core/AccessDeniedError';
+import {MissingAccessError} from '@fluxer/errors/src/domains/core/MissingAccessError';
 import {UnauthorizedError} from '@fluxer/errors/src/domains/core/UnauthorizedError';
 import {createMiddleware} from 'hono/factory';
 
@@ -39,6 +41,21 @@ export const BotOnly = createMiddleware<HonoEnv>(async (ctx, next) => {
 	}
 	if (!user.isBot) {
 		throw new AccessDeniedError();
+	}
+	await next();
+});
+
+export function isInstanceStaff(user: {flags: bigint}): boolean {
+	return (user.flags & UserFlags.STAFF) === UserFlags.STAFF;
+}
+
+export const StaffOnly = createMiddleware<HonoEnv>(async (ctx, next) => {
+	const user = ctx.get('user');
+	if (!user) {
+		throw new UnauthorizedError();
+	}
+	if (user.isBot || !isInstanceStaff(user)) {
+		throw new MissingAccessError();
 	}
 	await next();
 });

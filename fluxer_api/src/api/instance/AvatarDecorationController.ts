@@ -5,7 +5,7 @@ import {
 	importAvatarDecorationsFromElwey,
 	putAvatarDecorations,
 } from '@app/api/instance/AvatarDecorationCatalog';
-import {DefaultUserOnly, LoginRequired} from '@app/api/middleware/AuthMiddleware';
+import {DefaultUserOnly, LoginRequired, StaffOnly} from '@app/api/middleware/AuthMiddleware';
 import {RateLimitMiddleware} from '@app/api/middleware/RateLimitMiddleware';
 import {OpenAPI} from '@app/api/middleware/ResponseTypeMiddleware';
 import {RateLimitConfigs} from '@app/api/RateLimitConfig';
@@ -37,6 +37,7 @@ export function AvatarDecorationController(app: HonoApp): void {
 		RateLimitMiddleware(RateLimitConfigs.THEME_SHARE_CREATE),
 		LoginRequired,
 		DefaultUserOnly,
+		StaffOnly,
 		Validator('json', AvatarDecorationImport),
 		OpenAPI({
 			operationId: 'replace_avatar_decorations',
@@ -45,7 +46,8 @@ export function AvatarDecorationController(app: HonoApp): void {
 			statusCode: 200,
 			security: ['bearerToken', 'sessionToken'],
 			tags: ['Instance'],
-			description: 'Sets the catalog for avatar decoration media hosted on this instance.',
+			description:
+				'Sets the catalog for avatar decoration media hosted on this instance. Requires instance staff access.',
 		}),
 		async (ctx) => {
 			await putAvatarDecorations(ctx.req.valid('json'));
@@ -57,6 +59,7 @@ export function AvatarDecorationController(app: HonoApp): void {
 		RateLimitMiddleware(RateLimitConfigs.THEME_SHARE_CREATE),
 		LoginRequired,
 		DefaultUserOnly,
+		StaffOnly,
 		OpenAPI({
 			operationId: 'import_elwey_avatar_decorations',
 			summary: 'Import avatar decorations catalog from elwey.fr',
@@ -65,7 +68,7 @@ export function AvatarDecorationController(app: HonoApp): void {
 			security: ['bearerToken', 'sessionToken'],
 			tags: ['Instance'],
 			description:
-				'Fetches the latest avatar decorations catalog metadata from https://elwey.fr/api/collectibles and merges them idempotently into this instance catalog.',
+				'Fetches the latest avatar decorations catalog metadata from https://elwey.fr/api/collectibles and merges them idempotently into this instance catalog. Requires instance staff access.',
 		}),
 		async (ctx) => {
 			const result = await importAvatarDecorationsFromElwey();
