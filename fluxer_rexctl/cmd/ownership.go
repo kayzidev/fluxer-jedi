@@ -9,8 +9,8 @@ import (
 	"os/user"
 	"strconv"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/instance"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/ui"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/instance"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/ui"
 )
 
 func checkOwnership(app *App, inst *instance.Instance) error {

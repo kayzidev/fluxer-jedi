@@ -10,13 +10,13 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/backup"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/checks"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/instance"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/migrate"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/settings"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/stack"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/ui"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/backup"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/checks"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/instance"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/migrate"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/settings"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/stack"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/ui"
 )
 
 const movedDataName = "fluxer-data"

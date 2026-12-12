@@ -7,7 +7,7 @@ import (
 	"io/fs"
 	"path/filepath"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/host"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/host"
 )
 
 type SpaceUnknownError struct {

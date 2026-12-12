@@ -10,15 +10,15 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/checks"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/engine"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/host"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/instance"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/proxyconf"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/settings"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/setup"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/stack"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/ui"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/checks"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/engine"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/host"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/instance"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/proxyconf"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/settings"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/setup"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/stack"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/ui"
 )
 
 func (in *installer) tasks() []ui.Task {

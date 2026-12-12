@@ -9,8 +9,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/release"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/voice"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/release"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/voice"
 )
 
 func waitForPublicEndpoint(ctx context.Context, endpoint string, limit time.Duration) error {

@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/stamp"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/stamp"
 )
 
 const FileName = "updates.json"

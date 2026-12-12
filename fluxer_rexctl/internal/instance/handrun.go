@@ -21,11 +21,11 @@ import (
 	"github.com/compose-spec/compose-go/v2/types"
 	"go.yaml.in/yaml/v4"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/engine"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/envfile"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/secrets"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/stack"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/ui"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/engine"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/envfile"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/secrets"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/stack"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/ui"
 )
 
 const (

@@ -2,7 +2,7 @@
 
 package deploy
 
-import "github.com/fluxerapp/fluxer/fluxer_rexctl/internal/engine"
+import "github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/engine"
 
 type ApplyOptions struct {
 	Pull        bool

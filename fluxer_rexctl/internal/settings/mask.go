@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/secrets"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/secrets"
 )
 
 const Masked = "set"

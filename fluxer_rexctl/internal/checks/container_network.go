@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/engine"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/settings"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/engine"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/settings"
 )
 
 func init() {

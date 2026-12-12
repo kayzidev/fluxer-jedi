@@ -6,7 +6,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/engine"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/engine"
 )
 
 var errEjected = errors.New("instance: managed by hand after rexctl eject")

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/mdx"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/mdx"
 )
 
 type SettingRef struct {

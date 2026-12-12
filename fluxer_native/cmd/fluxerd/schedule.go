@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/backup"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/logs"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/supervise"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/backup"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/logs"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/supervise"
 )
 
 const (

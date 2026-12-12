@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
 )
 
 var errOtherInstance = errors.New("another Fluxer instance runs on this machine")

@@ -13,12 +13,12 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/adminapi"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/deploy"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/instance"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/settings"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/ui"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/voice"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/adminapi"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/deploy"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/instance"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/settings"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/ui"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/voice"
 )
 
 func runVoiceAddPrint(ctx context.Context, app *App, c *cobra.Command, f *voiceFlags) error {

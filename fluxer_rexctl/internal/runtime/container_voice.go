@@ -6,9 +6,9 @@ import (
 	"context"
 	"io"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/host"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/instance"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/ui"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/host"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/instance"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/ui"
 )
 
 type containerVoice struct{ r *containerRT }

@@ -15,8 +15,8 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/backup"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/backup"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
 )
 
 const imageUID = 65532

@@ -6,11 +6,11 @@ import (
 	"context"
 	"os"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/instance"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/native"
-	rt "github.com/fluxerapp/fluxer/fluxer_rexctl/internal/runtime"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/stack"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/ui"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/instance"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/native"
+	rt "github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/runtime"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/stack"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/ui"
 )
 
 func nativeBackup(ctx context.Context, app *App, inst *instance.Instance, n *native.Stack, set *stack.Set, title, reason string) (string, error) {

@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/lock"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/lock"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
 )
 
 type fakeSupervisor struct {

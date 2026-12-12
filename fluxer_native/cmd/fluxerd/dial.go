@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
 )
 
 func cmdDial(args []string) error {

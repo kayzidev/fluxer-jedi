@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
 )
 
 var voiceIDPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)

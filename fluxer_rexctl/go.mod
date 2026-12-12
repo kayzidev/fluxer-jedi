@@ -1,4 +1,4 @@
-module github.com/fluxerapp/fluxer/fluxer_rexctl
+module github.com/kayzidev/fluxer-jedi/fluxer_rexctl
 
 go 1.27.0
 

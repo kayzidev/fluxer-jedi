@@ -16,9 +16,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/envfile"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/settings"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/voice"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/envfile"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/settings"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/voice"
 )
 
 const StateSchema = generatedSchema + 5

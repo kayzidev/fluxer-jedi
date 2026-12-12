@@ -24,12 +24,12 @@ import (
 
 	"github.com/nats-io/nats.go"
 
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/backup"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/children"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/config"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/natsembed"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/secrets"
-	"github.com/fluxerapp/fluxer/fluxer_native/internal/spec"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/backup"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/children"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/config"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/natsembed"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/secrets"
+	"github.com/kayzidev/fluxer-jedi/fluxer_native/internal/spec"
 )
 
 const importUsage = "usage: fluxerd import [--dir d | --out -] <kubectl or docker inspect JSON, or .env file | ->"

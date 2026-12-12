@@ -9,7 +9,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/backup"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/backup"
 )
 
 const backupMaxAge = 7 * 24 * time.Hour

@@ -6,8 +6,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/secrets"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/settings"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/secrets"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/settings"
 )
 
 func init() {

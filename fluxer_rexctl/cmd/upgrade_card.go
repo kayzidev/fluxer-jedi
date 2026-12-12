@@ -7,13 +7,13 @@ import (
 
 	"github.com/distribution/reference"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/host"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/instance"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/release"
-	rt "github.com/fluxerapp/fluxer/fluxer_rexctl/internal/runtime"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/runtime/upgrade"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/settings"
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/internal/ui"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/host"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/instance"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/release"
+	rt "github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/runtime"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/runtime/upgrade"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/settings"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/internal/ui"
 )
 
 func backupWords(policy string) string {

@@ -5,7 +5,7 @@ package main
 import (
 	"os"
 
-	"github.com/fluxerapp/fluxer/fluxer_rexctl/cmd"
+	"github.com/kayzidev/fluxer-jedi/fluxer_rexctl/cmd"
 )
 
 var (
