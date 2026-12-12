@@ -1,0 +1,113 @@
+name: Fluxer Jedi · Desktop (Linux + Windows)
+
+# Build manuel du client desktop depuis CE fork (avec le soundboard etc.).
+# Le client desktop embarque sa propre copie de l'app web : il faut donc le rebuilder
+# à chaque feature UI. Aucun secret, aucune release publique : les builds sont des artefacts
+# du run (téléchargeables par les gens ayant accès au repo). FLUXER_OFFLINE=1 coupe l'updater
+# upstream (pkgs.fluxer.com) qui écraserait sinon l'UI du fork par celle d'upstream.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branche ou commit à builder"
+        type: string
+        default: main
+      platforms:
+        description: "Plateformes"
+        type: choice
+        default: both
+        options:
+          - both
+          - linux
+          - windows
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jedi-desktop-${{ github.run_id }}
+  cancel-in-progress: false
+
+env:
+  BUILD_CHANNEL: stable
+  NODE_ENV: production
+  FLUXER_OFFLINE: "1"
+  FLUXER_ALLOW_STOCK_ELECTRON: "1"
+  FLUXER_LAUNCH_COMMAND: fluxer
+  pnpm_config_pm_on_fail: ignore
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    if: inputs.platforms == 'both' || inputs.platforms == matrix.key
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: linux
+            name: Linux x64
+            os: ubuntu-24.04
+          - key: windows
+            name: Windows x64
+            os: windows-2025
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Version (CalVer YYYY.MDD.RUN)
+        shell: bash
+        run: echo "BUILD_VERSION=$(date -u +%Y.%-m%d).${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 26
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
+
+      - name: Rust toolchain (+ wasm32)
+        shell: bash
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          rustup target add wasm32-unknown-unknown
+          WB="$(awk '/^name = "wasm-bindgen"$/{getline; gsub(/[^0-9.]/,"",$0); print; exit}' Cargo.lock)"
+          cargo install wasm-bindgen-cli --version "$WB" --locked
+
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+
+      - name: Dépendances système (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpipewire-0.3-dev libfido2-dev libudev-dev libclang-dev clang llvm pkg-config
+
+      - name: Installer les dépendances JS
+        shell: bash
+        run: pnpm install --frozen-lockfile --filter 'fluxer_desktop...' --filter 'fluxer_app...'
+
+      - name: Build + package (dossier décompressé)
+        shell: bash
+        run: pnpm --filter fluxer_desktop package:dir
+
+      - name: Archive
+        shell: bash
+        run: |
+          cd fluxer_desktop/dist-electron
+          dir="$(ls -d *-unpacked | head -n1)"
+          name="fluxer-jedi-desktop-${BUILD_VERSION}-${{ matrix.key }}-x64"
+          if [ "${{ matrix.key }}" = windows ]; then
+            7z a -tzip "../../${name}.zip" "./${dir}/*" >/dev/null
+          else
+            tar -czf "../../${name}.tar.gz" "${dir}"
+          fi
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fluxer-jedi-desktop-${{ matrix.key }}
+          path: |
+            fluxer-jedi-desktop-*.zip
+            fluxer-jedi-desktop-*.tar.gz
+          retention-days: 14
