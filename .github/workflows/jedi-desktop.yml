@@ -38,6 +38,8 @@ env:
   NODE_ENV: production
   FLUXER_OFFLINE: "1"
   FLUXER_ALLOW_STOCK_ELECTRON: "1"
+  # Linux buildé sur ubuntu-24.04 : binaires qui demandent glibc >= 2.39 (Fedora 40+, Ubuntu 24.04+, Debian 13+, Arch)
+  FLUXER_ALLOW_NEWER_GLIBC: "1"
   FLUXER_LAUNCH_COMMAND: fluxer
   pnpm_config_pm_on_fail: ignore
 
