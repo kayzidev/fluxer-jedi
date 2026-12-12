@@ -12696,7 +12696,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Sets the catalog for avatar decoration media hosted on this instance.",
+				"description": "Sets the catalog for avatar decoration media hosted on this instance. Requires instance staff access.",
 				"security": [{"sessionToken": []}],
 				"requestBody": {
 					"required": true,
@@ -12755,7 +12755,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Fetches the latest avatar decorations catalog metadata from https://elwey.fr/api/collectibles and merges them idempotently into this instance catalog.",
+				"description": "Fetches the latest avatar decorations catalog metadata from https://elwey.fr/api/collectibles and merges them idempotently into this instance catalog. Requires instance staff access.",
 				"security": [{"sessionToken": []}]
 			}
 		},
@@ -12993,7 +12993,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Fetches the latest nameplates catalog (WebM animations, static PNG fallbacks, categories, and palettes) from https://elwey.fr/api/collectibles and merges them idempotently into this instance catalog.",
+				"description": "Fetches the latest nameplates catalog (WebM animations, static PNG fallbacks, categories, and palettes) from https://elwey.fr/api/collectibles and merges them idempotently into this instance catalog. Requires instance staff access.",
 				"security": [{"sessionToken": []}]
 			}
 		},
@@ -13046,7 +13046,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Updates an existing custom nameplate style on this instance.",
+				"description": "Updates an existing custom nameplate style on this instance. Only its creator or instance staff can update it.",
 				"security": [{"sessionToken": []}],
 				"parameters": [
 					{
@@ -13107,7 +13107,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Deletes a custom nameplate style from this instance.",
+				"description": "Deletes a custom nameplate style from this instance. Only its creator or instance staff can delete it.",
 				"security": [{"sessionToken": []}],
 				"parameters": [
 					{
@@ -37630,6 +37630,10 @@
 						"anyOf": [{"type": "string", "maxLength": 1024}, {"type": "null"}]
 					},
 					"animated": {"description": "Whether the nameplate asset is animated", "type": "boolean"},
+					"created_by": {
+						"description": "ID of the user who created this custom nameplate, when known",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
 					"created_at": {"description": "ISO8601 creation timestamp for custom nameplates", "type": "string"}
 				},
 				"required": ["id", "name", "category", "kind", "builtin", "accent_color", "fade_mask"],
