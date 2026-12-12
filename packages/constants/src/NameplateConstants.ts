@@ -37,6 +37,7 @@ export interface NameplateDefinition {
 	readonly asset_url?: string | null;
 	readonly static_url?: string | null;
 	readonly animated?: boolean;
+	readonly created_by?: string;
 	readonly created_at?: string;
 }
 

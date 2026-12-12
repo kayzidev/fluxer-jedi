@@ -13,6 +13,7 @@ import {
 	toStoredBrandingAsset,
 } from '@app/api/instance/InstanceAssetReferences';
 import {Logger} from '@app/api/Logger';
+import {isInstanceStaff} from '@app/api/middleware/AuthMiddleware';
 import {getEntityAssetService} from '@app/api/middleware/ServiceSingletons';
 import type {User} from '@app/api/models/User';
 import {InstanceConfiguration} from '@app/api/Tables';
@@ -31,6 +32,7 @@ import {
 } from '@fluxer/constants/src/NameplateConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {InputValidationError} from '@fluxer/errors/src/domains/core/InputValidationError';
+import {MissingAccessError} from '@fluxer/errors/src/domains/core/MissingAccessError';
 import {NotFoundError} from '@fluxer/errors/src/domains/core/NotFoundError';
 import {ServiceUnavailableError} from '@fluxer/errors/src/domains/core/ServiceUnavailableError';
 import type {
@@ -70,6 +72,7 @@ interface StoredCustomNameplate {
 	asset_url?: string | null;
 	static_url?: string | null;
 	animated?: boolean;
+	created_by?: string;
 	created_at: string;
 }
 
@@ -122,6 +125,7 @@ function parseStoredItem(raw: unknown): StoredCustomNameplate | null {
 	const assetUrl = typeof raw.asset_url === 'string' ? raw.asset_url : null;
 	const staticUrl = typeof raw.static_url === 'string' ? raw.static_url : null;
 	const animated = typeof raw.animated === 'boolean' ? raw.animated : undefined;
+	const createdBy = typeof raw.created_by === 'string' && /^\d+$/.test(raw.created_by) ? raw.created_by : undefined;
 
 	return {
 		id: raw.id,
@@ -138,6 +142,7 @@ function parseStoredItem(raw: unknown): StoredCustomNameplate | null {
 		...(assetUrl ? {asset_url: assetUrl} : {}),
 		...(staticUrl ? {static_url: staticUrl} : {}),
 		...(animated !== undefined ? {animated} : {}),
+		...(createdBy ? {created_by: createdBy} : {}),
 		created_at: createdAt,
 	};
 }
@@ -182,6 +187,7 @@ function resolveStoredItem(item: StoredCustomNameplate): NameplateDefinitionResp
 		...(resolvedAssetUrl !== null ? {asset_url: resolvedAssetUrl} : {}),
 		...(item.static_url !== undefined ? {static_url: item.static_url} : {}),
 		...(item.animated !== undefined ? {animated: item.animated} : {}),
+		...(item.created_by ? {created_by: item.created_by} : {}),
 		created_at: item.created_at,
 	};
 }
@@ -267,6 +273,16 @@ async function deleteUnusedAssetRef(
 	}
 }
 
+function assertCanManageNameplate(item: StoredCustomNameplate, user: User): void {
+	if (isInstanceStaff(user)) {
+		return;
+	}
+	if (item.created_by !== undefined && item.created_by === user.id.toString()) {
+		return;
+	}
+	throw new MissingAccessError();
+}
+
 export async function getNameplateCatalog(): Promise<NameplateCatalogResponse> {
 	const doc = await readStoredDocument();
 	const builtin = BUILTIN_NAMEPLATES.map(mapBuiltinToResponse);
@@ -350,6 +366,7 @@ export async function createCustomNameplate(
 		...(assetUrl ? {asset_url: assetUrl} : {}),
 		...(staticUrl ? {static_url: staticUrl} : {}),
 		...(animated !== undefined ? {animated} : {}),
+		created_by: uploader.id.toString(),
 		created_at: new Date().toISOString(),
 	};
 
@@ -383,6 +400,7 @@ export async function updateCustomNameplate(
 		throw new NotFoundError({code: APIErrorCodes.NOT_FOUND});
 	}
 	const existing = doc.items[index];
+	assertCanManageNameplate(existing, uploader);
 	const entityAssetService = getEntityAssetService();
 	const nextKind = data.kind ?? existing.kind;
 	let preparedUpload: PreparedAssetUpload | null = null;
@@ -489,12 +507,13 @@ export async function updateCustomNameplate(
 	return resolveStoredItem(updatedItem);
 }
 
-export async function deleteCustomNameplate(nameplateId: string): Promise<void> {
+export async function deleteCustomNameplate(nameplateId: string, requester: User): Promise<void> {
 	const doc = await readStoredDocument(true);
 	const existing = doc.items.find((item) => item.id === nameplateId);
 	if (!existing) {
 		throw new NotFoundError({code: APIErrorCodes.NOT_FOUND});
 	}
+	assertCanManageNameplate(existing, requester);
 	const nextItems = doc.items.filter((item) => item.id !== nameplateId);
 	await writeStoredDocument({version: doc.version + 1, items: nextItems});
 	if (existing.asset_ref) {

@@ -55,6 +55,9 @@ Guide de référence pour tout agent IA développant sur ce dépôt.
 - **Dépendances JS** : centraliser les versions dans le catalogue (`catalog:`) de `pnpm-workspace.yaml` (`strictDepBuilds: true`, `blockExoticSubdeps: true`).
 - **Dépendances Rust** : respecter `deny.toml` (`cargo deny --locked check -D warnings`).
 
+### Mises à jour upstream
+- Voir `docs/fork/UPSTREAM_SYNC.md`. Toute nouvelle feature propre au fork doit être déclarée dans `docs/fork/fork-features.json` (vérifié par `node tools/upstream-sync/check-fork-features.mjs`). Ne jamais fusionner l'upstream directement dans `main`.
+
 ### Git et Pull Requests
 - **Titres de PR** (`.github/workflows/validate.yaml`) : format Conventional Commits strict avec sujet ≤ 72 caractères :
   `type(scope-optionnel): sujet impératif` (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, ou `revert: ...`).

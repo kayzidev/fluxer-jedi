@@ -26,7 +26,7 @@ import {
 	MessagesByAuthorV2,
 } from '@app/api/Tables';
 import {startEarly} from '@app/api/utils/ConcurrencyUtils';
-import {generateSnowflake} from '@fluxer/snowflake/src/Snowflake';
+import {generateSnowflake, TIMESTAMP_SHIFT} from '@fluxer/snowflake/src/Snowflake';
 import * as BucketUtils from '@fluxer/snowflake/src/SnowflakeBuckets';
 
 function getLogger() {
@@ -804,6 +804,10 @@ export class MessageDataRepository {
 		);
 	}
 
+	/**
+	 * Hands a historical message imported through a webhook over to a real user. Only backdated imports qualify
+	 * (message snowflake older than its webhook): live webhook posts such as bot or integration messages stay put.
+	 */
 	async reattributeImportedMessage(
 		channelId: ChannelID,
 		messageId: MessageID,
@@ -813,6 +817,7 @@ export class MessageDataRepository {
 		if (!message) return 'missing';
 		if (message.authorId === targetUserId && message.webhookId === null) return 'already';
 		if (message.authorId !== null || message.webhookId === null) return 'skipped';
+		if (!isBackdatedWebhookImport(message.id, message.webhookId)) return 'skipped';
 		await upsertOne(
 			Messages.patchByPk(
 				{
@@ -936,4 +941,8 @@ export class MessageDataRepository {
 			);
 		}
 	}
+}
+
+export function isBackdatedWebhookImport(messageId: bigint, webhookId: bigint): boolean {
+	return messageId >> TIMESTAMP_SHIFT < webhookId >> TIMESTAMP_SHIFT;
 }

@@ -28,6 +28,7 @@ export interface DiscordClaimRow {
 	joined_at: string | null;
 	avatar_url: string | null;
 	avatar_data: string | null;
+	roles_imported_by_user_id: UserID | null;
 	message_chunks: number;
 	message_count: number;
 	claimed_by_user_id: UserID | null;
@@ -45,6 +46,7 @@ export const DISCORD_CLAIM_COLUMNS = [
 	'joined_at',
 	'avatar_url',
 	'avatar_data',
+	'roles_imported_by_user_id',
 	'message_chunks',
 	'message_count',
 	'claimed_by_user_id',
