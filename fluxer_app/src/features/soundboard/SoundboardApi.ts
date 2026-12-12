@@ -27,3 +27,14 @@ export async function deleteGuildSoundboardSound(guildId: string, soundId: strin
 export async function playSoundboardSound(channelId: string, soundId: string): Promise<void> {
 	await http.post(`/voice/channels/${channelId}/soundboard`, {body: {sound_id: soundId}});
 }
+
+export async function updateGuildSoundboardSound(
+	guildId: string,
+	soundId: string,
+	patch: {name?: string; emoji?: string | null; volume?: number},
+): Promise<SoundboardSoundResponse> {
+	const response = await http.patch<SoundboardSoundResponse>(`/guilds/${guildId}/soundboard-sounds/${soundId}`, {
+		body: patch,
+	});
+	return response.body;
+}
