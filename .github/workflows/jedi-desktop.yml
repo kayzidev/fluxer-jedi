@@ -38,19 +38,12 @@ env:
 
 jobs:
   build:
-    name: ${{ matrix.name }}
-    if: inputs.platforms == 'both' || inputs.platforms == matrix.key
+    name: ${{ matrix.key == 'windows' && 'Windows x64' || 'Linux x64' }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - key: linux
-            name: Linux x64
-            os: ubuntu-24.04
-          - key: windows
-            name: Windows x64
-            os: windows-2025
-    runs-on: ${{ matrix.os }}
+        key: ${{ fromJSON(inputs.platforms == 'both' && '["linux","windows"]' || format('["{0}"]', inputs.platforms)) }}
+    runs-on: ${{ matrix.key == 'windows' && 'windows-2025' || 'ubuntu-24.04' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
