@@ -38,8 +38,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: fluxer-jedi-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
-  cancel-in-progress: false
+  # PR : un seul run par branche (le plus récent gagne). Push/dispatch : pas de file au niveau du workflow,
+  # la sérialisation se fait par job (build annulable, déploiement jamais interrompu).
+  group: fluxer-jedi-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   IMAGE: ghcr.io/kayzidev/fluxer-jedi
@@ -59,7 +61,6 @@ jobs:
           FLUXER_IMAGE=ghcr.io/kayzidev/fluxer-jedi:test docker compose -f deploy/hostinger/compose.yaml config --quiet
 
   plan:
-    needs: validate
     if: github.repository == 'kayzidev/fluxer-jedi' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -77,6 +78,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
       - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
         with:
@@ -149,6 +151,10 @@ jobs:
     if: needs.plan.outputs.mode != 'skip'
     runs-on: ${{ vars.FLUXER_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 180
+    # Un build périmé est inutile : le déploiement ignore déjà tout commit qui n'est plus la tête de main.
+    concurrency:
+      group: fluxer-jedi-image-production
+      cancel-in-progress: true
     permissions:
       contents: read
       packages: write
@@ -308,6 +314,10 @@ jobs:
       github.event.inputs.skip_deploy != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    # Un déploiement SSH en cours n'est jamais interrompu ; le suivant attend son tour.
+    concurrency:
+      group: fluxer-jedi-deploy-production
+      cancel-in-progress: false
     permissions:
       packages: read
       contents: read
