@@ -5,6 +5,7 @@ import path from 'node:path';
 import {getDesktopWindowBehaviorSettings} from '@electron/common/DesktopConfig';
 import {DESKTOP_APP_NAME} from '@electron/common/DesktopIdentity';
 import {errorMessage} from '@electron/common/ErrorMessage';
+import {IS_OFFLINE_BUILD} from '@electron/common/OfflineBuild';
 import {configureUserDataPath} from '@electron/common/UserDataPath';
 import {isAccountEngineAvailable} from '@electron/main/AccountEngineHost';
 import {startAccountEngine, stopAccountEngine} from '@electron/main/AccountEngineIpc';
@@ -75,6 +76,7 @@ import {
 	registerIpcHandlers,
 	warmGatewayTransport,
 } from '@electron/main/IpcHandlers';
+import {startJediDesktopUpdates} from '@electron/main/JediUpdateRuntime';
 import {initializeJumpList} from '@electron/main/JumpList';
 import {describeLaunchDiagnosticOptions, shouldDisableModuleUpdatesForLaunch} from '@electron/main/LaunchOptions';
 import {cleanupLegacyHarvestHandlers, registerLegacyHarvestHandlers} from '@electron/main/LegacyHarvestIpc';
@@ -813,11 +815,14 @@ export async function startMainApp(
 export {readBootSession};
 
 export async function finishMainAppStartup(): Promise<void> {
-	if (process.env.FLUXER_OFFLINE !== '1' && !shouldDisableModuleUpdatesForLaunch()) {
+	if (IS_OFFLINE_BUILD || !shouldDisableModuleUpdatesForLaunch()) {
 		runStartupPhase('updater', () => registerUpdater(getMainWindow));
 	}
 	await new Promise<void>((resolve) => setImmediate(resolve));
 	await new Promise<void>((resolve) => onMainWindowReady(resolve));
+	if (IS_OFFLINE_BUILD) {
+		runStartupPhase('jedi-updater', startJediDesktopUpdates);
+	}
 	const launchNetLog = startLaunchNetLog();
 	stopStartupIfQuitting();
 	runStartupPhase('gateway-transport-warmup', warmGatewayTransport);

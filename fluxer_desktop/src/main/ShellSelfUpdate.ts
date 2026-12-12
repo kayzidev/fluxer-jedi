@@ -12,7 +12,7 @@ import {
 import {relaunchStableLaunchPath} from '@electron/main/LinuxLaunchPath';
 import {moduleNetworkFetch} from '@electron/main/ModuleNetworkFetch';
 import {compareShellVersions} from '@electron/main/ModuleVersion';
-import {getUpdateBaseUrl} from '@electron/main/ShellDownloadFormats';
+import {getAppImageDownloadUrl, getLatestInfoUrl, getUpdateBaseUrl} from '@electron/main/ShellDownloadFormats';
 import type {ShellUpdateCapability, ShellUpdatePlan} from '@electron/main/ShellUpdateCapability';
 import {
 	clearVelopackApplyAttempt,
@@ -220,7 +220,7 @@ async function stageVelopackUpdate(
 }
 
 async function fetchPublishedAppImage(): Promise<{version: string; sha256: string | null}> {
-	const response = await net.fetch(`${getUpdateBaseUrl()}/latest`, {
+	const response = await net.fetch(getLatestInfoUrl(), {
 		cache: 'no-store',
 		headers: {Accept: 'application/json', 'Cache-Control': 'no-cache'},
 	});
@@ -251,7 +251,7 @@ async function stageAppImageUpdateOnce(
 		const observers = new Set<(percent: number) => void>();
 		const staged = stageAppImageUpdate({
 			target,
-			url: `${getUpdateBaseUrl()}/${version}/appimage`,
+			url: getAppImageDownloadUrl(version),
 			expectedSha256,
 			fetchImpl: moduleNetworkFetch,
 			onProgress: ({transferred, total}) => {

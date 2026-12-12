@@ -2,10 +2,12 @@
 
 import {BUILD_CHANNEL} from '@electron/common/BuildChannel';
 import {DOWNLOAD_PAGE_URLS} from '@electron/common/Constants';
-import {getUpdateBaseUrl, type ManualDesktopFormat} from '@electron/main/ShellDownloadFormats';
+import {IS_OFFLINE_BUILD} from '@electron/common/OfflineBuild';
+import {isPortableMode} from '@electron/common/UserDataPath';
+import {JEDI_RELEASES_PAGE_URL} from '@electron/main/JediUpdateFeed';
+import type {ManualDesktopFormat} from '@electron/main/ShellDownloadFormats';
 
-export const UPDATE_BASE_URL = getUpdateBaseUrl();
-export const DOWNLOAD_PAGE_URL = DOWNLOAD_PAGE_URLS[BUILD_CHANNEL];
+export const DOWNLOAD_PAGE_URL = IS_OFFLINE_BUILD ? JEDI_RELEASES_PAGE_URL : DOWNLOAD_PAGE_URLS[BUILD_CHANNEL];
 
 export type ManualLatestFile = {url: string; sha256: string | null};
 
@@ -20,7 +22,7 @@ function getManualDownloadFormatPreference(): Array<ManualDesktopFormat> {
 		return ['dmg', 'zip'];
 	}
 	if (process.platform === 'win32') {
-		return ['setup'];
+		return isPortableMode() ? ['zip', 'setup'] : ['setup'];
 	}
 	return [];
 }

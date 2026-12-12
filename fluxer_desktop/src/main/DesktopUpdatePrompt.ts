@@ -136,13 +136,10 @@ async function offerDesktopUpdate(): Promise<void> {
 }
 
 export function canCheckForUpdatesFromShell(): boolean {
-	return !IS_OFFLINE_BUILD && !shouldDisableModuleUpdatesForLaunch();
+	return IS_OFFLINE_BUILD || !shouldDisableModuleUpdatesForLaunch();
 }
 
 export function checkForUpdatesFromShell(): Promise<void> {
-	if (IS_OFFLINE_BUILD) {
-		return Promise.resolve();
-	}
 	checking ??= runUpdateCheck()
 		.catch((error: unknown) => {
 			logger.error('The native update prompt failed', error);

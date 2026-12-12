@@ -249,9 +249,6 @@ class Updater {
 	}
 
 	private async bootstrap(): Promise<void> {
-		if (getElectronAPI()?.offlineBuild === true) {
-			return;
-		}
 		if (this.isNative) {
 			await this.bootstrapNative();
 			await this.bootstrapDesktopUpdate();
