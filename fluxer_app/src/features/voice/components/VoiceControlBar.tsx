@@ -9,6 +9,7 @@ import {SoundType} from '@app/features/notification/utils/SoundUtils';
 import Permission from '@app/features/permissions/state/Permission';
 import NativePermission from '@app/features/permissions/system/state/NativePermission';
 import {Logger} from '@app/features/platform/utils/AppLogger';
+import {SoundboardControl} from '@app/features/soundboard/SoundboardControl';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import {MenuGroup} from '@app/features/ui/action_menu/MenuGroup';
 import {MenuItem} from '@app/features/ui/action_menu/MenuItem';
@@ -1032,6 +1033,13 @@ const VoiceControlBarInner = observer(function VoiceControlBarInner() {
 			{outputControl}
 			{cameraControl}
 			{screenShareControl}
+			{guildId && channelId ? (
+				<SoundboardControl
+					guildId={guildId}
+					channelId={channelId}
+					data-flx="voice.voice-control-bar.voice-control-bar-inner.soundboard-control"
+				/>
+			) : null}
 			<Tooltip
 				text={i18n._(MORE_OPTIONS_DESCRIPTOR)}
 				data-flx="voice.voice-control-bar.voice-control-bar-inner.tooltip--7"
