@@ -47306,3 +47306,13 @@ msgstr "Увеличить"
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
 msgid "Zoom out"
 msgstr "Уменьшить"
+
+#. Description for the manual microphone gain slider shown when automatic gain control is turned off.
+#: src/features/voice/components/ManualMicGainSlider.tsx
+msgid "Automatic gain control is off, so set how loud your mic sounds yourself."
+msgstr ""
+
+#. Label for the microphone gain slider shown when automatic gain control is turned off.
+#: src/features/voice/components/ManualMicGainSlider.tsx
+msgid "Manual mic gain"
+msgstr ""

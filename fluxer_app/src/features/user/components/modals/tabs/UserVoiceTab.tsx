@@ -43,6 +43,7 @@ import {
 	RELEASE_DELAY_DESCRIPTOR,
 } from '@app/features/user/utils/UserMessageDescriptors';
 import * as VoiceSettingsCommands from '@app/features/voice/commands/VoiceSettingsCommands';
+import {ManualMicGainSlider} from '@app/features/voice/components/ManualMicGainSlider';
 import {NoiseSuppressionStrengthRow} from '@app/features/voice/components/NoiseSuppressionStrengthRow';
 import MediaEngine from '@app/features/voice/engine/MediaEngineFacade';
 import {supportsVoiceOutputDeviceSelection} from '@app/features/voice/engine/VoiceSharedAudioContext';
@@ -437,14 +438,20 @@ export const VoiceTab: React.FC<VoiceTabProps> = observer(({voiceSettings}) => {
 		</>
 	);
 	const renderAutoGainControlSwitch = () => (
-		<Switch
-			label={i18n._(VOICE_AUTOMATIC_GAIN_CONTROL_DESCRIPTOR)}
-			description={i18n._(AUTO_GAIN_DESCRIPTION_DESCRIPTOR)}
-			value={autoGainControl}
-			onChange={(value) => VoiceSettingsCommands.update({autoGainControl: value})}
-			ariaLabel={i18n._(VOICE_AUTOMATIC_GAIN_CONTROL_DESCRIPTOR)}
-			data-flx="user.voice-tab.render-auto-gain-control-switch.switch.update-auto-gain-control"
-		/>
+		<>
+			<Switch
+				label={i18n._(VOICE_AUTOMATIC_GAIN_CONTROL_DESCRIPTOR)}
+				description={i18n._(AUTO_GAIN_DESCRIPTION_DESCRIPTOR)}
+				value={autoGainControl}
+				onChange={(value) => VoiceSettingsCommands.update({autoGainControl: value})}
+				ariaLabel={i18n._(VOICE_AUTOMATIC_GAIN_CONTROL_DESCRIPTOR)}
+				data-flx="user.voice-tab.render-auto-gain-control-switch.switch.update-auto-gain-control"
+			/>
+			<ManualMicGainSlider
+				dataFlx="user.voice-tab.render-auto-gain-control-switch.manual-mic-gain"
+				data-flx="user.user-voice-tab.render-auto-gain-control-switch.manual-mic-gain-slider"
+			/>
+		</>
 	);
 	const renderStereoMicrophoneSwitch = (dataFlx: string) =>
 		stereoMicrophoneAvailable && (

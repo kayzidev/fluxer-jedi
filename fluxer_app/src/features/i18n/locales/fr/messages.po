@@ -47423,3 +47423,13 @@ msgstr "Steam n’est pas activé sur cette instance."
 #: src/features/connection/components/SteamPresence.tsx
 msgid "Steam linked. No game detected. Check that your Steam game details are public."
 msgstr "Steam est lié. Aucun jeu détecté. Vérifie que les détails de tes jeux sont publics dans les paramètres de confidentialité Steam."
+
+#. Description for the manual microphone gain slider shown when automatic gain control is turned off.
+#: src/features/voice/components/ManualMicGainSlider.tsx
+msgid "Automatic gain control is off, so set how loud your mic sounds yourself."
+msgstr "Le contrôle automatique du gain est désactivé : réglez vous-même le volume de votre micro."
+
+#. Label for the microphone gain slider shown when automatic gain control is turned off.
+#: src/features/voice/components/ManualMicGainSlider.tsx
+msgid "Manual mic gain"
+msgstr "Gain manuel du micro"

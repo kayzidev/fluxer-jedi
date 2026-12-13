@@ -7,6 +7,7 @@ import {Switch} from '@app/features/ui/components/form/FormSwitch';
 import {RadioGroup, type RadioOption} from '@app/features/ui/radio_group/RadioGroup';
 import {CompactComboboxRow} from '@app/features/user/components/modals/tabs/components/CompactComboboxRow';
 import * as VoiceSettingsCommands from '@app/features/voice/commands/VoiceSettingsCommands';
+import {ManualMicGainSlider} from '@app/features/voice/components/ManualMicGainSlider';
 import {NoiseSuppressionStrengthRow} from '@app/features/voice/components/NoiseSuppressionStrengthRow';
 import styles from '@app/features/voice/components/VoiceConnectionStatus.module.css';
 import VoiceSettings from '@app/features/voice/state/VoiceSettings';
@@ -158,6 +159,10 @@ export const AudioProcessingModal = observer(() => {
 								onChange={(checked) => VoiceSettingsCommands.update({autoGainControl: checked})}
 								compact
 								data-flx="voice.voice-connection-status.audio-processing-modal.switch.update--2"
+							/>
+							<ManualMicGainSlider
+								dataFlx="voice.voice-connection-status.audio-processing-modal.manual-mic-gain"
+								data-flx="voice.voice-connection-status.audio-processing-modal.manual-mic-gain-slider"
 							/>
 						</div>
 					)}
