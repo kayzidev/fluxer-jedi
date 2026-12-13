@@ -1,24 +1,28 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {randomUUID} from 'node:crypto';
+import {SsoIdentityRepository} from '@app/api/auth/services/SsoIdentityRepository';
 import {
 	createAuthHarness,
 	createTestAccount,
 	createUniqueEmail,
 	disableSso,
+	enableTotp,
 	setUserACLs,
 	type TestAccount,
 } from '@app/api/auth/tests/AuthTestUtils';
 import {createUserID} from '@app/api/BrandedTypes';
 import {connectionProviderFingerprint} from '@app/api/connection/ConnectionProviders';
 import {ConnectionRepository} from '@app/api/connection/ConnectionRepository';
-import {getInstanceConfigRepository} from '@app/api/middleware/ServiceSingletons';
+import {createGuild} from '@app/api/guild/tests/GuildTestUtils';
+import {getInstanceConfigRepository, getUserRepository} from '@app/api/middleware/ServiceSingletons';
 import type {ApiTestHarness} from '@app/api/test/ApiTestHarness';
 import {server} from '@app/api/test/msw/server';
 import {createBuilder, createBuilderWithoutAuth} from '@app/api/test/TestRequestBuilder';
 import {ConnectionTypes} from '@fluxer/constants/src/ConnectionConstants';
 import {DISCORD_SSO_TRAIT} from '@fluxer/constants/src/SsoConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
+import {snowflakeToDate} from '@fluxer/snowflake/src/Snowflake';
 import {exportJWK, generateKeyPair, SignJWT} from 'jose';
 import {HttpResponse, http} from 'msw';
 import {afterAll, afterEach, beforeAll, beforeEach, describe, expect, it} from 'vitest';
@@ -133,7 +137,10 @@ describe('SSO requests to the provider', () => {
 		return createBuilderWithoutAuth<SsoStartResponse>(harness).post('/auth/sso/start').body({}).execute();
 	}
 
-	async function complete(status: number, code = 'provider-code'): Promise<ErrorBody & {user_id?: string}> {
+	async function complete(
+		status: number,
+		code = 'provider-code',
+	): Promise<ErrorBody & {user_id?: string; ticket?: string}> {
 		const {state, client_binding} = await start();
 		return createBuilderWithoutAuth<ErrorBody>(harness)
 			.post('/auth/sso/complete')
@@ -183,7 +190,12 @@ describe('SSO requests to the provider', () => {
 				})
 				.execute();
 		});
-		async function addProfile(account: TestAccount, verified = true, origin = 'https://discord.com') {
+		async function addProfile(
+			account: TestAccount,
+			verified = true,
+			origin = 'https://discord.com',
+			verifiedAt = new Date(),
+		) {
 			const fingerprint = connectionProviderFingerprint({kind: 'oauth2', issuer: null, userinfo_url: origin});
 			const result = await new ConnectionRepository().create({
 				user_id: createUserID(BigInt(account.userId)),
@@ -192,10 +204,12 @@ describe('SSO requests to the provider', () => {
 				identifier: `discord:${fingerprint}:${profile.id}`,
 				name: 'Old name',
 				verified,
+				verified_at: verifiedAt,
 				verification_token: randomUUID(),
 				visibility_flags: 0,
 			});
-			expect(result.status).toBe('created');
+			if (result.status !== 'created') throw new Error('Failed to create profile connection');
+			return result.connection;
 		}
 
 		async function connectFromSettings(account: TestAccount, status = 200) {
@@ -210,12 +224,129 @@ describe('SSO requests to the provider', () => {
 				.execute();
 		}
 
-		it('protects a verified Discord profile with a different email until the original account confirms', async () => {
+		it('signs the verified profile in directly even with a different email and closed registration', async () => {
 			await addProfile(admin);
-			expect(errorCodes(await complete(400))).toContain(ValidationErrorCodes.DISCORD_PROFILE_REQUIRES_SIGN_IN);
-			expect(await connectFromSettings(admin)).toMatchObject({linked: true});
+			await getInstanceConfigRepository().setRegistrationConfig({mode: 'closed'});
 			expect(await complete(200)).toHaveProperty('user_id', admin.userId);
+			expect(await complete(200)).toHaveProperty('user_id', admin.userId);
+			await createBuilder(harness, admin.token)
+				.delete('/users/@me/sso')
+				.body({password: admin.password})
+				.expect(204)
+				.execute();
+			expect(errorCodes(await complete(400))).toContain(ValidationErrorCodes.DISCORD_PROFILE_REQUIRES_SIGN_IN);
 		});
+
+		it('moves an auto-provisioned duplicate to the older verified profile without deleting either account', async () => {
+			const original = await createTestAccount(harness);
+			const verifiedAt = snowflakeToDate(BigInt(original.userId));
+			const first = await complete(200);
+			const duplicate = createUserID(BigInt(first.user_id!));
+			const identities = new SsoIdentityRepository();
+			const previous = await identities.findIdentity('https://discord.com', profile.id);
+			await addProfile(original, true, 'https://discord.com', verifiedAt);
+			expect(await complete(200)).toHaveProperty('user_id', original.userId);
+			expect(await complete(200)).toHaveProperty('user_id', original.userId);
+			expect(await identities.listForUser(duplicate)).toHaveLength(0);
+			expect(await identities.transferIdentity(previous!, duplicate)).toBe(false);
+			expect(await identities.releaseIdentity('https://discord.com', profile.id, duplicate)).toBe(false);
+			expect(await identities.findUserId('https://discord.com', profile.id)).toBe(BigInt(original.userId));
+			expect((await getUserRepository().findUniqueAssert(duplicate)).traits.has('sso')).toBe(false);
+		});
+
+		it('never redirects an established account to a later profile connection', async () => {
+			const first = await complete(200);
+			await addProfile(admin);
+			expect(await complete(200)).toHaveProperty('user_id', first.user_id);
+		});
+
+		it('refuses ambiguous profiles without creating an identity', async () => {
+			await addProfile(admin);
+			await addProfile(await createTestAccount(harness));
+			expect(errorCodes(await complete(400))).toContain(ValidationErrorCodes.DISCORD_PROFILE_REQUIRES_SIGN_IN);
+			expect(await new SsoIdentityRepository().findIdentity('https://discord.com', profile.id)).toBeNull();
+		});
+
+		it('does not move the duplicate until the original account completes MFA', async () => {
+			const original = await createTestAccount(harness);
+			const codes = await enableTotp(harness, original);
+			const first = await complete(200);
+			await addProfile(original, true, 'https://discord.com', snowflakeToDate(BigInt(original.userId)));
+			const challenge = await complete(200);
+			expect(challenge).toMatchObject({mfa: true});
+			const identities = new SsoIdentityRepository();
+			expect(await identities.findUserId('https://discord.com', profile.id)).toBe(BigInt(first.user_id!));
+			const result = await createBuilderWithoutAuth(harness)
+				.post('/auth/login/mfa/totp')
+				.body({ticket: challenge.ticket, code: codes[0]})
+				.execute();
+			expect(result).toHaveProperty('user_id', original.userId);
+			expect(await identities.findUserId('https://discord.com', profile.id)).toBe(BigInt(original.userId));
+		});
+
+		it('refuses migration when the profile is disconnected during MFA', async () => {
+			const account = await createTestAccount(harness);
+			const codes = await enableTotp(harness, account);
+			const connection = await addProfile(account);
+			const challenge = await complete(200);
+			expect(challenge).toMatchObject({mfa: true});
+			expect(await new ConnectionRepository().delete(connection)).toBe(true);
+			await createBuilderWithoutAuth(harness)
+				.post('/auth/login/mfa/totp')
+				.body({ticket: challenge.ticket, code: codes[0]})
+				.expect(400)
+				.execute();
+			expect(await new SsoIdentityRepository().findIdentity('https://discord.com', profile.id)).toBeNull();
+		});
+
+		it('binds only after the historical account passes MFA', async () => {
+			const account = await createTestAccount(harness);
+			const codes = await enableTotp(harness, account);
+			await addProfile(account);
+			const challenge = await complete(200);
+			expect(challenge).toMatchObject({mfa: true});
+			expect(await new SsoIdentityRepository().findIdentity('https://discord.com', profile.id)).toBeNull();
+			const result = await createBuilderWithoutAuth(harness)
+				.post('/auth/login/mfa/totp')
+				.body({ticket: challenge.ticket, code: codes[0]})
+				.execute();
+			expect(result).toHaveProperty('user_id', account.userId);
+		});
+
+		it.each(['member', 'absent', 'banned', 'other guild', 'ambiguous', 'new user'])(
+			'checks the Temple import and bans for %s',
+			async (scenario) => {
+				const account = await createTestAccount(harness);
+				if (scenario !== 'new user') await addProfile(account);
+				const guild = await createGuild(harness, admin.token, scenario === 'other guild' ? 'Other' : 'Le Temple Jedi');
+				await createBuilder(harness, admin.token)
+					.post(`/guilds/${guild.id}/discord-claims/import`)
+					.body({
+						entries: [{discord_user_id: scenario === 'absent' ? '223456789012345678' : profile.id, username: 'old'}],
+					})
+					.execute();
+				if (scenario === 'ambiguous') {
+					const other = await createGuild(harness, admin.token, 'Le Temple Jedi');
+					await createBuilder(harness, admin.token)
+						.post(`/guilds/${other.id}/discord-claims/import`)
+						.body({entries: [{discord_user_id: profile.id, username: 'old'}]})
+						.execute();
+				}
+				if (scenario === 'banned') {
+					await createBuilder(harness, admin.token)
+						.put(`/guilds/${guild.id}/bans/${account.userId}`)
+						.body({})
+						.expect(204)
+						.execute();
+				}
+				const result = await complete(200);
+				if (scenario !== 'new user') expect(result.user_id).toBe(account.userId);
+				await createBuilder(harness, admin.token)
+					.get(`/guilds/${guild.id}/members/${result.user_id}`)
+					.expect(scenario === 'member' || scenario === 'new user' ? 200 : 404)
+					.execute();
+			},
+		);
 
 		it('keeps an existing SSO binding until the duplicate disconnects, then lets the original account link', async () => {
 			const duplicate = await createTestAccount(harness);
@@ -230,8 +361,7 @@ describe('SSO requests to the provider', () => {
 				.body({password: duplicate.password})
 				.expect(204)
 				.execute();
-			expect(errorCodes(await complete(400))).toContain(ValidationErrorCodes.DISCORD_PROFILE_REQUIRES_SIGN_IN);
-			await connectFromSettings(admin);
+			// The profile can now migrate without a second authorization.
 			expect(await complete(200)).toHaveProperty('user_id', admin.userId);
 		});
 

@@ -12,6 +12,7 @@ const DERIVED_TRAITS = new Set(['premium']);
 
 const SERVER_MANAGED_TRAITS = new Set<string>([
 	UserTraits.SSO,
+	'discord_sso_migration_disabled',
 	UserTraits.PASSKEY,
 	'registration_pending_approval',
 	'registration_rejected',

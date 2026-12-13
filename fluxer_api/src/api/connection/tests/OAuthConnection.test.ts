@@ -163,6 +163,13 @@ describe('OAuth and OpenID Connect profile connections', () => {
 			.execute();
 	}
 
+	it('requires sudo before adding a Discord sign-in credential', async () => {
+		await saveProviders([oauth2Provider({id: 'discord'})]);
+		const path = '/users/@me/connections/oauth/discord/authorize';
+		await createBuilder(harness, account.token).post(path).expect(403, 'SUDO_MODE_REQUIRED').execute();
+		await createBuilder(harness, account.token).post(path).body({password: account.password}).expect(200).execute();
+	});
+
 	async function authorize(providerId = 'idp', user = account): Promise<URL> {
 		const {authorize_url} = await createBuilder<{authorize_url: string}>(harness, user.token)
 			.post(`/users/@me/connections/oauth/${providerId}/authorize`)

@@ -7,6 +7,8 @@ import {EmailType} from '@fluxer/schema/src/primitives/UserValidators';
 import {z} from 'zod';
 
 export const DISCORD_ISSUER = 'https://discord.com';
+export const DISCORD_MIGRATION_DONE = 'sso:discord_migration_done';
+export const DISCORD_MIGRATION_DISABLED = 'discord_sso_migration_disabled';
 export const discordOAuth = {
 	authorizationUrl: `${DISCORD_ISSUER}/oauth2/authorize`,
 	tokenUrl: `${DISCORD_ISSUER}/api/oauth2/token`,

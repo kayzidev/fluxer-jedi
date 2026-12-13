@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {requireSudoMode} from '@app/api/auth/services/SudoVerificationService';
 import {Config} from '@app/api/Config';
 import {
 	OAuthConnectionCallbackError,
@@ -9,11 +10,13 @@ import {Logger} from '@app/api/Logger';
 import {DefaultUserOnly, LoginRequired} from '@app/api/middleware/AuthMiddleware';
 import {RateLimitMiddleware} from '@app/api/middleware/RateLimitMiddleware';
 import {OpenAPI} from '@app/api/middleware/ResponseTypeMiddleware';
+import {SudoModeMiddleware} from '@app/api/middleware/SudoModeMiddleware';
 import {ConnectionRateLimitConfigs} from '@app/api/rate_limit_configs/ConnectionRateLimitConfig';
 import type {HonoApp} from '@app/api/types/HonoEnv';
 import {assertAccountNotLimited} from '@app/api/user/AccountLimit';
 import {Validator} from '@app/api/Validator';
 import {UnauthorizedError} from '@fluxer/errors/src/domains/core/UnauthorizedError';
+import {SudoVerificationSchema} from '@fluxer/schema/src/domains/auth/AuthSchemas';
 import {
 	OAuthConnectionAuthorizeResponse,
 	OAuthConnectionProviderParam,
@@ -30,7 +33,9 @@ export function OAuthConnectionController(app: HonoApp) {
 		RateLimitMiddleware(ConnectionRateLimitConfigs.OAUTH_AUTHORIZE),
 		LoginRequired,
 		DefaultUserOnly,
+		SudoModeMiddleware,
 		Validator('param', OAuthConnectionProviderParam),
+		Validator('json', SudoVerificationSchema),
 		OpenAPI({
 			operationId: 'authorize_oauth_connection',
 			summary: 'Start a provider connection',
@@ -39,7 +44,7 @@ export function OAuthConnectionController(app: HonoApp) {
 			security: ['sessionToken'],
 			tags: ['Connections'],
 			description:
-				'Starts connecting an account at one of the OAuth or OpenID Connect providers listed in the instance discovery document under services.connection_providers. Open authorize_url in a browser. The provider sends the browser back to the API, which adds the connection and redirects to the web app.',
+				'Discord requires sudo verification because the connection can enable sign-in. Starts connecting an account at one of the OAuth or OpenID Connect providers listed in the instance discovery document under services.connection_providers. Open authorize_url in a browser. The provider sends the browser back to the API, which adds the connection and redirects to the web app.',
 		}),
 		async (ctx) => {
 			const user = ctx.get('user');
@@ -48,6 +53,9 @@ export function OAuthConnectionController(app: HonoApp) {
 				throw new UnauthorizedError();
 			}
 			assertAccountNotLimited(user);
+			if (ctx.req.valid('param').provider_id === 'discord') {
+				await requireSudoMode(ctx, user, ctx.req.valid('json') ?? {});
+			}
 			const authorizeUrl = await ctx
 				.get('oauthConnectionService')
 				.authorize(user.id, authSession.sessionIdHash, ctx.req.valid('param').provider_id);
