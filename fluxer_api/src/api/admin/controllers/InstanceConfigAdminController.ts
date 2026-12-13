@@ -6,6 +6,7 @@ import {recordAdminRead, recordAdminWrite} from '@app/api/admin/AdminAuditRecord
 import {migrateSsoIdentities} from '@app/api/admin/controllers/SsoIdentityAdminController';
 import {startAttachmentDecayReconcile} from '@app/api/attachment/AttachmentDecayReconcileRun';
 import {maybeAutoJoinInvite} from '@app/api/auth/AuthRegistration';
+import {DISCORD_ISSUER} from '@app/api/auth/services/DiscordSso';
 import {legacySsoDiscoveryCacheKey, ssoDiscoveryCacheKey} from '@app/api/auth/services/OidcClient';
 import {ssoProviderIdOf} from '@app/api/auth/services/SsoIdentityLinks';
 import {SsoIdentityRepository} from '@app/api/auth/services/SsoIdentityRepository';
@@ -789,6 +790,13 @@ const INSTANCE_CONFIG_SECTION_APPLIERS = {
 			const validated = await normalizeAndValidateSsoConfig(next, {
 				testModeEnabled: Config.dev.testModeEnabled,
 			});
+			if (
+				validated.enabled &&
+				validated.issuer === DISCORD_ISSUER &&
+				(!validated.clientId || !mergeOptionalField(current.clientSecret, readOptionalField(sso, 'client_secret')))
+			) {
+				throw InputValidationError.fromCode('sso', ValidationErrorCodes.SSO_MISCONFIGURED);
+			}
 			const moveIdentities = await shouldMoveSsoIdentities(
 				current,
 				validated,

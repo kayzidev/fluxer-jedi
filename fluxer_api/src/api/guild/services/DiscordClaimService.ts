@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {DISCORD_ISSUER} from '@app/api/auth/services/DiscordSso';
+import {SsoIdentityRepository} from '@app/api/auth/services/SsoIdentityRepository';
 import {
 	createChannelID,
 	createMessageID,
@@ -47,6 +49,7 @@ export interface DiscordClaimServiceDeps {
 	instanceConfigRepository: InstanceConfigRepository;
 	userService: UserService;
 	repository?: DiscordClaimRepository;
+	identities?: Pick<SsoIdentityRepository, 'listForUser'>;
 }
 
 function isAllowedDiscordAvatarUrl(raw: string): boolean {
@@ -78,9 +81,15 @@ export class DiscordClaimService {
 	}
 
 	private async resolveVerifiedDiscordUserId(userId: UserID): Promise<string | null> {
+		const identities = await (this.deps.identities ?? new SsoIdentityRepository()).listForUser(userId);
+		const discord = identities.filter((identity) => identity.provider_id === DISCORD_ISSUER);
+		if (discord.length > 0) {
+			const subject = discord[0]?.subject;
+			return discord.length === 1 && subject && /^[1-9]\d{14,19}$/.test(subject) ? subject : null;
+		}
 		const connections = await this.deps.connectionService.getConnectionsForUser(userId);
 		for (const connection of connections) {
-			if (connection.connection_type !== ConnectionTypes.OAUTH) continue;
+			if (!connection.verified || connection.connection_type !== ConnectionTypes.OAUTH) continue;
 			const parsed = parseOAuthConnectionIdentifier(connection.identifier);
 			if (parsed?.providerId.toLowerCase() === DISCORD_PROVIDER_ID && /^\d{15,25}$/.test(parsed.subject)) {
 				return parsed.subject;

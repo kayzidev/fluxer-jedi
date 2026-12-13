@@ -8,6 +8,7 @@ import {assertAccountCreationPastSetup, maybeAutoJoinInvite} from '@app/api/auth
 import * as AuthSession from '@app/api/auth/AuthSession';
 import * as AuthUtility from '@app/api/auth/AuthUtility';
 import {assertEmailNotBlocklisted, isEmailBlocklisted} from '@app/api/auth/EmailBlocklist';
+import {DISCORD_ISSUER, discordClaims, discordOAuth} from '@app/api/auth/services/DiscordSso';
 import {
 	discoveredHttpsUrl,
 	exchangeAuthorizationCode,
@@ -77,6 +78,7 @@ import {AccountIdentityModes, TagStyles} from '@fluxer/constants/src/AccountIden
 import {SSO_MOBILE_CALLBACK_URI, SSO_MOBILE_STATE_PREFIX} from '@fluxer/constants/src/SsoConstants';
 import {ProfileFieldPrivacyFlags, UserFlags} from '@fluxer/constants/src/UserConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
+import {RegistrationClosedError} from '@fluxer/errors/src/domains/auth/RegistrationClosedError';
 import {RegistrationPendingApprovalError} from '@fluxer/errors/src/domains/auth/RegistrationPendingApprovalError';
 import {SsoProviderUnavailableError} from '@fluxer/errors/src/domains/auth/SsoProviderUnavailableError';
 import {SsoRequiredError, SsoRequiredReasons} from '@fluxer/errors/src/domains/auth/SsoRequiredError';
@@ -89,6 +91,7 @@ import {ms, seconds} from 'itty-time';
 import type {JWTPayload} from 'jose';
 
 interface SsoStatePayload {
+	providerId: string;
 	codeVerifier: string;
 	nonce: string;
 	clientBindingHash?: string;
@@ -502,12 +505,16 @@ export class SsoService {
 	}> {
 		const config = await this.requireReadyConfig();
 		const isMobile = isMobileSsoRedirectUri(redirectUri, config.redirectUri);
+		if (isMobile && config.providerId === DISCORD_ISSUER) {
+			throw InputValidationError.fromCode('redirect_uri', ValidationErrorCodes.INVALID_URL_FORMAT);
+		}
 		const state = `${isMobile ? SSO_MOBILE_STATE_PREFIX : ''}${randomHexToken(STATE_BYTE_LENGTH)}`;
 		const codeVerifier = randomBase64Url(CODE_VERIFIER_BYTE_LENGTH);
 		const codeChallenge = buildCodeChallenge(codeVerifier);
 		const nonce = randomBase64Url(NONCE_BYTE_LENGTH);
 		const clientBinding = randomBase64Url(CLIENT_BINDING_BYTE_LENGTH);
 		const statePayload: SsoStatePayload = {
+			providerId: config.providerId,
 			codeVerifier,
 			nonce,
 			clientBindingHash: hashClientBinding(clientBinding),
@@ -529,6 +536,7 @@ export class SsoService {
 			code_challenge_method: 'S256',
 			nonce,
 		});
+		if (config.providerId === DISCORD_ISSUER) searchParams.delete('nonce');
 		let authorizationUrlString: string;
 		try {
 			const authorizationUrl = new URL(config.authorizationUrl ?? '');
@@ -572,7 +580,11 @@ export class SsoService {
 		const statePayload =
 			(await cache.getAndDelete<SsoStatePayload>(buildStateCacheKey(state))) ??
 			(await cache.getAndDelete<SsoStatePayload>(buildLinkStateCacheKey(state)));
-		if (!statePayload || !isClientBindingValid(state, statePayload.clientBindingHash, clientBinding)) {
+		if (
+			!statePayload ||
+			statePayload.providerId !== config.providerId ||
+			!isClientBindingValid(state, statePayload.clientBindingHash, clientBinding)
+		) {
 			throw InputValidationError.fromCode('state', ValidationErrorCodes.INVALID_OR_EXPIRED_SSO_STATE);
 		}
 		const tokenResponse = await this.exchangeCode({
@@ -735,6 +747,10 @@ export class SsoService {
 		const {users} = this.apiContext.services;
 		const existingUser = email ? await users.findByEmail(email) : null;
 		if (existingUser) {
+			// Existing accounts must prove control of the Fluxer session before connecting Discord.
+			if (config.providerId === DISCORD_ISSUER) {
+				throw InputValidationError.fromCode('email', ValidationErrorCodes.SSO_ACCOUNT_LINK_REQUIRES_SIGN_IN);
+			}
 			this.assertLinkable(existingUser, claims.sub, config);
 			if (
 				!existingUser.traits.has(ssoIdentityTrait(config.providerId, claims.sub)) &&
@@ -753,6 +769,9 @@ export class SsoService {
 		}
 		await assertAccountCreationPastSetup(this.apiContext, this.instanceConfigRepository, clientIp);
 		const registrationConfig = await this.instanceConfigRepository.getRegistrationConfig();
+		if (config.providerId === DISCORD_ISSUER && registrationConfig.mode === 'closed') {
+			throw new RegistrationClosedError();
+		}
 		if (email) {
 			await assertEmailNotBlocklisted(email, 'email');
 		}
@@ -1120,6 +1139,7 @@ export class SsoService {
 		if (config.userInfoUrl && tokenResponse.access_token) {
 			userInfo = await fetchUserInfo(config.userInfoUrl, tokenResponse.access_token).catch(rethrowAsSsoError);
 		}
+		if (config.providerId === DISCORD_ISSUER) return discordClaims(userInfo);
 		const idTokenSub = claims ? readStringClaim(claims, 'sub') : undefined;
 		const userInfoSub = userInfo ? readStringClaim(userInfo, 'sub') : undefined;
 		if (claims && userInfo) {
@@ -1226,6 +1246,18 @@ export class SsoService {
 		};
 		if (!stored.enabled) {
 			return resolved;
+		}
+		if (stored.issuer === DISCORD_ISSUER) {
+			return {
+				...resolved,
+				...discordOAuth,
+				displayName: 'Discord',
+				groupRoleMappings: [],
+				isTestProvider: false,
+				jwksUrl: null,
+				tokenEndpointAuthMethods: ['client_secret_post'],
+				ready: Boolean(stored.clientId && stored.clientSecret),
+			};
 		}
 		if (!isTestProvider && !stored.issuer) {
 			warnAboutMissingIssuer();

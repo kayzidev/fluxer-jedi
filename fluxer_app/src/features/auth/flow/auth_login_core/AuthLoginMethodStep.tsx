@@ -18,7 +18,7 @@ import {Button, ButtonVariant} from '@app/features/ui/button/Button';
 import {ArrowLeftIcon} from '@app/features/ui/icons/DirectionalIcons';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
-import {BrowserIcon, EnvelopeSimpleIcon, KeyIcon, UserIcon, UserPlusIcon} from '@phosphor-icons/react';
+import {BrowserIcon, DiscordLogoIcon, EnvelopeSimpleIcon, KeyIcon, UserIcon, UserPlusIcon} from '@phosphor-icons/react';
 import {clsx} from 'clsx';
 import {cloneElement, type ReactElement, type ReactNode} from 'react';
 
@@ -36,6 +36,7 @@ const REGISTER_ACCOUNT_DESCRIPTOR = msg({
 });
 
 export interface AuthLoginSsoAction {
+	readonly discord: boolean;
 	readonly isStarting: boolean;
 	readonly label: ReactNode;
 	readonly onStart: () => void;
@@ -151,19 +152,47 @@ export function AuthLoginMethodStep({
 			submitting: false,
 		});
 	}
+	let primaryAction: AuthLoginMethodAction = {
+		disabled,
+		id: 'email',
+		label: i18n._(identifierField === 'login' ? SIGN_IN_WITH_USERNAME_DESCRIPTOR : SIGN_IN_WITH_EMAIL_DESCRIPTOR),
+		icon:
+			identifierField === 'login' ? (
+				<UserIcon size={remFromPx(16)} data-flx="auth.flow.auth-login-core.auth-login-method-step.user-icon" />
+			) : (
+				<EnvelopeSimpleIcon
+					size={remFromPx(16)}
+					data-flx="auth.flow.auth-login-core.auth-login-method-step.envelope-simple-icon"
+				/>
+			),
+		onSelect: onEmailLogin,
+		stepFocus: true,
+		submitting: false,
+		variant: ButtonVariant.PRIMARY,
+	};
 	if (ssoAction != null) {
-		secondaryActions.push({
+		const ssoButton: AuthLoginMethodAction = {
 			disabled,
 			id: 'sso',
 			label: ssoAction.label,
-			icon: (
+			icon: ssoAction.discord ? (
+				<DiscordLogoIcon
+					size={remFromPx(18)}
+					weight="fill"
+					data-flx="auth.flow.auth-login-core.auth-login-method-step.discord-logo-icon"
+				/>
+			) : (
 				<BrowserIcon size={remFromPx(16)} data-flx="auth.flow.auth-login-core.auth-login-method-step.browser-icon" />
 			),
 			variant: ButtonVariant.SECONDARY,
 			onSelect: ssoAction.onStart,
 			stepFocus: false,
 			submitting: ssoAction.isStarting,
-		});
+		};
+		if (ssoAction.discord) {
+			secondaryActions.unshift({...primaryAction, variant: ButtonVariant.SECONDARY, stepFocus: false});
+			primaryAction = {...ssoButton, variant: ButtonVariant.PRIMARY, stepFocus: true};
+		} else secondaryActions.push(ssoButton);
 	}
 	const renderSwitchError = () => {
 		if (switchError == null || switchError.length === 0) {
@@ -216,24 +245,7 @@ export function AuthLoginMethodStep({
 			{renderSwitchError()}
 			{leadingAction}
 			<AuthLoginMethodPicker
-				primaryAction={{
-					disabled,
-					id: 'email',
-					label: i18n._(identifierField === 'login' ? SIGN_IN_WITH_USERNAME_DESCRIPTOR : SIGN_IN_WITH_EMAIL_DESCRIPTOR),
-					icon:
-						identifierField === 'login' ? (
-							<UserIcon size={remFromPx(16)} data-flx="auth.flow.auth-login-core.auth-login-method-step.user-icon" />
-						) : (
-							<EnvelopeSimpleIcon
-								size={remFromPx(16)}
-								data-flx="auth.flow.auth-login-core.auth-login-method-step.envelope-simple-icon"
-							/>
-						),
-					onSelect: onEmailLogin,
-					stepFocus: true,
-					submitting: false,
-					variant: ButtonVariant.PRIMARY,
-				}}
+				primaryAction={primaryAction}
 				secondaryActions={secondaryActions}
 				registerAction={methodRegisterLink}
 				footerAction={renderFooterAction()}

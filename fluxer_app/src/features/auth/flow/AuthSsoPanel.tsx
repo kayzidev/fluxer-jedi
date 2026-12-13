@@ -6,6 +6,7 @@ import {SIGN_IN_WITH_BROWSER_DESCRIPTOR} from '@app/features/auth/AuthMessageDes
 import * as AuthenticationCommands from '@app/features/auth/commands/AuthenticationCommands';
 import styles from '@app/features/auth/components/pages/LoginPage.module.css';
 import {AuthLoginBrowserStep} from '@app/features/auth/flow/auth_login_core/AuthLoginBrowserStep';
+import {isDiscordSso} from '@app/features/auth/flow/DiscordSso';
 import {markSsoAutoStartSpent} from '@app/features/auth/flow/SsoAutoStart';
 import {type StepTitleChangeHandler, useReportStepTitle} from '@app/features/auth/flow/useReportStepTitle';
 import {getAuthErrorMessage} from '@app/features/auth/hooks/useAuthForm';
@@ -16,6 +17,7 @@ import {isDesktop, navigateToExternalURL} from '@app/features/ui/utils/NativeUti
 import type {I18n, MessageDescriptor} from '@lingui/core';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
+import {DiscordLogoIcon} from '@phosphor-icons/react';
 import {observer} from 'mobx-react-lite';
 import {type ReactNode, useCallback, useState} from 'react';
 
@@ -177,10 +179,17 @@ export const AuthSsoPanel = observer(function AuthSsoPanel({
 					{ssoDisplayName}
 				</h1>
 			) : null}
-			<p className={styles.ssoSubtitle} data-flx={`${dataFlx}.subtitle`}>
-				{i18n._(resolveSsoSubtitle(ssoConfig))}
-			</p>
+			{!isDiscordSso(ssoConfig) && (
+				<p className={styles.ssoSubtitle} data-flx={`${dataFlx}.subtitle`}>
+					{i18n._(resolveSsoSubtitle(ssoConfig))}
+				</p>
+			)}
 			<Button
+				leftIcon={
+					isDiscordSso(ssoConfig) ? (
+						<DiscordLogoIcon weight="fill" data-flx={`${dataFlx}.discord-logo-icon`} />
+					) : undefined
+				}
 				fitContainer
 				onClick={handleStartSso}
 				submitting={isStartingSso}

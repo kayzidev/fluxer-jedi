@@ -11,6 +11,7 @@ import {AUTH_LOGIN_METHOD_QUERY_PARAM} from '@app/features/auth/flow/auth_login_
 import {AuthClientPermissionStep} from '@app/features/auth/flow/client_intro/AuthClientPermissionStep';
 import {AuthClientPreferencesStep} from '@app/features/auth/flow/client_intro/AuthClientPreferencesStep';
 import {useDesktopClientIntroFlow} from '@app/features/auth/flow/client_intro/useDesktopClientIntroFlow';
+import {isDiscordSso} from '@app/features/auth/flow/DiscordSso';
 import {credentialRegisterFields} from '@app/features/auth/flow/RegisterFormFields';
 import {useAuthPresentation} from '@app/features/auth/flow/useAuthPresentation';
 import {AuthCardVariant} from '@app/features/auth/state/AuthLayoutContext';
@@ -116,6 +117,15 @@ const RegisterPageContent = observer(function RegisterPageContent({runtimeSnapsh
 					<Trans>Create an account</Trans>
 				</h1>
 				<div className={sharedStyles.container} data-flx="auth.register-page.register-page-content.div">
+					{isDiscordSso(resolveAuthPanelSso(runtimeSnapshot)) && (
+						<AuthSsoPanel
+							showTitle={false}
+							redirectPath={redirectTo}
+							runtimeSnapshot={runtimeSnapshot}
+							dataFlx="auth.register-page.register-page-content.discord-panel"
+							data-flx="auth.register-page.register-page-content.discord-sso-panel"
+						/>
+					)}
 					<AuthRegisterFormCore
 						fields={credentialRegisterFields(usernameSignIn)}
 						submitLabel={<Trans>Create account</Trans>}
