@@ -9,7 +9,7 @@ import {http} from '@app/features/platform/transport/RestTransport';
 import {Logger} from '@app/features/platform/utils/AppLogger';
 import * as FailureInspect from '@app/features/platform/utils/ResponseInspection';
 import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
-import {getElectronAPI} from '@app/features/ui/utils/NativeUtils';
+import {getElectronAPI, navigateToExternalURL} from '@app/features/ui/utils/NativeUtils';
 import * as UserProfileCommands from '@app/features/user/commands/UserProfileCommands';
 import {handleAccountLimitedError} from '@app/features/user/utils/AccountLimitUtils';
 import type {ConnectionType} from '@fluxer/constants/src/ConnectionConstants';
@@ -66,9 +66,11 @@ function openPendingAuthorizeWindow(): Window | null {
 	return pending;
 }
 
-function showAuthorizePage(pending: Window | null, authorizeUrl: string): void {
-	if (pending) pending.location.replace(authorizeUrl);
-	else window.open(authorizeUrl, '_blank', 'noopener,noreferrer');
+async function showAuthorizePage(pending: Window | null, authorizeUrl: string): Promise<void> {
+	if (new URL(authorizeUrl).protocol !== 'https:') throw new Error('Expected HTTPS for account linking');
+	if (getElectronAPI()) return navigateToExternalURL(authorizeUrl);
+	if (!pending || pending.closed) throw new Error('Authorization window unavailable');
+	pending.location.replace(authorizeUrl);
 }
 
 function connectionCreateRequest(type: ConnectionType, identifier: string): CreateConnectionRequest {
@@ -141,7 +143,7 @@ export async function authorizeBlueskyConnection(i18n: I18n, handle: string): Pr
 	const pending = openPendingAuthorizeWindow();
 	try {
 		const response = await http.post<BlueskyAuthorizeResponse>(Endpoints.BLUESKY_AUTHORIZE, {body: {handle}});
-		showAuthorizePage(pending, response.body.authorize_url);
+		await showAuthorizePage(pending, response.body.authorize_url);
 	} catch (error) {
 		pending?.close();
 		logger.error(`Failed to start Bluesky OAuth flow for ${handle}:`, error);
@@ -159,7 +161,7 @@ export async function authorizeOAuthConnection(i18n: I18n, provider: InstanceCon
 		const response = await http.post<OAuthConnectionAuthorizeResponse>(
 			Endpoints.CONNECTION_OAUTH_AUTHORIZE(provider.id),
 		);
-		showAuthorizePage(pending, response.body.authorize_url);
+		await showAuthorizePage(pending, response.body.authorize_url);
 	} catch (error) {
 		pending?.close();
 		logger.error(`Failed to start the ${provider.id} connection flow:`, error);

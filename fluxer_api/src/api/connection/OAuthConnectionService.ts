@@ -323,8 +323,9 @@ export class OAuthConnectionService {
 	): Promise<ResolvedAccount> {
 		if (params.get('openid.mode') !== 'id_res') fail('callback_failed');
 		const returnTo = params.get('openid.return_to');
-		const expectedBase = connectionCallbackUrl(provider.id);
-		if (!returnTo?.startsWith(expectedBase)) fail('state_invalid');
+		const expected = new URL(connectionCallbackUrl(provider.id));
+		expected.searchParams.set('state', params.get('state') ?? '');
+		if (returnTo !== expected.toString()) fail('state_invalid');
 		const claimedId = params.get('openid.claimed_id');
 		const steamIdMatch = claimedId ? STEAM_CLAIMED_ID_PATTERN.exec(claimedId) : null;
 		const steamId = steamIdMatch?.[1];

@@ -6,7 +6,11 @@ import styles from '@app/features/connection/components/ConnectionIcon.module.cs
 import {DOMAIN_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import {BlueskyIcon} from '@app/features/ui/components/icons/BlueskyIcon';
-import {type ConnectionType, ConnectionTypes} from '@fluxer/constants/src/ConnectionConstants';
+import {
+	type ConnectionType,
+	ConnectionTypes,
+	isRichPresenceProviderId,
+} from '@fluxer/constants/src/ConnectionConstants';
 import type {InstanceConnectionProvider} from '@fluxer/schema/src/domains/instance/InstanceSchemas';
 import type {I18n} from '@lingui/core';
 import {msg} from '@lingui/core/macro';
@@ -27,6 +31,12 @@ interface ConnectionKind {
 function findConnectionProvider(connection: ConnectionKind): InstanceConnectionProvider | null {
 	if (connection.type !== ConnectionTypes.OAUTH || !connection.providerId) return null;
 	return RuntimeConfig.connectionProviders.find((provider) => provider.id === connection.providerId) ?? null;
+}
+
+export function supportsActivity(connection: ConnectionKind): boolean {
+	const provider = findConnectionProvider(connection);
+	if (!provider) return false;
+	return provider.steam === true || (provider.id !== 'steam' && isRichPresenceProviderId(provider.id));
 }
 
 export function isConnectionUnavailable(connection: ConnectionKind): boolean {

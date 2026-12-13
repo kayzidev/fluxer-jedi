@@ -2,6 +2,7 @@
 
 import * as Modal from '@app/features/app/components/dialogs/Modal';
 import * as ConnectionCommands from '@app/features/connection/commands/ConnectionCommands';
+import {supportsActivity} from '@app/features/connection/components/ConnectionIcon';
 import type {Connection} from '@app/features/connection/models/Connection';
 import {COMMUNITY_MEMBERS_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
 import {Button} from '@app/features/ui/button/Button';
@@ -9,11 +10,7 @@ import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {Switch} from '@app/features/ui/components/form/FormSwitch';
 import {WarningAlert} from '@app/features/ui/warning_alert/WarningAlert';
 import UserSettings from '@app/features/user/state/UserSettings';
-import {
-	ConnectionTypes,
-	ConnectionVisibilityFlags,
-	isRichPresenceProviderId,
-} from '@fluxer/constants/src/ConnectionConstants';
+import {ConnectionVisibilityFlags} from '@fluxer/constants/src/ConnectionConstants';
 import {ProfilePrivacyLevels} from '@fluxer/constants/src/UserConstants';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
@@ -35,8 +32,7 @@ export const EditConnectionModal = observer(({connection}: Props) => {
 	const [submitting, setSubmitting] = useState(false);
 	const hasFlag = useCallback((flag: number) => (visibilityFlags & flag) === flag, [visibilityFlags]);
 	const everyoneEnabled = (visibilityFlags & ConnectionVisibilityFlags.EVERYONE) === ConnectionVisibilityFlags.EVERYONE;
-	const supportsRichPresence =
-		connection.type === ConnectionTypes.OAUTH && isRichPresenceProviderId(connection.providerId);
+	const supportsRichPresence = supportsActivity(connection);
 	const profilePrivacy = UserSettings.profilePrivacy;
 	const profilePrivacyLimited =
 		profilePrivacy === ProfilePrivacyLevels.SMALL_GUILDS_ONLY || profilePrivacy === ProfilePrivacyLevels.FRIENDS_ONLY;
