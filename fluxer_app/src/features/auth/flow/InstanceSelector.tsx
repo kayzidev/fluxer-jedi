@@ -30,6 +30,7 @@ import {
 	InstanceDiscoveryStatus,
 	InstanceSelectorStep,
 } from '@app/features/auth/flow/instance_selector/InstanceSelectorTypes';
+import {JEDI_DEFAULT_INSTANCE_URL} from '@app/features/auth/flow/instance_selector/JediDefaultInstance';
 import {
 	BACK_DESCRIPTOR,
 	CONTINUE_DESCRIPTOR,
@@ -326,6 +327,10 @@ export const InstanceSelector = observer(function InstanceSelector({
 		onChange(origin);
 		startDiscovery(origin, false);
 	}, [onChange, startDiscovery]);
+	const handleSelectJedi = useCallback(() => {
+		onChange(JEDI_DEFAULT_INSTANCE_URL);
+		startDiscovery(JEDI_DEFAULT_INSTANCE_URL, false);
+	}, [onChange, startDiscovery]);
 	const handleSelectKnown = useCallback(
 		(instance: InstanceInfo) => {
 			onChange(instance.domain);
@@ -461,6 +466,7 @@ export const InstanceSelector = observer(function InstanceSelector({
 					onAddInstance={handleAddInstance}
 					onRemoveInstance={handleRemoveKnownInstance}
 					onSelectOfficial={handleSelectOfficial}
+					onSelectJedi={handleSelectJedi}
 					onSelectInstance={handleSelectKnown}
 					data-flx="auth.flow.instance-selector.instance-picker-rows"
 				/>
