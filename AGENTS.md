@@ -7,7 +7,18 @@ Guide de référence pour tout agent IA développant sur ce dépôt.
 - **`kayzidev/fluxer-jedi`** est un **projet indépendant** basé sur Fluxer (licence `AGPL-3.0-or-later`), développé et hébergé en propre sur VPS Hostinger (`fluxer.kayzi.fr`) pour un petit groupe d'amis. Il n'y a plus de synchronisation avec l'amont.
 - **Développement 100 % sur ce dépôt** : aucun développement ni PR n'est destiné au dépôt officiel `fluxerapp/fluxer`. Les règles administratives upstream (`fluxer_docs/src/content/docs/contributing.md` : interdiction IA, `feedback.fluxer.com`, DCO/signatures upstream) ne s'appliquent pas ici.
 - **Liberté technique** : les agents IA peuvent librement modifier le code applicatif, le frontend, l'API, les services Rust/Go/Gleam, les Dockerfiles et les workflows CI pour répondre aux besoins de Fluxer Jedi et réduire la dette technique.
-- **Règle de sécurité production** : `FLUXER_DEPLOY_ENABLED=true` sur `main`. Toujours travailler sur une branche, vérifier les changements localement/en PR, et ne jamais pousser de code non vérifié directement sur `main`.
+- **Règle de sécurité production** : `FLUXER_DEPLOY_ENABLED=true` sur `main` → un push sur `main` déclenche un déploiement en prod (~13 min) et, s'il touche le client, une release desktop. Toujours : branche `claude/<sujet>` + PR. **Jamais** de push sur `main`, de merge, de force-push ni de modification de config/déploiement sans accord explicite de Luk.
+- **Dépôt public** : aucun secret, IP, identifiant ou donnée perso dans le code, les PR, les commentaires ou les logs. Les secrets vivent dans les secrets GitHub / le `.env` du VPS (jamais commités). Les `.env` du dépôt ne contiennent que des valeurs de dev.
+- **Communication** : français, tutoiement, réponses courtes et concrètes. Demander avant toute action risquée (config, déploiement, suppression).
+- **Priorités** : 1) sécurité, 2) maintenabilité, 3) nouvelles features.
+
+### Sécurité par défaut
+- Permissions **vérifiées côté serveur** (middlewares `LoginRequired`, `StaffOnly`, checks de permission/hiérarchie dans les services) : jamais seulement côté client. Une route qui modifie un état global ou celui d'un autre utilisateur doit avoir un test d'autorisation.
+- Valider toute entrée (schémas Zod de `packages/schema`) et tout fichier uploadé (type réel, taille, durée ; cf. `fluxer_api/src/api/soundboard/SoundboardAudio.ts`).
+- Dépendances : corriger les alertes `cargo deny` / `govulncheck` / `pnpm audit` plutôt que les ignorer ; toute exception est documentée dans la PR.
+
+### Code propre au fork (à garder isolé)
+Pour garder les futurs changements lisibles et les patchs sur les fichiers « historiques » minimaux, le code Jedi vit dans des modules dédiés : soundboard (`fluxer_api/src/api/soundboard/`, `fluxer_app/src/features/soundboard/`, `packages/constants/src/SoundboardConstants.ts`), nameplates (`fluxer_api/src/api/instance/nameplates/`, `fluxer_app/src/features/nameplates/`), avatar decorations (`fluxer_api/src/api/instance/AvatarDecoration*.ts`), Discord claim/migrator (`DiscordClaimService`), rich presence, presets de connexions admin, mise à jour desktop (`fluxer_desktop/src/main/JediUpdate*.ts`), déploiement (`deploy/hostinger/`). Une nouvelle feature = un nouveau dossier/module + le moins de branchements possible dans les fichiers existants.
 
 ## 2. Carte du monorepo
 
@@ -56,8 +67,10 @@ Guide de référence pour tout agent IA développant sur ce dépôt.
 - **Dépendances Rust** : respecter `deny.toml` (`cargo deny --locked check -D warnings`).
 
 ### Git et Pull Requests
-- **Titres de PR** (`.github/workflows/validate.yaml`) : format Conventional Commits strict avec sujet ≤ 72 caractères :
-  `type(scope-optionnel): sujet impératif` (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, ou `revert: ...`).
+- Branche `claude/<sujet>` depuis `main` à jour, commits en Conventional Commits.
+- **Titres de PR** (`.github/workflows/validate.yaml`) : `type(scope-optionnel): sujet impératif` (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, ou `revert: ...`), sujet ≤ 72 caractères.
+- Avant d'ouvrir la PR : lancer les vérifs de la section 4 pour les zones touchées, et dire dans la PR lesquelles ont été lancées (et lesquelles ne l'ont pas pu).
+- Le merge est fait par Luk ; après merge, `main` se déploie seul.
 
 ## 4. Environnement local et vérifications
 
@@ -71,17 +84,21 @@ Exécuter les vérifications correspondant aux fichiers touchés avant tout comm
 | **Textes i18n** | `pnpm i18n:compile` (vérifier l'absence de drift sur les catalogues générés) |
 | **Rust** | `cargo fmt --all -- --check`, `cargo clippy --all-targets --all-features --locked -- -D warnings`, `cargo test --all-features --locked` |
 | **Gateway (`fluxer_gateway`)** | `tools/ci/run.sh gateway --step all_checks` |
+| **Go (`fluxer_native`, `fluxer_rexctl`, `fluxer_stage_relay`)** | `go vet ./...`, `go test ./...`, `go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...` (dans chaque module ; chemin d'import `github.com/kayzidev/fluxer-jedi/<module>`) |
+| **Workflows GitHub** | `actionlint` (config `.github/actionlint.yaml`) |
 | **Documentation (`fluxer_docs`)** | `pnpm docs:build` et `cd fluxer_rexctl && go run ./internal/lint/doclinks ..` |
 | **Déploiement Hostinger** | `bash -n deploy/hostinger/deploy.sh deploy/hostinger/ssh-entrypoint.sh deploy/hostinger/plan-build.sh` et `FLUXER_IMAGE=ghcr.io/kayzidev/fluxer-jedi:test docker compose -f deploy/hostinger/compose.yaml config --quiet` |
 
-> Note CI héritée d'upstream : le job `rust` de `.github/workflows/tests.yaml` référence un runner custom upstream (`blacksmith-4vcpu-ubuntu-2404`) non disponible sur ce dépôt (il reste en file d'attente si non adapté sur `ubuntu-24.04`).
+> **État de la CI** : les runs `Tests` sur `main` doivent être verts ; un job qui reste « pending » ou rouge est un bug à traiter, pas à contourner. Ne jamais désactiver, ignorer ou mettre en `skip` un test pour passer au vert. Les installations lourdes (pnpm, Rust workspace complet, libs desktop) peuvent ne pas tourner hors CI : dans ce cas, le dire dans la PR et s'appuyer sur la CI.
+
+Des skills (`.claude/skills/`) et un agent (`.claude/agents/`) automatisent ces routines : `verif-avant-pr`, `revue-securite`, `release-desktop`.
 
 ## 5. Pipeline Docker & déploiement Hostinger (`.github/workflows/jedi-hostinger.yml`)
 
 Le pipeline évite les recompilations monolithiques inutiles :
 
 1. **Planification automatique (`deploy/hostinger/plan-build.sh`)** :
-   - **`skip`** : aucun fichier impactant l'image Docker n'a changé (`AGENTS.md`, `README.md`, `fluxer_docs/**`, `deploy/**`, `.github/**`, etc.) → aucun build ni redéploiement.
+   - **`skip`** : aucun fichier impactant l'image Docker n'a changé (`AGENTS.md`, `README.md`, `fluxer_docs/**`, `deploy/**`, `.github/**`, `.claude/**`, etc.) → aucun build ni redéploiement.
    - **`patched`** : seuls des composants (un changement de `Cargo.toml`/`Cargo.lock` reconstruit `server` + `app`) incrémentaux ont changé depuis `base-<arch>` (`fluxerd`, `gateway`, `api`, `app`, `server`, `share`) → reconstruit uniquement ces composants via `--target patched --build-arg BASE=ghcr.io/kayzidev/fluxer-jedi:base-<arch> --build-arg ONLY=...` en réutilisant le cache `toolchain`.
    - **`full`** : premier build, ou changement de `fluxer_media_proxy/**`, `rust-toolchain.toml`, `packaging/monolith/**`, `packaging/runtime-packages`, `tools/dist/**` (ou `workflow_dispatch` avec `build_mode=full`) → construit l'image complète et rafraîchit `base-<arch>`.
 2. **Cache BuildKit dans GHCR** :
@@ -91,3 +108,10 @@ Le pipeline évite les recompilations monolithiques inutiles :
    - Utilise `PROFILE=release-fast` (`lto = "thin"`, `codegen-units = 16`) au lieu de `release` (`lto = "fat"`, `codegen-units = 1`), surchargeable via `FLUXER_BUILD_PROFILE` ou `workflow_dispatch`.
 4. **Validation avant mise en production** :
    - Toute image (`full` ou `patched`) est démarrée dans un `docker compose` jetable et vérifiée en HTTP (`fluxer.kayzi.fr`) avant push GHCR (`sha-<commit>`, `latest-<arch>`, `base-<arch>`) et déploiement SSH restreint par digest `sha256` avec sauvegarde pré-déploiement.
+
+## 6. Client desktop et mises à jour (`.github/workflows/jedi-desktop.yml`)
+
+- Chaque merge sur `main` touchant `fluxer_app/**`, `fluxer_desktop/**`, `packages/**` ou `pnpm-lock.yaml` construit Windows + Linux et publie une **GitHub Release** (`desktop-<date>-<heure>`, version CalVer `YYYY.MDD.N°run`). `workflow_dispatch` permet un build manuel (`publish_release` pour publier).
+- Les builds sont en `FLUXER_OFFLINE=1` : l'updater upstream est coupé et le client lit `releases/latest/download/` de ce dépôt (`fluxer_desktop/src/main/JediUpdate*.ts`). Windows : Velopack (`releases.win.json` + `.nupkg`). Linux AppImage : `latest.json` (sha256). rpm / tar.gz / Portable : notification + lien seulement.
+- Pas de signature de code (avertissement SmartScreen attendu). Aucun secret requis par ce workflow.
+- Ne jamais casser le format des feeds (`releases.win.json`, `latest.json`) : les clients déjà installés ne se mettraient plus à jour.
