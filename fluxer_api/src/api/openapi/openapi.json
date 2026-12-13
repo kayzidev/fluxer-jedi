@@ -40866,7 +40866,7 @@
 								"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
 							},
 							"bitrate": {
-								"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 96000 unless the guild holds an AUDIO_BITRATE feature",
+								"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 128000 unless the guild holds an AUDIO_BITRATE feature",
 								"anyOf": [{"type": "integer", "minimum": 8000, "maximum": 384000}, {"type": "null"}]
 							},
 							"user_limit": {
@@ -40963,7 +40963,7 @@
 								"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
 							},
 							"bitrate": {
-								"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 96000 unless the guild holds an AUDIO_BITRATE feature",
+								"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 128000 unless the guild holds an AUDIO_BITRATE feature",
 								"anyOf": [{"type": "integer", "minimum": 8000, "maximum": 384000}, {"type": "null"}]
 							},
 							"user_limit": {
@@ -41060,7 +41060,7 @@
 								"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
 							},
 							"bitrate": {
-								"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 96000 unless the guild holds an AUDIO_BITRATE feature",
+								"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 128000 unless the guild holds an AUDIO_BITRATE feature",
 								"anyOf": [{"type": "integer", "minimum": 8000, "maximum": 384000}, {"type": "null"}]
 							},
 							"user_limit": {
@@ -41246,7 +41246,7 @@
 								"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
 							},
 							"bitrate": {
-								"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 96000 unless the guild holds an AUDIO_BITRATE feature",
+								"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 128000 unless the guild holds an AUDIO_BITRATE feature",
 								"anyOf": [{"type": "integer", "minimum": 8000, "maximum": 384000}, {"type": "null"}]
 							},
 							"user_limit": {
@@ -41339,7 +41339,7 @@
 								"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
 							},
 							"bitrate": {
-								"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 96000 unless the guild holds an AUDIO_BITRATE feature",
+								"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 128000 unless the guild holds an AUDIO_BITRATE feature",
 								"anyOf": [{"type": "integer", "minimum": 8000, "maximum": 384000}, {"type": "null"}]
 							},
 							"user_limit": {
@@ -43774,7 +43774,7 @@
 						"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
 					},
 					"bitrate": {
-						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 96000 unless the guild holds an AUDIO_BITRATE feature",
+						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 128000 unless the guild holds an AUDIO_BITRATE feature",
 						"anyOf": [{"type": "integer", "minimum": 8000, "maximum": 384000}, {"type": "null"}]
 					},
 					"user_limit": {
@@ -43889,7 +43889,7 @@
 						"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
 					},
 					"bitrate": {
-						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 96000 unless the guild holds an AUDIO_BITRATE feature",
+						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 128000 unless the guild holds an AUDIO_BITRATE feature",
 						"anyOf": [{"type": "integer", "minimum": 8000, "maximum": 384000}, {"type": "null"}]
 					},
 					"user_limit": {
@@ -46709,7 +46709,7 @@
 						"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
 					},
 					"bitrate": {
-						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 96000 unless the guild holds an AUDIO_BITRATE feature",
+						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 128000 unless the guild holds an AUDIO_BITRATE feature",
 						"anyOf": [{"type": "integer", "minimum": 8000, "maximum": 384000}, {"type": "null"}]
 					},
 					"user_limit": {
@@ -46808,7 +46808,7 @@
 						"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
 					},
 					"bitrate": {
-						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 96000 unless the guild holds an AUDIO_BITRATE feature",
+						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 128000 unless the guild holds an AUDIO_BITRATE feature",
 						"anyOf": [{"type": "integer", "minimum": 8000, "maximum": 384000}, {"type": "null"}]
 					},
 					"user_limit": {
@@ -46908,7 +46908,7 @@
 						"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
 					},
 					"bitrate": {
-						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 96000 unless the guild holds an AUDIO_BITRATE feature",
+						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 128000 unless the guild holds an AUDIO_BITRATE feature",
 						"anyOf": [{"type": "integer", "minimum": 8000, "maximum": 384000}, {"type": "null"}]
 					},
 					"user_limit": {
@@ -46985,7 +46985,7 @@
 						"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
 					},
 					"bitrate": {
-						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 96000 unless the guild holds an AUDIO_BITRATE feature",
+						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 128000 unless the guild holds an AUDIO_BITRATE feature",
 						"anyOf": [{"type": "integer", "minimum": 8000, "maximum": 384000}, {"type": "null"}]
 					},
 					"user_limit": {
@@ -47139,7 +47139,7 @@
 						"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
 					},
 					"bitrate": {
-						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 96000 unless the guild holds an AUDIO_BITRATE feature",
+						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 128000 unless the guild holds an AUDIO_BITRATE feature",
 						"anyOf": [{"type": "integer", "minimum": 8000, "maximum": 384000}, {"type": "null"}]
 					},
 					"user_limit": {
@@ -47216,7 +47216,7 @@
 						"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
 					},
 					"bitrate": {
-						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 96000 unless the guild holds an AUDIO_BITRATE feature",
+						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 128000 unless the guild holds an AUDIO_BITRATE feature",
 						"anyOf": [{"type": "integer", "minimum": 8000, "maximum": 384000}, {"type": "null"}]
 					},
 					"user_limit": {
@@ -47301,7 +47301,7 @@
 						"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
 					},
 					"bitrate": {
-						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 96000 unless the guild holds an AUDIO_BITRATE feature",
+						"description": "Voice channel bitrate in bits per second (8000-384000), clamped to 128000 unless the guild holds an AUDIO_BITRATE feature",
 						"anyOf": [{"type": "integer", "minimum": 8000, "maximum": 384000}, {"type": "null"}]
 					},
 					"user_limit": {
