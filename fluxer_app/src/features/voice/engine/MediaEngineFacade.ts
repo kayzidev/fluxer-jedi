@@ -156,6 +156,7 @@ import {VoiceEngineV2AppStatsHostAdapter} from '@app/features/voice/engine/v2/Vo
 import VoiceEngineV2AppSubscriptionAdapter from '@app/features/voice/engine/v2/VoiceEngineV2AppSubscriptionAdapter';
 import voiceEngineV2AppVoiceStateAdapter from '@app/features/voice/engine/v2/VoiceEngineV2AppVoiceStateAdapter';
 import type {DisplayScreenShareCaptureContext} from '@app/features/voice/engine/voice_screen_share_manager/shared';
+import {markVoiceLeftByUser} from '@app/features/voice/jedi/JediVoiceUserLeave';
 import ActiveScreenShareSource from '@app/features/voice/state/ActiveScreenShareSource';
 import CallMediaPrefs from '@app/features/voice/state/CallMediaPrefs';
 import {type ChannelE2EEStatus, computeChannelE2EEStatus} from '@app/features/voice/state/ChannelE2EEStatus';
@@ -163,7 +164,6 @@ import LocalVoiceState from '@app/features/voice/state/LocalVoiceState';
 import VoiceCallLayout from '@app/features/voice/state/VoiceCallLayout';
 import VoiceP2pConsent from '@app/features/voice/state/VoiceP2pConsent';
 import VoiceRegionTeleport from '@app/features/voice/state/VoiceRegionTeleport';
-import {markVoiceLeftByUser} from '@app/features/voice/jedi/JediVoiceUserLeave';
 import VoiceSessionRestore, {type VoiceSessionRestoreSnapshot} from '@app/features/voice/state/VoiceSessionRestore';
 import VoiceSettings from '@app/features/voice/state/VoiceSettings';
 import {setNativeAudioCaptureBridgeLifecycleBridge} from '@app/features/voice/utils/NativeAudioCaptureBridge';

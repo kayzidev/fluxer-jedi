@@ -137,7 +137,10 @@ export class JediVoiceAutoRejoin {
 		pending.nextAttemptAt =
 			now + Math.min(MAX_RETRY_DELAY_MS, BASE_RETRY_DELAY_MS * 2 ** Math.min(pending.attempts, 4));
 		this.inFlight = true;
-		this.log('Rejoining voice channel after instance restart', {channelId: target.channelId, attempt: pending.attempts});
+		this.log('Rejoining voice channel after instance restart', {
+			channelId: target.channelId,
+			attempt: pending.attempts,
+		});
 		void this.deps
 			.rejoin(target)
 			.catch((error: unknown) => this.log('Voice rejoin attempt failed', {error: String(error)}))
