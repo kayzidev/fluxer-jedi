@@ -9,10 +9,14 @@ import {
 	setUserACLs,
 	type TestAccount,
 } from '@app/api/auth/tests/AuthTestUtils';
+import {createUserID} from '@app/api/BrandedTypes';
+import {connectionProviderFingerprint} from '@app/api/connection/ConnectionProviders';
+import {ConnectionRepository} from '@app/api/connection/ConnectionRepository';
 import {getInstanceConfigRepository} from '@app/api/middleware/ServiceSingletons';
 import type {ApiTestHarness} from '@app/api/test/ApiTestHarness';
 import {server} from '@app/api/test/msw/server';
 import {createBuilder, createBuilderWithoutAuth} from '@app/api/test/TestRequestBuilder';
+import {ConnectionTypes} from '@fluxer/constants/src/ConnectionConstants';
 import {DISCORD_SSO_TRAIT} from '@fluxer/constants/src/SsoConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {exportJWK, generateKeyPair, SignJWT} from 'jose';
@@ -179,6 +183,66 @@ describe('SSO requests to the provider', () => {
 				})
 				.execute();
 		});
+		async function addProfile(account: TestAccount, verified = true, origin = 'https://discord.com') {
+			const fingerprint = connectionProviderFingerprint({kind: 'oauth2', issuer: null, userinfo_url: origin});
+			const result = await new ConnectionRepository().create({
+				user_id: createUserID(BigInt(account.userId)),
+				connection_id: randomUUID(),
+				connection_type: ConnectionTypes.OAUTH,
+				identifier: `discord:${fingerprint}:${profile.id}`,
+				name: 'Old name',
+				verified,
+				verification_token: randomUUID(),
+				visibility_flags: 0,
+			});
+			expect(result.status).toBe('created');
+		}
+
+		async function connectFromSettings(account: TestAccount, status = 200) {
+			const {state, client_binding} = await createBuilder<SsoStartResponse>(harness, account.token)
+				.post('/users/@me/sso/link/start')
+				.body({password: account.password})
+				.execute();
+			return createBuilderWithoutAuth<ErrorBody>(harness)
+				.post('/auth/sso/complete')
+				.body({code: 'provider-code', state, client_binding})
+				.expect(status)
+				.execute();
+		}
+
+		it('protects a verified Discord profile with a different email until the original account confirms', async () => {
+			await addProfile(admin);
+			expect(errorCodes(await complete(400))).toContain(ValidationErrorCodes.DISCORD_PROFILE_REQUIRES_SIGN_IN);
+			expect(await connectFromSettings(admin)).toMatchObject({linked: true});
+			expect(await complete(200)).toHaveProperty('user_id', admin.userId);
+		});
+
+		it('keeps an existing SSO binding until the duplicate disconnects, then lets the original account link', async () => {
+			const duplicate = await createTestAccount(harness);
+			await connectFromSettings(duplicate);
+			await addProfile(admin);
+			expect(errorCodes(await connectFromSettings(admin, 400))).toContain(
+				ValidationErrorCodes.DISCORD_SSO_ALREADY_LINKED,
+			);
+			expect(await complete(200)).toHaveProperty('user_id', duplicate.userId);
+			await createBuilder(harness, duplicate.token)
+				.delete('/users/@me/sso')
+				.body({password: duplicate.password})
+				.expect(204)
+				.execute();
+			expect(errorCodes(await complete(400))).toContain(ValidationErrorCodes.DISCORD_PROFILE_REQUIRES_SIGN_IN);
+			await connectFromSettings(admin);
+			expect(await complete(200)).toHaveProperty('user_id', admin.userId);
+		});
+
+		it('ignores unverified links and providers with a different origin', async () => {
+			await addProfile(admin, false);
+			await addProfile(admin, true, 'https://example.org');
+			const result = await complete(200);
+			expect(result.user_id).toBeDefined();
+			expect(result.user_id).not.toBe(admin.userId);
+		});
+
 		it('provisions once and follows the Discord ID across email changes', async () => {
 			const status = await createBuilderWithoutAuth(harness).get('/auth/sso/status').execute();
 			expect(status).toMatchObject({display_name: 'Discord', provider_trait: DISCORD_SSO_TRAIT, enabled: true});

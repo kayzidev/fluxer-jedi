@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Nasa komunidad na ang bot na ito.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Hindi puwedeng gumawa ng mga auth session ang mga bot user.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Hindi puwedeng gamitin ng mga bot user ang mga auth endpoint.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Hindi pinapayagan ang email domain na ito para sa single sign-on.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "Hindi namin makuha ang SSO user info mo. Pakisubukan ulit.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "Hindi namin mabasa ang response mula sa SSO provider mo. Pakisubukan ulit.",

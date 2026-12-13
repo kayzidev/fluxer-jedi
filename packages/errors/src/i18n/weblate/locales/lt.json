@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Šis botas jau yra bendruomenėje.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Botai negali kurti prisijungimo seansų.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Botai negali naudoti prisijungimo galinių taškų.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Šio el. pašto domeno negalima naudoti prisijungimui per SSO.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "Nepavyko gauti jūsų SSO naudotojo duomenų. Bandykite dar kartą.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "Nepavyko nuskaityti jūsų SSO teikėjo atsakymo. Bandykite dar kartą.",

@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Ovaj je bot već u zajednici.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Botovi ne mogu stvarati sesije autentifikacije.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Botovi ne mogu koristiti krajnje točke za autentifikaciju.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Ova domena e-pošte nije dopuštena za jedinstvenu prijavu.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "Nismo mogli dohvatiti vaše SSO podatke. Pokušajte ponovno.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "Nismo mogli pročitati odgovor vašeg davatelja SSO usluge. Pokušajte ponovno.",

@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Bu bot zaten toplulukta.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Bot kullanıcıları kimlik doğrulama oturumu oluşturamaz.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Bot kullanıcıları kimlik doğrulama uç noktalarını kullanamaz.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Tek oturum açma için bu e-posta alan adına izin verilmiyor.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "SSO kullanıcı bilgilerinizi alamadık. Lütfen tekrar deneyin.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "SSO sağlayıcınızın yanıtını okuyamadık. Lütfen tekrar deneyin.",

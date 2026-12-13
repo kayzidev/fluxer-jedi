@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {connectionProviderFingerprint} from '@app/api/connection/ConnectionProviders';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {InputValidationError} from '@fluxer/errors/src/domains/core/InputValidationError';
 import {EmailType} from '@fluxer/schema/src/primitives/UserValidators';
@@ -12,6 +13,16 @@ export const discordOAuth = {
 	userInfoUrl: `${DISCORD_ISSUER}/api/users/@me`,
 	scope: 'identify email',
 };
+
+const discordFingerprint = connectionProviderFingerprint({
+	kind: 'oauth2',
+	issuer: null,
+	userinfo_url: discordOAuth.userInfoUrl,
+});
+
+export function discordProfileIdentifier(subject: string): string {
+	return `discord:${discordFingerprint}:${subject}`;
+}
 
 const DiscordUser = z.object({
 	id: z.string().regex(/^[1-9]\d{14,19}$/),

@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Šis bots jau ir kopienā.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Botu lietotāji nevar izveidot autentifikācijas sesijas.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Botu lietotāji nevar izmantot autentifikācijas galapunktus.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Šis e-pasta domēns nav atļauts vienotajai pierakstīšanās.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "Neizdevās iegūt tavu SSO lietotāja informāciju. Mēģini vēlreiz.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "Neizdevās nolasīt tava SSO pakalpojuma sniedzēja atbildi. Mēģini vēlreiz.",

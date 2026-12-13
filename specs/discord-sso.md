@@ -14,7 +14,20 @@ Les mots-clés MUST, MUST NOT, SHOULD, SHOULD NOT et MAY ont le sens du BCP 14
   Elle MUST vérifier l’état à usage unique, le fournisseur et la liaison au
   navigateur. Elle MUST refuser un profil invalide, un bot, un utilisateur
   système et toute adresse absente ou non vérifiée.
-- À la première connexion, si la création automatique est active et les
+- Avant de créer un compte Discord SSO, si aucune identité SSO ni adresse
+  existante ne correspond, l’API MUST rechercher une connexion de profil
+  OAuth vérifiée pour le fournisseur `discord`, l’empreinte de l’origine
+  `https://discord.com` et le sujet exact. Elle MUST NOT tenir compte du
+  pseudo, de la visibilité du profil ou des connexions non vérifiées.
+  Si une ou plusieurs connexions correspondent, l’API MUST refuser la création
+  et inviter le membre à confirmer depuis les méthodes de connexion de son
+  compte d’origine. La confirmation MUST exiger la session Fluxer, la
+  vérification sudo et une nouvelle autorisation Discord.
+- Une identité SSO déjà attribuée MUST conserver la priorité. Une tentative
+  de liaison depuis un autre compte MUST échouer et indiquer comment dissocier
+  Discord sur le compte qui le détient. Fluxer MUST NOT fusionner les comptes
+  ou déplacer leurs données automatiquement.
+- En l’absence de correspondance, si la création automatique est active et les
   inscriptions ouvertes, Fluxer MUST créer le compte sans formulaire préalable
   ni mot de passe local. Le pseudo initial vient du pseudo Discord selon les
   règles de disponibilité de Fluxer, le nom affiché de `global_name` ou du pseudo.
@@ -55,8 +68,13 @@ un consentement. Aucun accès aux serveurs Discord n’est demandé.
    emplacement SSO de l’instance. Ne pas migrer les sujets d’un autre fournisseur.
 3. Les membres qui ont déjà un compte se connectent d’abord sur le web et
    choisissent Discord dans les méthodes de connexion du compte, même si
-   Discord figure déjà sur leur profil. Si les adresses diffèrent, effectuer
-   cette étape avant le premier essai pour éviter un doublon.
+   Discord figure déjà sur leur profil.
+   Si le SSO ouvre déjà un doublon, vérifier d’abord l’accès aux deux comptes.
+   Sur le doublon, ajouter si nécessaire un mot de passe ou une clé d’accès,
+   puis dissocier Discord dans les méthodes de connexion. Sur le compte
+   d’origine, associer Discord dans ces mêmes paramètres. Tester la connexion
+   SSO avant de confirmer la récupération dans le serveur importé. Si le SSO
+   est obligatoire ou si un compte est inaccessible, contacter un administrateur.
 4. Tester une nouvelle identité, une reconnexion, une invitation et le retour
    desktop. Vérifier aussi l’accès administrateur avant de rendre le SSO
    obligatoire. Ce mode bloque la connexion locale et synchronise l’adresse

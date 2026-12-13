@@ -16,6 +16,8 @@ import {
 	executeGroupedBatches,
 	fetchMany,
 	fetchOne,
+	fetchPage,
+	type PagedQueryResult,
 } from '@app/api/database/CassandraQueryExecution';
 import {type ConditionalWriteEntry, Db, type DbOp} from '@app/api/database/CassandraTypes';
 import {
@@ -77,6 +79,9 @@ const FETCH_CONNECTION_BY_ID_CQL = UserConnections.selectCql({
 	],
 	limit: 1,
 });
+const SCAN_CONNECTION_IDENTIFIERS_CQL = UserConnections.selectCql({
+	columns: ['connection_type', 'identifier', 'verified'],
+});
 const COUNT_CONNECTIONS_CQL = UserConnections.selectCountCql({
 	where: [UserConnections.where.eq('user_id'), UserConnections.where.in('connection_type', 'connection_types')],
 });
@@ -92,6 +97,28 @@ function hasConnectionRevision(connection: UserConnectionRow): connection is Rev
 }
 
 export class ConnectionRepository {
+	// Profile links are partitioned by user. Only scan on first sign-in before creating a new account.
+	async hasVerifiedOAuthIdentifier(identifier: string): Promise<boolean> {
+		type Link = Pick<UserConnectionStorageRow, 'connection_type' | 'identifier' | 'verified'>;
+		let pageState: string | null = null;
+		do {
+			const page: PagedQueryResult<Link> = await fetchPage<Link>(
+				SCAN_CONNECTION_IDENTIFIERS_CQL,
+				{},
+				{pageSize: 256, pageState},
+			);
+			if (
+				page.rows.some(
+					(row) => row.connection_type === ConnectionTypes.OAUTH && row.verified && row.identifier === identifier,
+				)
+			) {
+				return true;
+			}
+			pageState = page.pageState;
+		} while (pageState);
+		return false;
+	}
+
 	async findByUserId(userId: UserID): Promise<Array<UserConnectionRow>> {
 		return fetchMany<UserConnectionRow>(FETCH_CONNECTIONS_BY_USER_CQL, {
 			user_id: userId,

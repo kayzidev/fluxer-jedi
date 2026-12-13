@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "This bot is already in the community.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Bot users can't create auth sessions.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Bot users can't use auth endpoints.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "This Discord account is already connected to a Fluxer profile. Sign in to your original account on the web, then connect Discord under sign-in methods in your account settings.",
+	"auth_and_oauth.discord_sso_already_linked": "Discord sign-in is linked to another Fluxer account. If it is yours, make sure you can sign in to it another way, disconnect Discord in its sign-in methods, then try again here. Otherwise contact an administrator.",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "This email domain isn't allowed for single sign-on.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "We couldn't fetch your SSO user info. Please try again.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "We couldn't read the response from your SSO provider. Please try again.",

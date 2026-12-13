@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "此机器人已在社区中。",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "机器人用户无法创建身份验证会话。",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "机器人用户不能使用身份验证端点。",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "此邮箱域名不允许用于单点登录。",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "无法获取你的 SSO 用户信息。请重试。",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "无法读取来自 SSO 提供商的响应。请重试。",

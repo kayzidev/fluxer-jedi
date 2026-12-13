@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "هذا البوت موجود بالفعل في المجتمع.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "لا يمكن لمستخدمي البوت إنشاء جلسات مصادقة.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "لا يمكن لمستخدمي البوت استخدام نقاط نهاية المصادقة.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "نطاق البريد الإلكتروني هذا غير مسموح به لتسجيل الدخول الموحد.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "لم نتمكن من جلب معلومات مستخدم SSO. حاول مرة أخرى.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "لم نتمكن من قراءة الاستجابة من مزوّد SSO. حاول مرة أخرى.",

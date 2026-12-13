@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Ce bot est déjà dans la communauté.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Les comptes de bots ne peuvent pas créer de sessions d’authentification.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Les comptes de bots ne peuvent pas utiliser les points d’accès d’authentification.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "Ce compte Discord est déjà lié à un profil Fluxer. Connecte-toi à ton compte d’origine sur le web, puis associe Discord dans les méthodes de connexion de ton compte.",
+	"auth_and_oauth.discord_sso_already_linked": "La connexion Discord est associée à un autre compte Fluxer. Si c’est le tien, vérifie que tu peux y accéder autrement, dissocie Discord dans ses méthodes de connexion, puis réessaie ici. Sinon, contacte un administrateur.",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Ce domaine d’e-mail n’est pas autorisé pour l’authentification unique.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "Impossible de récupérer vos informations d’utilisateur SSO. Réessayez.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "Impossible de lire la réponse de votre fournisseur SSO. Réessayez.",

@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "הבוט כבר חבר בקהילה.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "משתמשי בוט אינם יכולים ליצור סשנים של אימות.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "משתמשי בוט אינם יכולים להשתמש בנקודות קצה של אימות.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "דומיין האימייל הזה אינו מורשה לכניסה יחידה (SSO).",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "לא הצלחנו לשלוף את פרטי המשתמש שלך מספק ה-SSO. יש לנסות שוב.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "לא הצלחנו לקרוא את התגובה מספק ה-SSO שלך. יש לנסות שוב.",

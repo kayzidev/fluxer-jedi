@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "এই বট আগেই কমিউনিটিতে আছে।",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "বট ব্যবহারকারীরা অথ সেশন তৈরি করতে পারে না।",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "বট ব্যবহারকারীরা অথ এন্ডপয়েন্ট ব্যবহার করতে পারে না।",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "এই ইমেইল ডোমেইন সিঙ্গেল সাইন-অনের জন্য অনুমোদিত নয়।",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "আমরা আপনার SSO ব্যবহারকারী তথ্য আনতে পারিনি। আবার চেষ্টা করুন।",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "আমরা আপনার SSO প্রোভাইডারের রেসপন্স পড়তে পারিনি। আবার চেষ্টা করুন।",

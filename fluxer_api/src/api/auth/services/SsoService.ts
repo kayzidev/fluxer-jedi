@@ -8,7 +8,7 @@ import {assertAccountCreationPastSetup, maybeAutoJoinInvite} from '@app/api/auth
 import * as AuthSession from '@app/api/auth/AuthSession';
 import * as AuthUtility from '@app/api/auth/AuthUtility';
 import {assertEmailNotBlocklisted, isEmailBlocklisted} from '@app/api/auth/EmailBlocklist';
-import {DISCORD_ISSUER, discordClaims, discordOAuth} from '@app/api/auth/services/DiscordSso';
+import {DISCORD_ISSUER, discordClaims, discordOAuth, discordProfileIdentifier} from '@app/api/auth/services/DiscordSso';
 import {
 	discoveredHttpsUrl,
 	exchangeAuthorizationCode,
@@ -31,6 +31,7 @@ import {extractInviteCodeFromRedirect, sanitizeSsoRedirectTo} from '@app/api/aut
 import {userHasMfa} from '@app/api/auth/services/SudoMethods';
 import {resolveWebAuthnSecondFactor} from '@app/api/auth/services/WebAuthnSecondFactor';
 import {createRoleID, type UserID} from '@app/api/BrandedTypes';
+import {ConnectionRepository} from '@app/api/connection/ConnectionRepository';
 import {EMPTY_USER_ROW, type UserRow} from '@app/api/database/types/UserTypes';
 import type {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
 import type {GuildMemberService} from '@app/api/guild/services/GuildMemberService';
@@ -685,6 +686,9 @@ export class SsoService {
 		const email = resolveUsableSsoEmail(claims, config.allowedEmailDomains, usernameMode);
 		const holder = await this.findMappedUser(claims.sub, config, usernameMode ? null : email);
 		if (holder && holder.id !== user.id) {
+			if (config.providerId === DISCORD_ISSUER) {
+				throw InputValidationError.fromCode('sub', ValidationErrorCodes.DISCORD_SSO_ALREADY_LINKED);
+			}
 			throw InputValidationError.fromCode('sub', ValidationErrorCodes.SSO_IDENTITY_LINKED_TO_ANOTHER_ACCOUNT);
 		}
 		const linkedUser = await this.bindSsoIdentity(user, claims.sub, config);
@@ -785,6 +789,13 @@ export class SsoService {
 		AuthUtility.assertNetworkAllowed(this.apiContext);
 		if (!config.autoProvision) {
 			throw new SsoRequiredError(SsoRequiredReasons.NO_ACCOUNT);
+		}
+		if (
+			config.providerId === DISCORD_ISSUER &&
+			(await new ConnectionRepository().hasVerifiedOAuthIdentifier(discordProfileIdentifier(claims.sub)))
+		) {
+			// A profile connection did not require sudo. Only promote it through the authenticated link flow.
+			throw InputValidationError.fromCode('sub', ValidationErrorCodes.DISCORD_PROFILE_REQUIRES_SIGN_IN);
 		}
 		await assertAccountCreationPastSetup(this.apiContext, this.instanceConfigRepository, clientIp);
 		const registrationConfig = await this.instanceConfigRepository.getRegistrationConfig();

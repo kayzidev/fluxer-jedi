@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "",

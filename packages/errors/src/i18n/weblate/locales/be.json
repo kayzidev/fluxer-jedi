@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Гэты бот ужо ёсць у суполцы.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Боты не могуць ствараць сеансы аўтарызацыі.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Боты не могуць выкарыстоўваць канцавыя кропкі аўтарызацыі.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Гэты дамен электроннай пошты не дазволены для адзінага ўваходу.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "Не ўдалося атрымаць вашы даныя карыстальніка SSO. Паспрабуйце яшчэ раз.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "Не ўдалося прачытаць адказ ад вашага пастаўшчыка SSO. Паспрабуйце яшчэ раз.",

@@ -584,6 +584,8 @@ export const ErrorCodeToI18nKey = {
 	[ValidationErrorCodes.SETUP_TOKEN_REQUIRED]: 'auth_and_registration.setup_token_required',
 	[ValidationErrorCodes.SSO_ACCOUNT_LINKED_TO_ANOTHER_IDENTITY]:
 		'auth_and_oauth.sso_account_linked_to_another_identity',
+	[ValidationErrorCodes.DISCORD_SSO_ALREADY_LINKED]: 'auth_and_oauth.discord_sso_already_linked',
+	[ValidationErrorCodes.DISCORD_PROFILE_REQUIRES_SIGN_IN]: 'auth_and_oauth.discord_profile_requires_sign_in',
 	[ValidationErrorCodes.SSO_ACCOUNT_LINK_REQUIRES_SIGN_IN]: 'auth_and_oauth.sso_account_link_requires_sign_in',
 	[ValidationErrorCodes.SSO_DISCOVERY_FAILED]: 'auth_and_oauth.sso_discovery_failed',
 	[ValidationErrorCodes.SSO_EMAIL_NOT_VERIFIED]: 'auth_and_oauth.sso_email_not_verified',
