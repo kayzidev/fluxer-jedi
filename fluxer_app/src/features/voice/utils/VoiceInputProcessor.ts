@@ -33,8 +33,10 @@ import {
 import {
 	getActiveInputDeviceLabel,
 	resolveVoiceProcessingFromStateForDeviceLabel,
+	type VoiceProcessingMode,
 } from '@app/features/voice/utils/VoiceProcessingProfile';
 import {inputVoiceVolumePercentToGain} from '@app/features/voice/utils/VoiceVolumeUtils';
+import {createVoiceWarmth} from '@app/features/voice/utils/VoiceWarmth';
 import type {ProcessorOptions, Track, TrackProcessor} from 'livekit-client';
 
 const logger = new Logger('VoiceInputProcessor');
@@ -49,6 +51,7 @@ const PAUSE_WAIT_MAX_MS = 3000;
 export type VoiceInputChannelCount = 1 | 2;
 
 export interface VoiceInputConfig {
+	mode: VoiceProcessingMode;
 	backend: VoiceNoiseSuppressionBackend;
 	inputVolumePercent: number;
 	gateEnabled: boolean;
@@ -70,6 +73,7 @@ function resolveVoiceInputConfig(): VoiceInputConfig {
 		getActiveInputDeviceLabel(VoiceSettings),
 	);
 	return {
+		mode: profile.mode,
 		backend: profile.noiseSuppressionBackend,
 		inputVolumePercent: VoiceSettings.getInputVolume(),
 		gateEnabled: isVoiceActivityGateEnabled(),
@@ -108,6 +112,7 @@ export class VoiceInputGraph {
 	private readonly retiringSlots = new Map<SuppressionSlot, ReturnType<typeof setTimeout>>();
 	private readonly gate: GainNode;
 	private readonly volume: GainNode;
+	private readonly warmth: ReturnType<typeof createVoiceWarmth>;
 	private readonly softClip: {input: GainNode; output: WaveShaperNode} | null;
 	private gateNode: AudioWorkletNode | null = null;
 	private gateLoad: Promise<void> | null = null;
@@ -136,8 +141,8 @@ export class VoiceInputGraph {
 		this.softClip = createVoiceSoftClipNode(context);
 		this.slot.output.connect(this.gate);
 		this.gate.connect(this.volume);
-		if (this.softClip) this.volume.connect(this.softClip.input);
-		this.output = this.softClip?.output ?? this.volume;
+		this.output = this.softClip?.output ?? context.createGain();
+		this.warmth = createVoiceWarmth(this.volume, this.softClip?.input ?? this.output);
 		const config = resolveConfig();
 		this.gate.gain.value = 1;
 		this.volume.gain.value = inputVoiceVolumePercentToGain(config.inputVolumePercent);
@@ -253,6 +258,7 @@ export class VoiceInputGraph {
 	}
 
 	private applyParameters(config: VoiceInputConfig): void {
+		this.warmth.configure(config.mode);
 		this.volume.gain.setTargetAtTime(
 			inputVoiceVolumePercentToGain(config.inputVolumePercent),
 			this.context.currentTime,
@@ -450,9 +456,9 @@ export class VoiceInputGraph {
 		this.clearSource();
 		this.inputMix.disconnect();
 		this.gate.disconnect();
-		this.volume.disconnect();
+		this.warmth.dispose();
 		this.softClip?.input.disconnect();
-		this.softClip?.output.disconnect();
+		this.output.disconnect();
 	}
 }
 
