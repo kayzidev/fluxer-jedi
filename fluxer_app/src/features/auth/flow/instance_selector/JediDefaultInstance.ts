@@ -2,7 +2,7 @@
 
 import type {InstanceInfo} from '@app/features/auth/flow/instance_selector/InstanceDirectoryStorage';
 
-export const JEDI_DEFAULT_INSTANCE_NAME = 'Fluxer Jedi';
+export const JEDI_DEFAULT_INSTANCE_NAME = 'Le Temple Jedi';
 
 export const JEDI_DEFAULT_INSTANCE_HOST = 'fluxer.kayzi.fr';
 
