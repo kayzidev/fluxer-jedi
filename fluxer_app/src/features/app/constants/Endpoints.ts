@@ -307,6 +307,7 @@ export const Endpoints = {
 		`/discovery/guilds/${guildId}/channels/${channelId}`,
 	GUILD_DISCOVERY: (guildId: string) => `/guilds/${guildId}/discovery`,
 	CONNECTIONS: '/users/@me/connections',
+	QUESTS: '/users/@me/quests',
 	CONNECTIONS_VERIFY_AND_CREATE: '/users/@me/connections/verify',
 	BLUESKY_AUTHORIZE: '/users/@me/connections/bluesky/authorize',
 	CONNECTION: (type: string, connectionId: string) => `/users/@me/connections/${type}/${connectionId}`,

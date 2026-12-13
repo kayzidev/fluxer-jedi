@@ -6108,6 +6108,21 @@
 			"options": "default_time_to_live = 0"
 		},
 		{
+			"name": "user_quests",
+			"columns": [
+				{
+					"name": "user_id",
+					"type": "bigint"
+				},
+				{
+					"name": "progress",
+					"type": "text"
+				}
+			],
+			"primary_key": "((user_id))",
+			"options": ""
+		},
+		{
 			"name": "user_recovery_kits",
 			"columns": [
 				{

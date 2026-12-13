@@ -172,6 +172,7 @@ export class RichPresenceService {
 	constructor(
 		private readonly instanceConfigRepository: InstanceConfigRepository,
 		private readonly gateway: IGatewayService,
+		private readonly onGames?: (games: ReadonlyMap<UserID, GatewayActivity>) => Promise<void>,
 	) {}
 
 	async syncOnlineUsers(): Promise<{onlineUsers: number; updatedUsers: number}> {
@@ -299,6 +300,14 @@ export class RichPresenceService {
 			}
 		});
 
+		if (!forcePush && this.onGames && steamActivities.length) {
+			const games = new Map<UserID, GatewayActivity>();
+			for (const [key, activity] of steamActivities) {
+				const id = userIdByKey.get(key);
+				if (id && !games.has(id)) games.set(id, activity);
+			}
+			await this.onGames(games).catch((error: unknown) => Logger.warn({error}, 'Quest sampling failed'));
+		}
 		return toPush.length;
 	}
 

@@ -47306,3 +47306,68 @@ msgstr "Zoom avant"
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
 msgid "Zoom out"
 msgstr "Zoom arrière"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Council Master"
+msgstr "Maître du Conseil"
+
+#. placeholder {0}: data.reward_xp
+#: src/features/quests/QuestPanel.tsx
+msgid "Each completed bar earns {0} XP and starts again."
+msgstr "Chaque barre remplie rapporte {0} XP et repart de zéro."
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Grand Master"
+msgstr "Grand Maître"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "In progress"
+msgstr "En cours"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Initiate"
+msgstr "Initié"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Jedi Knight"
+msgstr "Chevalier Jedi"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Jedi Master"
+msgstr "Maître Jedi"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Level {level}"
+msgstr "Niveau {level}"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Link Steam and display your activity. While online, save progress for your last 50 games. Another person in your voice channel advances both quests. Pausing keeps your XP."
+msgstr "Lie Steam et active l’affichage de ton activité. Quand tu es en ligne, la progression est enregistrée pour tes 50 derniers jeux. Avec une autre personne dans ton salon vocal, les deux quêtes avancent. Tu gardes tes XP en pause."
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Padawan"
+msgstr "Padawan"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Play time"
+msgstr "Temps de jeu"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Quest sync failed. Retrying automatically."
+msgstr "Échec de la synchronisation des quêtes. Nouvelle tentative automatique."
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Temple trials"
+msgstr "Les Épreuves du Temple"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Together in voice"
+msgstr "Ensemble en vocal"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Track my quests"
+msgstr "Activer mes quêtes"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Waiting for a Steam game"
+msgstr "En attente d’un jeu Steam"
