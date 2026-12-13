@@ -41,6 +41,15 @@ export function getLocalSpeakingThresholdRms(slider: number): number {
 	return interpolateThreshold(value, LOCAL_MIN_RMS, LOCAL_DEFAULT_RMS, LOCAL_MAX_RMS);
 }
 
+export function getLocalSpeakingThresholdSliderValue(rms: number): number {
+	if (!Number.isFinite(rms) || rms <= LOCAL_MIN_RMS) return 0;
+	if (rms <= LOCAL_DEFAULT_RMS) {
+		return (SLIDER_DEFAULT * Math.log(rms / LOCAL_MIN_RMS)) / Math.log(LOCAL_DEFAULT_RMS / LOCAL_MIN_RMS);
+	}
+	const t = (rms - LOCAL_DEFAULT_RMS) / (LOCAL_MAX_RMS - LOCAL_DEFAULT_RMS);
+	return Math.min(100, SLIDER_DEFAULT + t * (100 - SLIDER_DEFAULT));
+}
+
 export function advanceSpeakingHysteresis(state: SpeakingHysteresis, rms: number, nowMs: number): SpeakingHysteresis {
 	if (rms >= SPEAKING_AUDIBLE_RMS) {
 		return {speaking: true, belowSinceMs: null};

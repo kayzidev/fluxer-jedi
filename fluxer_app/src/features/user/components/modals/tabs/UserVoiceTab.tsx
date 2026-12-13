@@ -33,7 +33,9 @@ import {CompactComboboxRow} from '@app/features/user/components/modals/tabs/comp
 import {EntranceSoundSection} from '@app/features/user/components/modals/tabs/components/EntranceSoundSection';
 import {MicTestSection} from '@app/features/user/components/modals/tabs/components/MicTestSection';
 import {SystemShortcutsPushToTalkAlert} from '@app/features/user/components/modals/tabs/components/SystemShortcutsSection';
+import {VadThresholdLevelIndicator} from '@app/features/user/components/modals/tabs/components/VadThresholdLevelIndicator';
 import {useMediaPermission} from '@app/features/user/components/modals/tabs/hooks/useMediaPermission';
+import {useMicTest} from '@app/features/user/components/modals/tabs/hooks/useMicTest';
 import {SystemShortcutRowHint} from '@app/features/user/components/modals/tabs/keybinds_tab/SystemShortcutRowHint';
 import styles from '@app/features/user/components/modals/tabs/UserVoiceTab.module.css';
 import {getFormattingLocale} from '@app/features/user/utils/LocaleUtils';
@@ -242,6 +244,16 @@ export const VoiceTab: React.FC<VoiceTabProps> = observer(({voiceSettings}) => {
 		? findExternalProcessorForDevice(effectiveInputDeviceId, inputDevices)
 		: null;
 	const showExternalProcessorHint = externalProcessor !== null && voiceProcessingMode !== 'studio';
+	const micTest = useMicTest({
+		inputDeviceId: effectiveInputDeviceId,
+		outputDeviceId: effectiveOutputDeviceId,
+		inputVolume,
+		outputVolume,
+		echoCancellation,
+		autoGainControl,
+		voiceProcessingMode,
+		stereoMicrophone: isStereoMicrophoneEnabled(),
+	});
 	useEffect(() => {
 		if (pttReleaseDelay !== selectedPttReleaseDelay) Keybind.setPushToTalkReleaseDelay(selectedPttReleaseDelay);
 	}, [pttReleaseDelay, selectedPttReleaseDelay]);
@@ -495,6 +507,11 @@ export const VoiceTab: React.FC<VoiceTabProps> = observer(({voiceSettings}) => {
 						onValueChange={(value) => VoiceSettingsCommands.update({vadThreshold: value})}
 						data-flx="user.voice-tab.render-custom-profile.slider"
 					/>
+					<VadThresholdLevelIndicator
+						micTest={micTest}
+						threshold={vadThreshold}
+						data-flx="user.voice-tab.render-custom-profile.vad-threshold-level-indicator"
+					/>
 				</div>
 			)}
 			<CompactComboboxRow<VoiceNoiseSuppressionBackend>
@@ -719,19 +736,7 @@ export const VoiceTab: React.FC<VoiceTabProps> = observer(({voiceSettings}) => {
 				</div>
 			</SettingsTabSection>
 			<SettingsTabSection title={i18n._(MIC_TEST_DESCRIPTOR)} data-flx="user.voice-tab.mic-test-section-wrapper">
-				<MicTestSection
-					settings={{
-						inputDeviceId: effectiveInputDeviceId,
-						outputDeviceId: effectiveOutputDeviceId,
-						inputVolume,
-						outputVolume,
-						echoCancellation,
-						autoGainControl,
-						voiceProcessingMode,
-						stereoMicrophone: isStereoMicrophoneEnabled(),
-					}}
-					data-flx="user.voice-tab.mic-test-section"
-				/>
+				<MicTestSection micTest={micTest} data-flx="user.voice-tab.mic-test-section" />
 			</SettingsTabSection>
 			<SettingsTabSection
 				title={i18n._(ENTRANCE_SOUND_DESCRIPTOR)}

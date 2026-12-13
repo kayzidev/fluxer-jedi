@@ -25,6 +25,7 @@ interface CreateMicTestAudioGraphOptions {
 	outputGain: number;
 	playbackTarget: AudioNode;
 	playbackDelaySeconds: number;
+	onGateLevel: (rms: number) => void;
 }
 
 export function createMicTestAudioGraph({
@@ -36,10 +37,11 @@ export function createMicTestAudioGraph({
 	outputGain,
 	playbackTarget,
 	playbackDelaySeconds,
+	onGateLevel,
 }: CreateMicTestAudioGraphOptions): MicTestAudioGraph {
 	signal.throwIfAborted();
 	const audioContext = source.context as AudioContext;
-	const inputGraph = new VoiceInputGraph(audioContext, channelCount, resolveConfig);
+	const inputGraph = new VoiceInputGraph(audioContext, channelCount, resolveConfig, (level) => onGateLevel(level.rms));
 	inputGraph.setSourceNode(sourceTrack, source);
 	const analyser = audioContext.createAnalyser();
 	const delay = audioContext.createDelay(Math.max(1, playbackDelaySeconds + 0.25));

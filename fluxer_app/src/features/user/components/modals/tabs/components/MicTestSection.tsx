@@ -4,8 +4,8 @@ import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import {Button} from '@app/features/ui/button/Button';
 import {AudioLevelMeter} from '@app/features/user/components/modals/tabs/components/AudioLevelMeter';
 import styles from '@app/features/user/components/modals/tabs/components/MicTestSection.module.css';
-import type {MicTestSettings} from '@app/features/user/components/modals/tabs/hooks/useMicTest';
-import {useMicTest} from '@app/features/user/components/modals/tabs/hooks/useMicTest';
+import {useMicTestLevels} from '@app/features/user/components/modals/tabs/hooks/MicTestLevelStore';
+import type {MicTestController} from '@app/features/user/components/modals/tabs/hooks/useMicTest';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
 import {PlayIcon, StopIcon} from '@phosphor-icons/react';
@@ -16,16 +16,17 @@ const START_MIC_TEST_DESCRIPTOR = msg({message: 'Start mic test'});
 const STOP_MIC_TEST_DESCRIPTOR = msg({message: 'Stop mic test'});
 
 interface MicTestSectionProps {
-	settings: MicTestSettings;
+	micTest: MicTestController;
 }
 
-export const MicTestSection: React.FC<MicTestSectionProps> = observer(({settings}) => {
+export const MicTestSection: React.FC<MicTestSectionProps> = observer(({micTest}) => {
 	const {i18n} = useLingui();
-	const {isTesting, isStarting, level, start, stop} = useMicTest(settings);
+	const {isTesting, isStarting, levels, start, stop} = micTest;
+	const {meter} = useMicTestLevels(levels);
 	return (
 		<div className={styles.bar} data-active={isTesting ? 'true' : 'false'} data-flx="user.mic-test-section.bar">
 			<div className={styles.meter} data-flx="user.mic-test-section.meter">
-				<AudioLevelMeter level={isTesting ? level : 0} data-flx="user.mic-test-section.audio-level-meter" />
+				<AudioLevelMeter level={isTesting ? meter : 0} data-flx="user.mic-test-section.audio-level-meter" />
 			</div>
 
 			<Button

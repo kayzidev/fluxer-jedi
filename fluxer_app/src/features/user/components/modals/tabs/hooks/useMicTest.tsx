@@ -8,6 +8,7 @@ import {
 	createMicTestAudioGraph,
 	type MicTestAudioGraph,
 } from '@app/features/user/components/modals/tabs/hooks/MicTestAudioGraph';
+import {MicTestLevelStore} from '@app/features/user/components/modals/tabs/hooks/MicTestLevelStore';
 import {
 	acquireIdleVoiceInputSource,
 	type VoiceInputContextLease,
@@ -47,11 +48,12 @@ function normalizeOutputDeviceId(deviceId: string): string {
 	return deviceId === 'default' ? '' : deviceId;
 }
 
+export type MicTestController = ReturnType<typeof useMicTest>;
+
 export const useMicTest = (settings: MicTestSettings) => {
 	const [isTesting, setIsTesting] = useState(false);
 	const [isStarting, setIsStarting] = useState(false);
-	const [level, setLevel] = useState(0);
-	const [peakLevel, setPeakLevel] = useState(0);
+	const [levels] = useState(() => new MicTestLevelStore());
 	const inputLeaseRef = useRef<VoiceInputContextLease | null>(null);
 	const inputVolumeRef = useRef(settings.inputVolume);
 	const graphRef = useRef<MicTestAudioGraph | null>(null);
@@ -60,7 +62,6 @@ export const useMicTest = (settings: MicTestSettings) => {
 	const micStreamRef = useRef<MediaStream | null>(null);
 	const animationFrameRef = useRef<number | null>(null);
 	const timeDomainDataRef = useRef<Float32Array<ArrayBuffer> | null>(null);
-	const peakLevelRef = useRef(0);
 	const isStartingRef = useRef(false);
 	const attemptRef = useRef(0);
 	const abortRef = useRef<AbortController | null>(null);
@@ -107,12 +108,9 @@ export const useMicTest = (settings: MicTestSettings) => {
 		const MAX_DB = 0;
 		const db = 20 * Math.log10(Math.max(rms, 1e-10));
 		const normalized = Math.max(0, Math.min(1, (db - MIN_DB) / (MAX_DB - MIN_DB)));
-		const nextPeak = Math.max(normalized, Math.max(0, peakLevelRef.current - 0.006));
-		peakLevelRef.current = nextPeak;
-		setLevel(normalized);
-		setPeakLevel(nextPeak);
+		levels.update({meter: normalized});
 		animationFrameRef.current = requestAnimationFrame(updateLevel);
-	}, []);
+	}, [levels]);
 	const stop = useCallback(() => {
 		attemptRef.current++;
 		abortRef.current?.abort();
@@ -144,11 +142,9 @@ export const useMicTest = (settings: MicTestSettings) => {
 		inputLeaseRef.current?.release();
 		inputLeaseRef.current = null;
 		timeDomainDataRef.current = null;
-		peakLevelRef.current = 0;
 		setIsTesting(false);
-		setLevel(0);
-		setPeakLevel(0);
-	}, []);
+		levels.reset();
+	}, [levels]);
 	const start = useCallback(async () => {
 		if (isStartingRef.current) return;
 		if (micExplicitlyDenied) {
@@ -247,6 +243,9 @@ export const useMicTest = (settings: MicTestSettings) => {
 				outputGain: boostedVoiceVolumePercentToTrackVolume(settings.outputVolume),
 				playbackTarget,
 				playbackDelaySeconds: MIC_TEST_MONITOR_DELAY_SECONDS,
+				onGateLevel: (gateRms) => {
+					if (isCurrent()) levels.update({gateRms});
+				},
 			});
 			timeDomainDataRef.current = new Float32Array(graphRef.current.analyser.fftSize);
 			const audioElement = new Audio();
@@ -300,7 +299,7 @@ export const useMicTest = (settings: MicTestSettings) => {
 				setIsStarting(false);
 			}
 		}
-	}, [captureSignature, settings, updateLevel, stop, micExplicitlyDenied]);
+	}, [captureSignature, settings, updateLevel, stop, micExplicitlyDenied, levels]);
 	useEffect(() => {
 		if (!isTesting) return;
 		if (graphRef.current) {
@@ -328,9 +327,7 @@ export const useMicTest = (settings: MicTestSettings) => {
 	return {
 		isTesting,
 		isStarting,
-		level,
-		peakLevel,
-		monitorDelayMs: Math.round(MIC_TEST_MONITOR_DELAY_SECONDS * 1000),
+		levels,
 		start,
 		stop,
 	};

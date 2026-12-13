@@ -47299,3 +47299,32 @@ msgstr "Zmadho"
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
 msgid "Zoom out"
 msgstr "Zvogëlo"
+
+#: src/features/user/components/modals/tabs/components/VadThresholdLevelIndicator.tsx
+msgid "Below the threshold: you are not transmitting."
+msgstr ""
+
+#: src/features/user/components/modals/tabs/components/VadThresholdLevelIndicator.tsx
+msgid "Measuring your microphone…"
+msgstr ""
+
+#. Accessible label for a live meter shown under the voice activity threshold slider.
+#: src/features/user/components/modals/tabs/components/VadThresholdLevelIndicator.tsx
+msgid "Microphone level compared with the activity threshold"
+msgstr ""
+
+#: src/features/user/components/modals/tabs/components/VadThresholdLevelIndicator.tsx
+msgid "Start a mic test to see your level against the threshold."
+msgstr ""
+
+#: src/features/user/components/modals/tabs/components/VadThresholdLevelIndicator.tsx
+msgid "Stop test"
+msgstr ""
+
+#: src/features/user/components/modals/tabs/components/VadThresholdLevelIndicator.tsx
+msgid "Test mic"
+msgstr ""
+
+#: src/features/user/components/modals/tabs/components/VadThresholdLevelIndicator.tsx
+msgid "Voice detected: you are transmitting."
+msgstr ""

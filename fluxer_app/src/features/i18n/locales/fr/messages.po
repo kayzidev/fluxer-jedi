@@ -47395,3 +47395,32 @@ msgstr "Steam n’est pas activé sur cette instance."
 #: src/features/connection/components/SteamPresence.tsx
 msgid "Steam linked. No game detected. Check that your Steam game details are public."
 msgstr "Steam est lié. Aucun jeu détecté. Vérifie que les détails de tes jeux sont publics dans les paramètres de confidentialité Steam."
+
+#: src/features/user/components/modals/tabs/components/VadThresholdLevelIndicator.tsx
+msgid "Below the threshold: you are not transmitting."
+msgstr "Sous le seuil : vous n’émettez pas."
+
+#: src/features/user/components/modals/tabs/components/VadThresholdLevelIndicator.tsx
+msgid "Measuring your microphone…"
+msgstr "Mesure de votre micro…"
+
+#. Accessible label for a live meter shown under the voice activity threshold slider.
+#: src/features/user/components/modals/tabs/components/VadThresholdLevelIndicator.tsx
+msgid "Microphone level compared with the activity threshold"
+msgstr "Niveau du micro comparé au seuil d’activité"
+
+#: src/features/user/components/modals/tabs/components/VadThresholdLevelIndicator.tsx
+msgid "Start a mic test to see your level against the threshold."
+msgstr "Lancez un test du micro pour voir votre niveau par rapport au seuil."
+
+#: src/features/user/components/modals/tabs/components/VadThresholdLevelIndicator.tsx
+msgid "Stop test"
+msgstr "Arrêter le test"
+
+#: src/features/user/components/modals/tabs/components/VadThresholdLevelIndicator.tsx
+msgid "Test mic"
+msgstr "Tester le micro"
+
+#: src/features/user/components/modals/tabs/components/VadThresholdLevelIndicator.tsx
+msgid "Voice detected: you are transmitting."
+msgstr "Voix détectée : vous émettez."
