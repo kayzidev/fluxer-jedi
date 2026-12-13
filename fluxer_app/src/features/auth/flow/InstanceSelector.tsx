@@ -30,12 +30,12 @@ import {
 	InstanceDiscoveryStatus,
 	InstanceSelectorStep,
 } from '@app/features/auth/flow/instance_selector/InstanceSelectorTypes';
-import {JEDI_DEFAULT_INSTANCE_URL} from '@app/features/auth/flow/instance_selector/JediDefaultInstance';
 import {
-	BACK_DESCRIPTOR,
-	CONTINUE_DESCRIPTOR,
-	INSTANCE_URL_DESCRIPTOR,
-} from '@app/features/i18n/utils/CommonMessageDescriptors';
+	JEDI_DEFAULT_INSTANCE_HOST,
+	JEDI_DEFAULT_INSTANCE_URL,
+	JEDI_JOIN_SERVER_LABEL,
+} from '@app/features/auth/flow/instance_selector/JediDefaultInstance';
+import {BACK_DESCRIPTOR, INSTANCE_URL_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
 import {Logger} from '@app/features/platform/utils/AppLogger';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import {Button, ButtonVariant} from '@app/features/ui/button/Button';
@@ -203,7 +203,7 @@ export const InstanceSelector = observer(function InstanceSelector({
 	suppressInlineBackButton,
 }: InstanceSelectorProps) {
 	const {i18n} = useLingui();
-	const [step, setStep] = useState<InstanceSelectorStep>(InstanceSelectorStep.PICK);
+	const [step, setStep] = useState<InstanceSelectorStep>(InstanceSelectorStep.ADD);
 	const [discoveryStatus, setDiscoveryStatus] = useState<InstanceDiscoveryStatus>(InstanceDiscoveryStatus.IDLE);
 	const [discoveryError, setDiscoveryError] = useState<string | null>(null);
 	const [discoveryProgressDomain, setDiscoveryProgressDomain] = useState<string | null>(null);
@@ -211,6 +211,16 @@ export const InstanceSelector = observer(function InstanceSelector({
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [discoveryRequestOwner] = useState(() => new InstanceDiscoveryRequestOwner());
 	const statusId = useId();
+	const hasPrefilledRef = useRef(false);
+	useEffect(() => {
+		if (hasPrefilledRef.current) {
+			return;
+		}
+		hasPrefilledRef.current = true;
+		if (value.trim().length === 0) {
+			onChange(JEDI_DEFAULT_INSTANCE_HOST);
+		}
+	}, [onChange, value]);
 	const refreshKnownInstances = useCallback(
 		(requestId: number | null) => {
 			loadKnownInstances()
@@ -527,7 +537,7 @@ export const InstanceSelector = observer(function InstanceSelector({
 						}
 						data-flx="auth.flow.instance-selector.button.continue"
 					>
-						{i18n._(CONTINUE_DESCRIPTOR)}
+						{JEDI_JOIN_SERVER_LABEL}
 					</Button>
 				</flx-auth-instance-selector-footer>
 			</form>

@@ -6,6 +6,8 @@ export const JEDI_DEFAULT_INSTANCE_NAME = 'Fluxer Jedi';
 
 export const JEDI_DEFAULT_INSTANCE_HOST = 'fluxer.kayzi.fr';
 
+export const JEDI_JOIN_SERVER_LABEL = 'Rejoindre le serveur';
+
 export const JEDI_DEFAULT_INSTANCE_URL = `https://${JEDI_DEFAULT_INSTANCE_HOST}`;
 
 function hostOf(value: string): string | null {
