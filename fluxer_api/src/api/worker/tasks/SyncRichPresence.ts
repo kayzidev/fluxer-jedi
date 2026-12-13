@@ -3,6 +3,7 @@
 import {randomUUID} from 'node:crypto';
 import {RichPresenceService} from '@app/api/connection/RichPresenceService';
 import {getInstanceConfigRepository} from '@app/api/middleware/ServiceSingletons';
+import {syncQuests} from '@app/api/quests/QuestSync';
 import {getWorkerDependencies} from '@app/api/worker/WorkerContext';
 import type {WorkerTaskHandler} from '@pkgs/worker/src/contracts/WorkerTask';
 
@@ -14,7 +15,9 @@ let sharedService: RichPresenceService | null = null;
 function getRichPresenceService(): RichPresenceService {
 	if (!sharedService) {
 		const {gatewayService} = getWorkerDependencies();
-		sharedService = new RichPresenceService(getInstanceConfigRepository(), gatewayService);
+		sharedService = new RichPresenceService(getInstanceConfigRepository(), gatewayService, (games) =>
+			syncQuests(games, getWorkerDependencies()),
+		);
 	}
 	return sharedService;
 }

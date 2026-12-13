@@ -35,6 +35,7 @@ import type {User} from '@app/api/models/User';
 import type {ApplicationRepository} from '@app/api/oauth/repositories/ApplicationRepository';
 import type {OAuth2TokenRepository} from '@app/api/oauth/repositories/OAuth2TokenRepository';
 import {endOperatorPassesForDeletion} from '@app/api/operator_pass/OperatorPassHoldingService';
+import {deleteProgress} from '@app/api/quests/QuestRepository';
 import type {StoreEntitlementService} from '@app/api/store_billing/StoreEntitlementService';
 import {isMissingOrCancelledSubscriptionError} from '@app/api/stripe/StripeUtils';
 import {deleteAllAppAttestKeys} from '@app/api/user/AgeRange';
@@ -488,6 +489,7 @@ export async function processUserDeletion(
 		}
 	}
 	await entranceSoundRepository.deleteAllForUser(userId);
+	await deleteProgress(userId);
 	Logger.debug({userId}, 'Deleting OAuth tokens');
 	await Promise.all([
 		oauth2TokenRepository.deleteAllAccessTokensForUser(userId),

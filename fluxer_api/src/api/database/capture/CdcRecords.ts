@@ -172,6 +172,7 @@ export const CDC_TABLES: ReadonlySet<string> = new Set([
 	'user_entrance_sound_selection',
 	'user_guild_settings',
 	'user_harvests',
+	'user_quests',
 	'user_recovery_kits',
 	'user_settings',
 	'user_sso_identities',

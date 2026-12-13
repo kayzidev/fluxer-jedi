@@ -47306,3 +47306,68 @@ msgstr "Zoom in"
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
 msgid "Zoom out"
 msgstr "Zoom out"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Council Master"
+msgstr "Council Master"
+
+#. placeholder {0}: data.reward_xp
+#: src/features/quests/QuestPanel.tsx
+msgid "Each completed bar earns {0} XP and starts again."
+msgstr "Each completed bar earns {0} XP and starts again."
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Grand Master"
+msgstr "Grand Master"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "In progress"
+msgstr "In progress"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Initiate"
+msgstr "Initiate"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Jedi Knight"
+msgstr "Jedi Knight"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Jedi Master"
+msgstr "Jedi Master"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Level {level}"
+msgstr "Level {level}"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Link Steam and display your activity. While online, save progress for your last 50 games. Another person in your voice channel advances both quests. Pausing keeps your XP."
+msgstr "Link Steam and display your activity. While online, save progress for your last 50 games. Another person in your voice channel advances both quests. Pausing keeps your XP."
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Padawan"
+msgstr "Padawan"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Play time"
+msgstr "Play time"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Quest sync failed. Retrying automatically."
+msgstr "Quest sync failed. Retrying automatically."
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Temple trials"
+msgstr "Temple trials"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Together in voice"
+msgstr "Together in voice"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Track my quests"
+msgstr "Track my quests"
+
+#: src/features/quests/QuestPanel.tsx
+msgid "Waiting for a Steam game"
+msgstr "Waiting for a Steam game"

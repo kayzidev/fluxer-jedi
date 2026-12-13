@@ -27,6 +27,7 @@ import {EditConnectionModal} from '@app/features/connection/components/modals/Ed
 import type {Connection} from '@app/features/connection/models/Connection';
 import UserConnection from '@app/features/connection/state/UserConnection';
 import {CONNECTIONS_DESCRIPTOR, DOMAIN_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
+import {QuestPanel} from '@app/features/quests/QuestPanel';
 import {StreamerModeGate} from '@app/features/streamer_mode/components/StreamerModeGate';
 import StreamerMode from '@app/features/streamer_mode/state/StreamerMode';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
@@ -41,6 +42,7 @@ import {useDragAutoScroll} from '@app/features/ui/hooks/useDragAutoScroll';
 import {Tooltip} from '@app/features/ui/tooltip/Tooltip';
 import styles from '@app/features/user/components/modals/tabs/LinkedAccountsTab.module.css';
 import {REMOVE_DESCRIPTOR} from '@app/features/user/components/settings_utils/section_registry/SharedDescriptors';
+import Users from '@app/features/user/state/Users';
 import {
 	EDIT_DESCRIPTOR,
 	THIS_CONNECTION_HAS_BEEN_VERIFIED_DESCRIPTOR,
@@ -516,6 +518,7 @@ const LinkedAccountsTab: React.FC = observer(() => {
 						</DndProvider>
 					)}
 				</SettingsSection>
+				<QuestPanel key={Users.getCurrentUser()?.id} data-flx="user.linked-accounts-tab.quest-panel" />
 			</SettingsTabContent>
 		</SettingsTabContainer>
 	);
