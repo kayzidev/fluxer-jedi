@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Deze bot is al lid van de community.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Botgebruikers kunnen geen authenticatiesessies aanmaken.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Botgebruikers kunnen geen authenticatie-eindpunten gebruiken.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Dit e-maildomein is niet toegestaan voor single sign-on.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "We konden je SSO-gebruikersinformatie niet ophalen. Probeer het opnieuw.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "We konden de respons van je SSO-provider niet lezen. Probeer het opnieuw.",

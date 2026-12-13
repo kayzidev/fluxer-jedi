@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Aquest bot ja és a la comunitat.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Els usuaris bot no poden crear sessions d'autenticació.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Els usuaris bot no poden fer servir els punts d'accés d'autenticació.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Aquest domini de correu no està permès per a l'inici de sessió únic.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "No s'ha pogut obtenir la informació d'usuari de l'SSO. Torna-ho a provar.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "No s'ha pogut llegir la resposta del teu proveïdor d'SSO. Torna-ho a provar.",

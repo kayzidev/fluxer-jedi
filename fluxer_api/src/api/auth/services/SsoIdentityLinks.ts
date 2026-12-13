@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {createHash} from 'node:crypto';
+import {DISCORD_ISSUER, DISCORD_MIGRATION_DISABLED, DISCORD_MIGRATION_DONE} from '@app/api/auth/services/DiscordSso';
 import {SsoIdentityRepository} from '@app/api/auth/services/SsoIdentityRepository';
 import type {UserSsoIdentityRow} from '@app/api/database/types/AuthTypes';
 import type {InstanceSsoConfig} from '@app/api/instance/InstanceConfigRepository';
@@ -53,7 +54,10 @@ export class SsoIdentityLinkService {
 
 	async unlink(user: User, providerId: string): Promise<Array<UserSsoIdentityRow>> {
 		await this.releaseAll(user, providerId);
-		await this.users.patchUpsert(user.id, {traits: withoutSsoIdentityTraits(user.traits)}, user.toRow());
+		const traits = withoutSsoIdentityTraits(user.traits);
+		if (providerId === DISCORD_ISSUER || isLinkedToSsoProvider(user, DISCORD_ISSUER))
+			traits.add(DISCORD_MIGRATION_DISABLED);
+		await this.users.patchUpsert(user.id, {traits}, user.toRow());
 		return this.identities.listForUser(user.id);
 	}
 
@@ -63,11 +67,12 @@ export class SsoIdentityLinkService {
 			if (isLiveAccount(await this.users.findUnique(holder.user_id))) {
 				throw InputValidationError.fromCode('subject', ValidationErrorCodes.SSO_IDENTITY_LINKED_TO_ANOTHER_ACCOUNT);
 			}
-			await this.identities.releaseIdentity(providerId, subject);
+			await this.identities.releaseIdentity(providerId, subject, holder.user_id);
 		}
 		await this.releaseAll(user, providerId);
 		await this.identities.tryClaimIdentity({providerId, subject, userId: user.id, claimedAt: new Date()});
 		const traits = withoutSsoIdentityTraits(user.traits);
+		if (providerId === DISCORD_ISSUER) traits.add(DISCORD_MIGRATION_DONE);
 		for (const trait of ssoIdentityTraits(providerId, subject)) {
 			traits.add(trait);
 		}
@@ -84,7 +89,7 @@ export class SsoIdentityLinkService {
 				skipped += 1;
 				continue;
 			}
-			await this.identities.releaseIdentity(fromProviderId, identity.subject);
+			await this.identities.releaseIdentity(fromProviderId, identity.subject, identity.user_id);
 			const traits = new Set(user.traits);
 			for (const trait of ssoIdentityTraits(fromProviderId, identity.subject)) {
 				traits.delete(trait);
@@ -102,7 +107,7 @@ export class SsoIdentityLinkService {
 		if ((await this.identities.releaseIdentitiesForUser(user.id)) > 0) return;
 		for (const identity of await this.identities.listForProvider(providerId)) {
 			if (identity.user_id === user.id) {
-				await this.identities.releaseIdentity(identity.provider_id, identity.subject);
+				await this.identities.releaseIdentity(identity.provider_id, identity.subject, user.id);
 			}
 		}
 	}

@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Bot ini sudah ada di komunitas.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Pengguna bot tidak bisa membuat sesi autentikasi.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Pengguna bot tidak bisa menggunakan endpoint autentikasi.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Domain email ini tidak diizinkan untuk SSO.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "Gagal mengambil info pengguna SSO-mu. Coba lagi.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "Gagal membaca respons dari penyedia SSO-mu. Coba lagi.",

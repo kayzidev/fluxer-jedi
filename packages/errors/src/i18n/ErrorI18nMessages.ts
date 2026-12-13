@@ -219,6 +219,10 @@ export const ERROR_I18N_MESSAGES = {
 	'auth_and_oauth.registration_url_invalid': 'This invite link is invalid or has expired.',
 	'auth_and_oauth.sso_account_linked_to_another_identity':
 		'This account is already linked to a different SSO identity.',
+	'auth_and_oauth.discord_sso_already_linked':
+		'Discord sign-in is linked to another Fluxer account. If it is yours, make sure you can sign in to it another way, disconnect Discord in its sign-in methods, then try again here. Otherwise contact an administrator.',
+	'auth_and_oauth.discord_profile_requires_sign_in':
+		'This Discord account is already connected to a Fluxer profile. Sign in to your original account on the web, then connect Discord under sign-in methods in your account settings.',
 	'auth_and_oauth.sso_account_link_requires_sign_in':
 		"An account with this email already exists. Sign in to it another way, then connect single sign-on from your account settings in the web app. If you can't, ask an admin of this instance.",
 	'auth_and_oauth.sso_discovery_failed':

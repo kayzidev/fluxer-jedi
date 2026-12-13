@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Este bot já está nesta comunidade.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Usuários de bot não podem criar sessões de autenticação.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Bots não podem usar endpoints de autenticação.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Este domínio de e-mail não pode ser usado para SSO.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "Não foi possível buscar as informações de usuário do SSO. Tente novamente.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "Não foi possível ler a resposta do seu provedor SSO. Tente novamente.",

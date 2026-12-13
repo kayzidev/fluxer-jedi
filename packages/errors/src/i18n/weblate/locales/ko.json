@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "이 봇은 이미 커뮤니티에 있습니다.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "봇 사용자는 인증 세션을 생성할 수 없습니다.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "봇 사용자는 인증 엔드포인트를 사용할 수 없습니다.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "이 이메일 도메인은 싱글 사인온에 허용되지 않습니다.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "SSO 사용자 정보를 가져오지 못했습니다. 다시 시도해 주세요.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "SSO 제공자의 응답을 읽지 못했습니다. 다시 시도해 주세요.",

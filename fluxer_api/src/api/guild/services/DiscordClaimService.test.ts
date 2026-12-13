@@ -260,7 +260,7 @@ describe('DiscordClaimService', () => {
 		});
 	});
 
-	it('reattributes guild messages, skips foreign channels, restores roles/nick/profile, and blocks second user', async () => {
+	it.each(['OAuth', 'SSO'])('restores guild data via %s and blocks another claimant', async (method) => {
 		const h = createHarness();
 		await h.service.importClaims({
 			userId: h.ownerId,
@@ -301,10 +301,13 @@ describe('DiscordClaimService', () => {
 			}),
 		).rejects.toThrow(InputValidationError);
 
-		// Link Discord and execute claim.
-		h.connectionsByUser.set(h.memberId.toString(), [
-			{verified: true, connection_type: ConnectionTypes.OAUTH, identifier: 'discord:deadbeef:123456789012345678'},
-		]);
+		if (method === 'SSO') {
+			h.listForUser.mockResolvedValueOnce([{provider_id: 'https://discord.com', subject: '123456789012345678'}]);
+		} else {
+			h.connectionsByUser.set(h.memberId.toString(), [
+				{verified: true, connection_type: ConnectionTypes.OAUTH, identifier: 'discord:deadbeef:123456789012345678'},
+			]);
+		}
 		const result = await h.service.executeClaim({
 			user: {id: h.memberId} as User,
 			authSession: {} as AuthSession,

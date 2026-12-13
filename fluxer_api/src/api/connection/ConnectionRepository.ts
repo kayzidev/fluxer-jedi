@@ -16,6 +16,8 @@ import {
 	executeGroupedBatches,
 	fetchMany,
 	fetchOne,
+	fetchPage,
+	type PagedQueryResult,
 } from '@app/api/database/CassandraQueryExecution';
 import {type ConditionalWriteEntry, Db, type DbOp} from '@app/api/database/CassandraTypes';
 import {
@@ -77,6 +79,9 @@ const FETCH_CONNECTION_BY_ID_CQL = UserConnections.selectCql({
 	],
 	limit: 1,
 });
+const SCAN_CONNECTION_IDENTIFIERS_CQL = UserConnections.selectCql({
+	columns: ['user_id', 'connection_type', 'identifier', 'verified', 'created_at', 'verified_at'],
+});
 const COUNT_CONNECTIONS_CQL = UserConnections.selectCountCql({
 	where: [UserConnections.where.eq('user_id'), UserConnections.where.in('connection_type', 'connection_types')],
 });
@@ -92,6 +97,30 @@ function hasConnectionRevision(connection: UserConnectionRow): connection is Rev
 }
 
 export class ConnectionRepository {
+	// UserConnections is partitioned by Fluxer user. Stop as soon as ownership is ambiguous.
+	async verifiedOAuthOwners(identifier: string): Promise<Map<UserID, Date | null>> {
+		type Link = Pick<
+			UserConnectionStorageRow,
+			'user_id' | 'connection_type' | 'identifier' | 'verified' | 'created_at' | 'verified_at'
+		>;
+		const owners = new Map<UserID, Date | null>();
+		let pageState: string | null = null;
+		do {
+			const page: PagedQueryResult<Link> = await fetchPage<Link>(
+				SCAN_CONNECTION_IDENTIFIERS_CQL,
+				{},
+				{pageSize: 256, pageState},
+			);
+			for (const row of page.rows) {
+				if (row.connection_type !== ConnectionTypes.OAUTH || !row.verified || row.identifier !== identifier) continue;
+				owners.set(row.user_id, row.verified_at ?? row.created_at);
+				if (owners.size > 1) return owners;
+			}
+			pageState = page.pageState;
+		} while (pageState);
+		return owners;
+	}
+
 	async findByUserId(userId: UserID): Promise<Array<UserConnectionRow>> {
 		return fetchMany<UserConnectionRow>(FETCH_CONNECTIONS_BY_USER_CQL, {
 			user_id: userId,

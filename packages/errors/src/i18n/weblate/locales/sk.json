@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Tento bot už v komunite je.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Používatelia typu bot nemôžu vytvárať relácie overenia.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Používatelia typu bot nemôžu používať koncové body overenia.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Táto e-mailová doména nie je povolená na jednotné prihlásenie.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "Údaje o používateľovi z jednotného prihlásenia sa nepodarilo načítať. Skús to znova.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "Odpoveď od poskytovateľa jednotného prihlásenia sa nepodarilo prečítať. Skús to znova.",

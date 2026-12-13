@@ -8,7 +8,8 @@ import {assertAccountCreationPastSetup, maybeAutoJoinInvite} from '@app/api/auth
 import * as AuthSession from '@app/api/auth/AuthSession';
 import * as AuthUtility from '@app/api/auth/AuthUtility';
 import {assertEmailNotBlocklisted, isEmailBlocklisted} from '@app/api/auth/EmailBlocklist';
-import {DISCORD_ISSUER, discordClaims, discordOAuth} from '@app/api/auth/services/DiscordSso';
+import {resolveDiscordMigration, transferDiscordLogin} from '@app/api/auth/services/DiscordMigration';
+import {DISCORD_ISSUER, DISCORD_MIGRATION_DONE, discordClaims, discordOAuth} from '@app/api/auth/services/DiscordSso';
 import {
 	discoveredHttpsUrl,
 	exchangeAuthorizationCode,
@@ -33,6 +34,7 @@ import {resolveWebAuthnSecondFactor} from '@app/api/auth/services/WebAuthnSecond
 import {createRoleID, type UserID} from '@app/api/BrandedTypes';
 import {EMPTY_USER_ROW, type UserRow} from '@app/api/database/types/UserTypes';
 import type {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
+import {joinImportedTempleMember} from '@app/api/guild/services/DiscordTempleMembership';
 import type {GuildMemberService} from '@app/api/guild/services/GuildMemberService';
 import {emitActivity} from '@app/api/infrastructure/activity/ActivityEvents';
 import type {DiscriminatorService} from '@app/api/infrastructure/DiscriminatorService';
@@ -657,6 +659,23 @@ export class SsoService {
 				throw InputValidationError.fromCode('ticket', ValidationErrorCodes.SESSION_TIMEOUT);
 			}
 			const claims = 'claims' in pending ? pending.claims : claimsFromLegacyPendingLink(pending);
+			if (config.providerId === DISCORD_ISSUER) {
+				const mapped = await this.findMappedUser(claims.sub, config, claims.email);
+				const migration = await resolveDiscordMigration(
+					this.apiContext,
+					this.ssoIdentityRepository,
+					claims.sub,
+					mapped,
+				);
+				if ((migration?.user ?? mapped)?.id !== user.id) {
+					throw InputValidationError.fromCode('ticket', ValidationErrorCodes.SESSION_TIMEOUT);
+				}
+				if (migration) {
+					AuthUtility.assertNetworkAllowed(this.apiContext);
+					this.assertLinkable(migration.user, claims.sub, config);
+					await transferDiscordLogin(this.apiContext, this.ssoIdentityRepository, migration);
+				}
+			}
 			const linkedUser = await this.bindSsoIdentity(user, claims.sub, config);
 			await this.joinCommunityAndSyncRoles(linkedUser, claims, config, createRequestCache());
 			if ('claims' in pending && !isSignInRefused(linkedUser)) {
@@ -685,6 +704,9 @@ export class SsoService {
 		const email = resolveUsableSsoEmail(claims, config.allowedEmailDomains, usernameMode);
 		const holder = await this.findMappedUser(claims.sub, config, usernameMode ? null : email);
 		if (holder && holder.id !== user.id) {
+			if (config.providerId === DISCORD_ISSUER) {
+				throw InputValidationError.fromCode('sub', ValidationErrorCodes.DISCORD_SSO_ALREADY_LINKED);
+			}
 			throw InputValidationError.fromCode('sub', ValidationErrorCodes.SSO_IDENTITY_LINKED_TO_ANOTHER_ACCOUNT);
 		}
 		const linkedUser = await this.bindSsoIdentity(user, claims.sub, config);
@@ -741,6 +763,20 @@ export class SsoService {
 	): Promise<void> {
 		if (canJoinSingleCommunity(user)) {
 			await this.singleCommunityService.joinStockCommunity(user.id, requestCache);
+			if (config.providerId === DISCORD_ISSUER && !isSignInRefused(user)) {
+				try {
+					await joinImportedTempleMember(
+						this.guildRepository,
+						this.guildMemberService,
+						user.id,
+						claims.sub,
+						this.apiContext.request.clientIp,
+						requestCache,
+					);
+				} catch {
+					getLogger().warn('Could not join imported Discord member to the community');
+				}
+			}
 		}
 		await this.syncGroupRoles(user, claims, config, requestCache);
 	}
@@ -757,11 +793,21 @@ export class SsoService {
 		const usernameMode = accountIdentity.mode === AccountIdentityModes.USERNAME;
 		const email = resolveUsableSsoEmail(claims, config.allowedEmailDomains, usernameMode);
 		const mappedUser = await this.findMappedUser(claims.sub, config, usernameMode ? null : email);
-		if (mappedUser) {
-			if (linkedNeedsSecondFactor && (await this.hasSecondFactor(mappedUser))) {
-				return {user: mappedUser, secondFactorRequired: true};
+		const migration =
+			config.providerId === DISCORD_ISSUER
+				? await resolveDiscordMigration(this.apiContext, this.ssoIdentityRepository, claims.sub, mappedUser)
+				: null;
+		const returning = migration?.user ?? mappedUser;
+		if (returning) {
+			this.assertLinkable(returning, claims.sub, config);
+			if ((migration || linkedNeedsSecondFactor) && (await this.hasSecondFactor(returning))) {
+				return {user: returning, secondFactorRequired: true};
 			}
-			return {user: await this.bindSsoIdentity(mappedUser, claims.sub, config), secondFactorRequired: false};
+			if (migration) {
+				AuthUtility.assertNetworkAllowed(this.apiContext);
+				await transferDiscordLogin(this.apiContext, this.ssoIdentityRepository, migration);
+			}
+			return {user: await this.bindSsoIdentity(returning, claims.sub, config), secondFactorRequired: false};
 		}
 		const {users} = this.apiContext.services;
 		const existingUser = email ? await users.findByEmail(email) : null;
@@ -874,7 +920,7 @@ export class SsoService {
 		if (isEnforcementDeletion(user) && (email === null || (await isEmailBlocklisted(email)))) {
 			return user;
 		}
-		await this.ssoIdentityRepository.releaseIdentity(config.providerId, sub);
+		await this.ssoIdentityRepository.releaseIdentity(config.providerId, sub, user.id);
 		getLogger().info({user_id: user.id.toString()}, 'Released SSO identity of a deleted account');
 		return null;
 	}
@@ -986,7 +1032,9 @@ export class SsoService {
 	private async bindSsoIdentity(user: User, sub: string, config: ResolvedSsoConfig): Promise<User> {
 		this.assertLinkable(user, sub, config);
 		await this.claimSsoIdentity(user.id, sub, config);
-		const missing = ssoIdentityTraits(config.providerId, sub).filter((trait) => !user.traits.has(trait));
+		const required = ssoIdentityTraits(config.providerId, sub);
+		if (config.providerId === DISCORD_ISSUER) required.push(DISCORD_MIGRATION_DONE);
+		const missing = required.filter((trait) => !user.traits.has(trait));
 		if (missing.length === 0) {
 			return user;
 		}
@@ -1111,9 +1159,11 @@ export class SsoService {
 			return user;
 		} catch (error) {
 			if (creationStage !== 'created') {
-				await this.ssoIdentityRepository.releaseIdentity(config.providerId, claims.sub).catch((releaseError) => {
-					getLogger().error({releaseError}, 'Failed to release SSO identity after user provisioning failed');
-				});
+				await this.ssoIdentityRepository
+					.releaseIdentity(config.providerId, claims.sub, userId)
+					.catch((releaseError) => {
+						getLogger().error({releaseError}, 'Failed to release SSO identity after user provisioning failed');
+					});
 				if (options.pendingApproval && creationStage === 'unattempted') {
 					await this.instanceConfigRepository
 						.removePendingRegistration(userId.toString())

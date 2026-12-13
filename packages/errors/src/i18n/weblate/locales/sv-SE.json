@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Den här boten finns redan i communityn.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Botanvändare kan inte skapa inloggningssessioner.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Botanvändare kan inte använda autentiseringsslutpunkter.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Den här e-postdomänen är inte tillåten för enkel inloggning (SSO).",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "Vi kunde inte hämta dina användaruppgifter från SSO-tjänsten. Försök igen.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "Vi kunde inte tolka svaret från din SSO-leverantör. Försök igen.",

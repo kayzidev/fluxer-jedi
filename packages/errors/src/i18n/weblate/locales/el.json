@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Αυτό το bot βρίσκεται ήδη στην κοινότητα.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Οι χρήστες bot δεν μπορούν να δημιουργήσουν συνεδρίες ελέγχου ταυτότητας.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Οι χρήστες bot δεν μπορούν να χρησιμοποιήσουν τα endpoints ελέγχου ταυτότητας.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Αυτός ο τομέας email δεν επιτρέπεται για ενιαία σύνδεση (SSO).",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "Δεν μπορέσαμε να ανακτήσουμε τα στοιχεία χρήστη SSO. Δοκιμάστε ξανά.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "Δεν μπορέσαμε να διαβάσουμε την απάντηση από τον πάροχο SSO. Δοκιμάστε ξανά.",

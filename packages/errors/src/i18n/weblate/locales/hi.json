@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "यह बॉट पहले से ही कम्युनिटी में है।",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "बॉट यूज़र ऑथेंटिकेशन सेशन नहीं बना सकते हैं।",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "बॉट यूज़र ऑथेंटिकेशन एंडपॉइंट का इस्तेमाल नहीं कर सकते।",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "यह ईमेल डोमेन सिंगल साइन-ऑन के लिए अनुमत नहीं है।",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "हम आपकी SSO यूज़र जानकारी प्राप्त नहीं कर सके। फिर से कोशिश करें।",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "हम आपके SSO प्रोवाइडर से आए जवाब को पढ़ नहीं सके। फिर से कोशिश करें।",

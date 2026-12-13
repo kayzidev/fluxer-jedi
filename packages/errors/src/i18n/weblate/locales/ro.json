@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Acest bot este deja în comunitate.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Utilizatorii bot nu pot crea sesiuni de autentificare.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Utilizatorii bot nu pot utiliza endpoint-uri de autentificare.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Acest domeniu de e-mail nu este permis pentru autentificarea unică.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "Nu am putut prelua informațiile utilizatorului SSO. Încearcă din nou.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "Nu am putut citi răspunsul de la furnizorul tău SSO. Încearcă din nou.",

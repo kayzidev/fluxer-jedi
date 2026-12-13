@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "Ky bot është tashmë në komunitet.",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "Përdoruesit bot nuk mund të krijojnë sesione vërtetimi.",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "Përdoruesit bot nuk mund të përdorin pikat fundore të vërtetimit.",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "Ky domen emaili nuk lejohet për hyrjen e vetme.",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "Nuk i morëm dot të dhënat e përdoruesit nga SSO. Provo përsëri.",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "Nuk e lexuam dot përgjigjen nga ofruesi yt SSO. Provo përsëri.",

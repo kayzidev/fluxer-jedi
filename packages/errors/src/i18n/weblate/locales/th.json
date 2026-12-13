@@ -143,6 +143,8 @@
 	"auth_and_oauth.bot_already_in_guild": "บอทนี้อยู่ในคอมมูนิตี้แล้ว",
 	"auth_and_oauth.bot_users_cannot_create_auth_sessions": "ผู้ใช้บอทไม่สามารถสร้างเซสชันยืนยันตัวตนได้",
 	"auth_and_oauth.bot_users_cannot_use_auth_endpoints": "ผู้ใช้บอทไม่สามารถใช้ปลายทางยืนยันตัวตนได้",
+	"auth_and_oauth.discord_profile_requires_sign_in": "",
+	"auth_and_oauth.discord_sso_already_linked": "",
 	"auth_and_oauth.email_domain_not_allowed_for_sso": "ไม่อนุญาตให้ใช้โดเมนอีเมลนี้สำหรับการลงชื่อเข้าใช้แบบ SSO",
 	"auth_and_oauth.failed_to_fetch_sso_user_info": "ไม่สามารถดึงข้อมูลผู้ใช้ SSO ของคุณได้ โปรดลองอีกครั้ง",
 	"auth_and_oauth.failed_to_parse_sso_user_info": "ไม่สามารถอ่านการตอบกลับจากผู้ให้บริการ SSO ของคุณได้ โปรดลองอีกครั้ง",
