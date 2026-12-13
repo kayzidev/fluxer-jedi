@@ -7,6 +7,7 @@ import {Switch} from '@app/features/ui/components/form/FormSwitch';
 import {RadioGroup, type RadioOption} from '@app/features/ui/radio_group/RadioGroup';
 import {CompactComboboxRow} from '@app/features/user/components/modals/tabs/components/CompactComboboxRow';
 import * as VoiceSettingsCommands from '@app/features/voice/commands/VoiceSettingsCommands';
+import {NoiseSuppressionStrengthRow} from '@app/features/voice/components/NoiseSuppressionStrengthRow';
 import styles from '@app/features/voice/components/VoiceConnectionStatus.module.css';
 import VoiceSettings from '@app/features/voice/state/VoiceSettings';
 import type {VoiceNoiseSuppressionBackend} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionBackends';
@@ -114,6 +115,13 @@ export const AudioProcessingModal = observer(() => {
 					{mode === 'voice' && noiseSuppressionFallbackMessage && (
 						<p data-flx="voice.voice-connection-status.audio-processing-modal.p">{noiseSuppressionFallbackMessage}</p>
 					)}
+					{mode === 'voice' && (
+						<NoiseSuppressionStrengthRow
+							controlWidth="small"
+							dataFlx="voice.voice-connection-status.audio-processing-modal.noise-suppression-strength"
+							data-flx="voice.voice-connection-status.audio-processing-modal.noise-suppression-strength-row"
+						/>
+					)}
 					{mode === 'custom' && (
 						<div
 							className={styles.nsOptions}
@@ -129,6 +137,11 @@ export const AudioProcessingModal = observer(() => {
 								controlWidth="small"
 								dataFlx="voice.voice-connection-status.audio-processing-modal.select.set-noise-suppression-method"
 								data-flx="voice.voice-connection-status.audio-processing-modal.compact-select-row.set-noise-suppression-method"
+							/>
+							<NoiseSuppressionStrengthRow
+								controlWidth="small"
+								dataFlx="voice.voice-connection-status.audio-processing-modal.noise-suppression-strength--custom"
+								data-flx="voice.voice-connection-status.audio-processing-modal.noise-suppression-strength-row--2"
 							/>
 							<Switch
 								label={i18n._(VOICE_ECHO_CANCELLATION_DESCRIPTOR)}

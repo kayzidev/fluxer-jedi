@@ -67,7 +67,12 @@ class NoiseSuppressionAvailability {
 	}
 
 	resolveEffectiveBackend(requested: VoiceNoiseSuppressionBackend): VoiceNoiseSuppressionBackend {
-		return this.isBackendUsable(requested) ? requested : 'standard';
+		if (this.isBackendUsable(requested)) return requested;
+		// RNNoise coupe bien mieux le bruit que le filtre du navigateur (mesuré avec tools/dev/audio-bench) : on le préfère
+		// comme relais quand un modèle charge encore ou a échoué.
+		const engine = getNoiseSuppressionBackendDescriptor(requested).engine;
+		const learned = engine === 'worklet' || engine === 'deep_filter';
+		return learned && requested !== 'rnnoise' && this.isBackendUsable('rnnoise') ? 'rnnoise' : 'standard';
 	}
 
 	getFallback(requested: VoiceNoiseSuppressionBackend): NoiseSuppressionFallback | null {

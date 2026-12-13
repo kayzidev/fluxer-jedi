@@ -15,6 +15,11 @@ import {
 	isVoiceNoiseSuppressionBackend,
 	type VoiceNoiseSuppressionBackend,
 } from '@app/features/voice/utils/noise_suppression/NoiseSuppressionBackends';
+import {
+	DEFAULT_NOISE_SUPPRESSION_STRENGTH,
+	isNoiseSuppressionStrength,
+	type NoiseSuppressionStrength,
+} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionStrength';
 import {capScreenShareResolution, type ScreenShareBitrateBudget} from '@app/features/voice/utils/ScreenShareOptions';
 import {
 	getScreenShareBitrateCeilingBps,
@@ -71,6 +76,7 @@ export type VoiceSettingsUpdate = Partial<{
 	echoCancellation: boolean;
 	autoGainControl: boolean;
 	noiseSuppressionBackend: VoiceNoiseSuppressionBackend | null;
+	noiseSuppressionStrength: NoiseSuppressionStrength;
 	stereoMicrophone: boolean | null;
 	voiceProcessingMode: VoiceProcessingMode;
 	cameraResolution: CameraResolution;
@@ -394,6 +400,21 @@ function applyDeepFilterDefaultRetiredMigrationV1(parsed: Record<string, unknown
 	return true;
 }
 
+// L'AGC du navigateur remonte le bruit de fond dans les silences et fait saturer la reprise de parole
+// (mesuré avec tools/dev/audio-bench) : on le coupe une fois pour tout le monde, chacun peut le réactiver.
+function applyAutoGainControlDefaultOffMigrationV1(parsed: Record<string, unknown>): boolean {
+	if (parsed.autoGainControlDefaultOffMigratedV1 === true) {
+		return false;
+	}
+	parsed.autoGainControl = false;
+	parsed.autoGainControlDefaultOffMigratedV1 = true;
+	return true;
+}
+
+function validateNoiseSuppressionStrength(value: unknown): NoiseSuppressionStrength {
+	return isNoiseSuppressionStrength(value) ? value : DEFAULT_NOISE_SUPPRESSION_STRENGTH;
+}
+
 function validateNoiseSuppressionBackend(value: unknown): VoiceNoiseSuppressionBackend | null {
 	return isVoiceNoiseSuppressionBackend(value) ? value : null;
 }
@@ -428,8 +449,9 @@ class VoiceSettings {
 	inputVolume = 100;
 	outputVolume = 100;
 	echoCancellation = true;
-	autoGainControl = true;
+	autoGainControl = false;
 	noiseSuppressionBackendPrefV1: VoiceNoiseSuppressionBackend | null = null;
+	noiseSuppressionStrengthPrefV1: NoiseSuppressionStrength = DEFAULT_NOISE_SUPPRESSION_STRENGTH;
 	stereoMicrophonePrefV1: boolean | null = null;
 	voiceProcessingMode: VoiceProcessingMode = DEFAULT_VOICE_PROCESSING_MODE;
 	voiceProcessingModeByDeviceLabel: Record<string, VoiceProcessingMode> = {};
@@ -471,6 +493,7 @@ class VoiceSettings {
 	screenShareAv1OptOutMigratedV1 = false;
 	screenShareHevcOptOutMigratedV1 = false;
 	deepFilterDefaultRetiredMigratedV1 = false;
+	autoGainControlDefaultOffMigratedV1 = false;
 	screenShareContentHintPrefV2: ScreenShareContentHint = DEFAULT_SCREEN_SHARE_CONTENT_HINT;
 	screenShareContentHintDefaultMigratedV1 = false;
 	screenShareSoftwareQualityRetiredV1 = false;
@@ -583,6 +606,7 @@ class VoiceSettings {
 			changed = applyScreenShareBackupCodecModeRetiredMigrationV1(parsed) || changed;
 			changed = applyLegacyNoiseSuppressionNoneMigrationV1(parsed) || changed;
 			changed = applyDeepFilterDefaultRetiredMigrationV1(parsed) || changed;
+			changed = applyAutoGainControlDefaultOffMigrationV1(parsed) || changed;
 			if (changed) {
 				AppStorage.setItem('VoiceSettings', JSON.stringify(parsed));
 			}
@@ -591,6 +615,7 @@ class VoiceSettings {
 			this.screenShareHevcOptOutMigratedV1 = parsed.screenShareHevcOptOutMigratedV1 === true;
 			this.manualAudioSourcesOptOutResetMigratedV1 = parsed.manualAudioSourcesOptOutResetMigratedV1 === true;
 			this.deepFilterDefaultRetiredMigratedV1 = parsed.deepFilterDefaultRetiredMigratedV1 === true;
+			this.autoGainControlDefaultOffMigratedV1 = parsed.autoGainControlDefaultOffMigratedV1 === true;
 		} catch (error) {
 			logger.warn('Failed to migrate persisted voice settings:', error);
 		}
@@ -608,6 +633,7 @@ class VoiceSettings {
 				'echoCancellation',
 				'autoGainControl',
 				'noiseSuppressionBackendPrefV1',
+				'noiseSuppressionStrengthPrefV1',
 				'stereoMicrophonePrefV1',
 				'voiceProcessingMode',
 				'voiceProcessingModeByDeviceLabel',
@@ -648,6 +674,7 @@ class VoiceSettings {
 				'screenShareAv1OptOutMigratedV1',
 				'screenShareHevcOptOutMigratedV1',
 				'deepFilterDefaultRetiredMigratedV1',
+				'autoGainControlDefaultOffMigratedV1',
 				'screenShareContentHintPrefV2',
 				'screenShareContentHintDefaultMigratedV1',
 				'screenShareSoftwareQualityRetiredV1',
@@ -701,6 +728,14 @@ class VoiceSettings {
 
 	getNoiseSuppressionBackend(): VoiceNoiseSuppressionBackend | null {
 		return this.noiseSuppressionBackendPrefV1;
+	}
+
+	get noiseSuppressionStrength(): NoiseSuppressionStrength {
+		return this.noiseSuppressionStrengthPrefV1;
+	}
+
+	set noiseSuppressionStrength(value: NoiseSuppressionStrength) {
+		this.noiseSuppressionStrengthPrefV1 = value;
 	}
 
 	get stereoMicrophone(): boolean | null {
@@ -991,6 +1026,8 @@ class VoiceSettings {
 		if (validated.autoGainControl !== undefined) this.autoGainControl = validated.autoGainControl;
 		if (validated.noiseSuppressionBackend !== undefined)
 			this.noiseSuppressionBackend = validated.noiseSuppressionBackend;
+		if (validated.noiseSuppressionStrength !== undefined)
+			this.noiseSuppressionStrength = validated.noiseSuppressionStrength;
 		if (validated.stereoMicrophone !== undefined) this.stereoMicrophone = validated.stereoMicrophone;
 		if (validated.voiceProcessingMode !== undefined) this.voiceProcessingMode = validated.voiceProcessingMode;
 		if (validated.cameraResolution !== undefined) this.cameraResolution = validated.cameraResolution;
@@ -1118,6 +1155,9 @@ class VoiceSettings {
 				data.noiseSuppressionBackend === undefined
 					? this.noiseSuppressionBackend
 					: validateNoiseSuppressionBackend(data.noiseSuppressionBackend),
+			noiseSuppressionStrength: validateNoiseSuppressionStrength(
+				data.noiseSuppressionStrength ?? this.noiseSuppressionStrength,
+			),
 			stereoMicrophone:
 				data.stereoMicrophone === undefined ? this.stereoMicrophone : validateStereoMicrophone(data.stereoMicrophone),
 			voiceProcessingMode,

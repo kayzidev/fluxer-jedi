@@ -22465,6 +22465,12 @@ msgstr "Lifetime {premiumProductName}"
 msgid "Light"
 msgstr "Light"
 
+#. Noise suppression strength option that removes the least noise.
+#: src/features/voice/utils/noise_suppression/NoiseSuppressionLabels.ts
+msgctxt "noise-suppression-strength"
+msgid "Light"
+msgstr "Light"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/ThemesSections.ts
 msgid "Light mode"
@@ -26431,6 +26437,12 @@ msgstr "None"
 #: src/features/channel/components/channel_header_components/developer_tools/OptionPresets.ts
 msgid "None (normal behavior)"
 msgstr "None (normal behavior)"
+
+#. Default noise suppression strength option.
+#: src/features/voice/utils/noise_suppression/NoiseSuppressionLabels.ts
+msgctxt "noise-suppression-strength"
+msgid "Normal"
+msgstr "Normal"
 
 #. US state name, shown next to the country name in the mature content gate.
 #: src/features/user/utils/UserGeo.ts
@@ -37548,6 +37560,17 @@ msgstr "Strip tracking"
 msgid "Strip tracking parameters from URLs"
 msgstr "Strip tracking parameters from URLs"
 
+#. Noise suppression strength option that removes the most noise.
+#: src/features/voice/utils/noise_suppression/NoiseSuppressionLabels.ts
+msgctxt "noise-suppression-strength"
+msgid "Strong"
+msgstr "Strong"
+
+#. Description of the noise suppression strength setting in the voice settings.
+#: src/features/voice/utils/noise_suppression/NoiseSuppressionLabels.ts
+msgid "Strong silences the most noise between your words; light keeps more of your room."
+msgstr "Strong silences the most noise between your words; light keeps more of your room."
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/ThemesSections.ts
 msgid "Styling"
@@ -37687,6 +37710,11 @@ msgstr "Suppress unprivileged self-mentions"
 #: src/features/user/components/settings_utils/section_registry/VoiceVideoSections.ts
 msgid "Suppression"
 msgstr "Suppression"
+
+#. Label of the setting that chooses how strongly DeepFilterNet removes background noise. Keep it concise.
+#: src/features/voice/utils/noise_suppression/NoiseSuppressionLabels.ts
+msgid "Suppression strength"
+msgstr "Suppression strength"
 
 #. Collapsible group heading in the "Colors and fonts" list in Settings > Themes, for background surface tokens.
 #: src/features/theme_settings/utils/TokenGroups.ts

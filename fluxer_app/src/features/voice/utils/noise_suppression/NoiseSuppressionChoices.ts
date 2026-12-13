@@ -9,11 +9,15 @@ import {
 	VOICE_NOISE_SUPPRESSION_BACKENDS,
 	type VoiceNoiseSuppressionBackend,
 } from '@app/features/voice/utils/noise_suppression/NoiseSuppressionBackends';
-import {readNoiseSuppressionBackend} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionRuntime';
+import {
+	readNoiseSuppressionBackend,
+	readRequestedNoiseSuppressionBackend,
+} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionRuntime';
 import {
 	readNoiseSuppressionRuntimeCapabilities,
 	supportsStereoCapture,
 } from '@app/features/voice/utils/noise_suppression/NoiseSuppressionSelection';
+import type {NoiseSuppressionStrength} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionStrength';
 import {resolveVoiceProcessingFromStateForDeviceLabel} from '@app/features/voice/utils/VoiceProcessingProfile';
 
 export function getNoiseSuppressionChoiceValues(): ReadonlyArray<VoiceNoiseSuppressionBackend> {
@@ -31,6 +35,18 @@ export function setNoiseSuppressionChoice(backend: VoiceNoiseSuppressionBackend)
 	NoiseSuppressionAvailability.clearBackendFailure(backend);
 	VoiceSettingsCommands.update({noiseSuppressionBackend: backend});
 	prefetchDeepFilterAssets();
+}
+
+export function isNoiseSuppressionStrengthChoiceAvailable(): boolean {
+	return readRequestedNoiseSuppressionBackend() === 'deep_filter';
+}
+
+export function getSelectedNoiseSuppressionStrength(): NoiseSuppressionStrength {
+	return VoiceSettings.noiseSuppressionStrength;
+}
+
+export function setNoiseSuppressionStrengthChoice(strength: NoiseSuppressionStrength): void {
+	VoiceSettingsCommands.update({noiseSuppressionStrength: strength});
 }
 
 export function isStereoMicrophoneChoiceAvailable(deviceLabel: string | null): boolean {
