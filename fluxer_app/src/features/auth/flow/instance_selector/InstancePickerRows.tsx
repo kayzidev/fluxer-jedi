@@ -9,6 +9,8 @@ import {
 	resolveInstanceLabel,
 } from '@app/features/auth/flow/instance_selector/InstanceDirectoryStorage';
 import {InstanceDiscoveryStatus} from '@app/features/auth/flow/instance_selector/InstanceSelectorTypes';
+import {isJediDefaultInstanceInfo} from '@app/features/auth/flow/instance_selector/JediDefaultInstance';
+import {JediInstanceRow} from '@app/features/auth/flow/instance_selector/JediInstanceRow';
 import {resolveInstanceBrandIconUrl, resolveInstanceProductName} from '@app/features/auth/InstanceBranding';
 import {findInstanceSnapshot} from '@app/features/auth/InstanceSnapshotLookup';
 import {OFFICIAL_INSTANCE_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
@@ -52,6 +54,7 @@ interface InstancePickerRowsProps {
 	readonly onAddInstance: () => void;
 	readonly onRemoveInstance: (instance: InstanceInfo) => void;
 	readonly onSelectOfficial: () => void;
+	readonly onSelectJedi: () => void;
 	readonly onSelectInstance: (instance: InstanceInfo) => void;
 }
 
@@ -63,6 +66,7 @@ export function InstancePickerRows({
 	onAddInstance,
 	onRemoveInstance,
 	onSelectOfficial,
+	onSelectJedi,
 	onSelectInstance,
 }: InstancePickerRowsProps) {
 	const {i18n} = useLingui();
@@ -168,6 +172,7 @@ export function InstancePickerRows({
 				role="list"
 				data-flx="auth.flow.instance-selector.instance-picker-rows.instance-group"
 			>
+				<JediInstanceRow disabled={disabled || isDiscovering} onSelect={onSelectJedi} data-flx="auth.flow.instance-selector.instance-picker-rows.jedi-instance-row.select-jedi" />
 				<div
 					className={styles.instanceRow}
 					role="listitem"
@@ -180,7 +185,6 @@ export function InstancePickerRows({
 							onClick={onSelectOfficial}
 							disabled={disabled || isDiscovering}
 							aria-label={i18n._(USE_OFFICIAL_INSTANCE_DESCRIPTOR)}
-							data-step-focus="true"
 							data-flx="auth.flow.instance-selector.instance-picker-rows.button.select-official"
 						>
 							<span
@@ -237,7 +241,7 @@ export function InstancePickerRows({
 				</div>
 				{pinnedInstance != null && renderKnownInstance(pinnedInstance, false)}
 				{instances
-					.filter((instance) => !isOfficialInstanceInfo(instance))
+					.filter((instance) => !isOfficialInstanceInfo(instance) && !isJediDefaultInstanceInfo(instance))
 					.map((instance) => renderKnownInstance(instance, true))}
 				<div
 					className={styles.instanceRow}
