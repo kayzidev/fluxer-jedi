@@ -48,8 +48,16 @@ fn build_provider(form: &MultiValueForm, index: usize) -> Option<ConnectionProvi
             }
         }),
         name_claim: if oidc { field("name_claim") } else { None },
-        id_path: if oidc || steam { None } else { field("id_path") },
-        name_path: if oidc || steam { None } else { field("name_path") },
+        id_path: if oidc || steam {
+            None
+        } else {
+            field("id_path")
+        },
+        name_path: if oidc || steam {
+            None
+        } else {
+            field("name_path")
+        },
         profile_url_template: field("profile_url_template"),
         icon_url: field("icon_url"),
         kind,
