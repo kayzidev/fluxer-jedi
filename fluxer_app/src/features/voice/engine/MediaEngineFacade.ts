@@ -163,6 +163,7 @@ import LocalVoiceState from '@app/features/voice/state/LocalVoiceState';
 import VoiceCallLayout from '@app/features/voice/state/VoiceCallLayout';
 import VoiceP2pConsent from '@app/features/voice/state/VoiceP2pConsent';
 import VoiceRegionTeleport from '@app/features/voice/state/VoiceRegionTeleport';
+import {markVoiceLeftByUser} from '@app/features/voice/jedi/JediVoiceUserLeave';
 import VoiceSessionRestore, {type VoiceSessionRestoreSnapshot} from '@app/features/voice/state/VoiceSessionRestore';
 import VoiceSettings from '@app/features/voice/state/VoiceSettings';
 import {setNativeAudioCaptureBridgeLifecycleBridge} from '@app/features/voice/utils/NativeAudioCaptureBridge';
@@ -369,6 +370,7 @@ class MediaEngineFacade extends Store {
 	private pendingServerDisconnectTimeout: NodeJS.Timeout | null = null;
 	private facadeSnapshot: MediaEngineFacadeSnapshot = createMediaEngineFacadeSnapshot();
 	private disconnectPromise: Promise<void> | null = null;
+	private silentRestoreChannelId: string | null = null;
 	private terminalUnloadVoiceDisconnectSent = false;
 	private voiceEngineV2EstablishedConnectionKey: string | null = null;
 	private lastVoiceConnectFailed = false;
@@ -1340,6 +1342,22 @@ class MediaEngineFacade extends Store {
 		sendVoiceStateConnect(guildId, channelId, initialViewerStreamKeys);
 	}
 
+	/** Fluxer Jedi: rejoin after an instance restart without moving the user's view. */
+	async restoreVoiceSessionSilently(
+		snapshot: VoiceSessionRestoreSnapshot,
+		options?: {
+			restoreVideo?: boolean;
+			restoreStream?: boolean;
+		},
+	): Promise<void> {
+		this.silentRestoreChannelId = snapshot.channelId;
+		try {
+			await this.restoreVoiceSession(snapshot, options);
+		} finally {
+			if (!voiceEngineV2AppConnectionHostAdapter.connecting) this.silentRestoreChannelId = null;
+		}
+	}
+
 	async restoreVoiceSession(
 		snapshot: VoiceSessionRestoreSnapshot,
 		options?: {
@@ -1407,6 +1425,8 @@ class MediaEngineFacade extends Store {
 	}
 
 	async disconnectFromVoiceChannel(reason: 'user' | 'error' | 'server' = 'user'): Promise<void> {
+		if (reason === 'user') markVoiceLeftByUser();
+		this.silentRestoreChannelId = null;
 		if (this.disconnectPromise) {
 			logger.debug('Voice teardown already in progress', {reason});
 			return this.disconnectPromise;
@@ -1677,7 +1697,9 @@ class MediaEngineFacade extends Store {
 					{
 						onConnected: async () => {
 							this.transitionFacadeState({type: 'connection.connected', guildId, channelId});
-							this.navigateToVoiceChannel(guildId, channelId);
+							const silent = this.silentRestoreChannelId === channelId;
+							this.silentRestoreChannelId = null;
+							if (!silent) this.navigateToVoiceChannel(guildId, channelId);
 							this.startTracking(room);
 							if (shouldPreserveLocalMedia) {
 								await this.restoreLocalMediaState(room);
