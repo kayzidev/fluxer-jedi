@@ -121,7 +121,9 @@ jobs:
         run: go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 ./...
 
       - name: govulncheck
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+        # Exceptions temporaires : go-jose/v3 (via Caddy/smallstep), aucun correctif publié.
+        # À retirer dès qu'une version corrigée de Caddy sort (voir AGENTS.md).
+        run: ../.github/scripts/govulncheck-allowlist.sh GO-2026-6810 GO-2026-6811 GO-2026-6812 GO-2026-6813
 
       - name: tests
         run: go test -count=1 ./...
