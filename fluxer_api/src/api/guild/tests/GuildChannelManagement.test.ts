@@ -216,7 +216,7 @@ describe('Guild Channel Management', () => {
 				.execute();
 			expect(disabled.rtc_p2p).toBe(false);
 		});
-		test('should clamp bitrate to 96000 without an audio bitrate feature', async () => {
+		test('should default to 96000 and cap updates at 128000 without an audio bitrate feature', async () => {
 			const account = await createTestAccount(harness);
 			const guild = await createGuild(harness, account.token, 'Test Guild');
 			const voiceChannel = await createChannel(
@@ -226,11 +226,12 @@ describe('Guild Channel Management', () => {
 				'voice-channel',
 				ChannelTypes.GUILD_VOICE,
 			);
+			expect(voiceChannel.bitrate).toBe(96000);
 			const data = await createBuilder<ChannelResponse>(harness, account.token)
 				.patch(`/channels/${voiceChannel.id}`)
 				.body({type: ChannelTypes.GUILD_VOICE, bitrate: 384000})
 				.execute();
-			expect(data.bitrate).toBe(96000);
+			expect(data.bitrate).toBe(128000);
 		});
 		test('should clamp bitrate to the feature the guild holds', async () => {
 			const account = await createTestAccount(harness);
@@ -249,14 +250,14 @@ describe('Guild Channel Management', () => {
 				.execute();
 			expect(data.bitrate).toBe(256000);
 		});
-		test('should clamp bitrate on create without an audio bitrate feature', async () => {
+		test('should cap bitrate at 128000 on create without an audio bitrate feature', async () => {
 			const account = await createTestAccount(harness);
 			const guild = await createGuild(harness, account.token, 'Test Guild');
 			const data = await createBuilder<ChannelResponse>(harness, account.token)
 				.post(`/guilds/${guild.id}/channels`)
 				.body({type: ChannelTypes.GUILD_VOICE, name: 'loud-channel', bitrate: 384000})
 				.execute();
-			expect(data.bitrate).toBe(96000);
+			expect(data.bitrate).toBe(128000);
 		});
 	});
 });

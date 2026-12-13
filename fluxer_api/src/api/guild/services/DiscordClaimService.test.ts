@@ -122,9 +122,11 @@ function createHarness() {
 	const updateUser = vi.fn().mockResolvedValue({});
 	const reattributeImportedMessage = vi.fn().mockResolvedValue('reattributed');
 
-	const connectionsByUser = new Map<string, Array<{connection_type: string; identifier: string}>>();
+	const connectionsByUser = new Map<string, Array<{connection_type: string; identifier: string; verified: boolean}>>();
 
+	const listForUser = vi.fn().mockResolvedValue([]);
 	const service = new DiscordClaimService({
+		identities: {listForUser},
 		repository: repo as unknown as DiscordClaimRepository,
 		guildService: {
 			getGuildAuthenticated: vi.fn().mockImplementation(async ({userId}: {userId: bigint}) => ({
@@ -185,6 +187,7 @@ function createHarness() {
 		repo,
 		service,
 		connectionsByUser,
+		listForUser,
 		addMemberRole,
 		updateMember,
 		updateUser,
@@ -232,9 +235,14 @@ describe('DiscordClaimService', () => {
 			claim: null,
 		});
 
+		h.listForUser.mockResolvedValueOnce([{provider_id: 'https://discord.com', subject: '123456789012345678'}]);
+		const viaSso = await h.service.getClaimStatus({userId: h.memberId, guildId: h.guildId});
+		expect(viaSso.discord_connected).toBe(true);
+		expect(viaSso.claim?.discord_user_id).toBe('123456789012345678');
+
 		// Link verified Discord OAuth connection -> preview matches claim and filters out @everyone / unknown roles.
 		h.connectionsByUser.set(h.memberId.toString(), [
-			{connection_type: ConnectionTypes.OAUTH, identifier: 'discord:deadbeef:123456789012345678'},
+			{verified: true, connection_type: ConnectionTypes.OAUTH, identifier: 'discord:deadbeef:123456789012345678'},
 		]);
 		const afterLink = await h.service.getClaimStatus({userId: h.memberId, guildId: h.guildId});
 		expect(afterLink.discord_connected).toBe(true);
@@ -295,7 +303,7 @@ describe('DiscordClaimService', () => {
 
 		// Link Discord and execute claim.
 		h.connectionsByUser.set(h.memberId.toString(), [
-			{connection_type: ConnectionTypes.OAUTH, identifier: 'discord:deadbeef:123456789012345678'},
+			{verified: true, connection_type: ConnectionTypes.OAUTH, identifier: 'discord:deadbeef:123456789012345678'},
 		]);
 		const result = await h.service.executeClaim({
 			user: {id: h.memberId} as User,
@@ -332,7 +340,7 @@ describe('DiscordClaimService', () => {
 
 		// Another user linking the same Discord ID cannot steal the claim.
 		h.connectionsByUser.set(h.otherUserId.toString(), [
-			{connection_type: ConnectionTypes.OAUTH, identifier: 'discord:deadbeef:123456789012345678'},
+			{verified: true, connection_type: ConnectionTypes.OAUTH, identifier: 'discord:deadbeef:123456789012345678'},
 		]);
 		await expect(
 			h.service.executeClaim({
@@ -364,7 +372,7 @@ describe('DiscordClaimService', () => {
 
 		function linkDiscord(h: ReturnType<typeof createHarness>, userId: bigint) {
 			h.connectionsByUser.set(userId.toString(), [
-				{connection_type: ConnectionTypes.OAUTH, identifier: `discord:deadbeef:${discordUserId}`},
+				{verified: true, connection_type: ConnectionTypes.OAUTH, identifier: `discord:deadbeef:${discordUserId}`},
 			]);
 		}
 

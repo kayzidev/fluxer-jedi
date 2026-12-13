@@ -53,6 +53,7 @@ import {AuthClientPreferencesStep} from '@app/features/auth/flow/client_intro/Au
 import {AuthClientWelcomeStep} from '@app/features/auth/flow/client_intro/AuthClientWelcomeStep';
 import {useDesktopClientIntroFlow} from '@app/features/auth/flow/client_intro/useDesktopClientIntroFlow';
 import DesktopHandoffAccountSelector from '@app/features/auth/flow/DesktopHandoffAccountSelector';
+import {isDiscordSso} from '@app/features/auth/flow/DiscordSso';
 import {HandoffApprovalFlow} from '@app/features/auth/flow/HandoffApprovalFlow';
 import IpAuthorizationScreen from '@app/features/auth/flow/IpAuthorizationScreen';
 import {AuthIdentifierFirstStep} from '@app/features/auth/flow/identifier_first/AuthIdentifierFirstStep';
@@ -381,7 +382,7 @@ function resolveMethodSsoAction({
 	if (!isInstanceSsoAvailable(ssoConfig)) {
 		return null;
 	}
-	return {isStarting, label, onStart};
+	return {isStarting, label, onStart, discord: isDiscordSso(ssoConfig)};
 }
 
 function resolveAuthBackAction({
@@ -1012,7 +1013,7 @@ export const AuthLoginLayout = observer(function AuthLoginLayout({
 				<Button
 					key="sso"
 					fitContainer
-					variant={ButtonVariant.SECONDARY}
+					variant={isDiscordSso(ssoConfig) ? ButtonVariant.PRIMARY : ButtonVariant.SECONDARY}
 					submitting={isStartingSso}
 					disabled={passkeyControlsDisabled}
 					onClick={handleStartSso}

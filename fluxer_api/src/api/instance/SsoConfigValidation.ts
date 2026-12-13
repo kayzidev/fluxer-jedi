@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {domainToASCII} from 'node:url';
+import {DISCORD_ISSUER, discordOAuth} from '@app/api/auth/services/DiscordSso';
 import {tryDiscoverOidcProviderMetadata} from '@app/api/auth/services/SsoUtils';
 import {Config} from '@app/api/Config';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
@@ -228,6 +229,9 @@ export async function normalizeAndValidateSsoConfig(
 		clientId: normalizeOptionalSsoString(config.clientId),
 		allowedEmailDomains: normalizeAllowedEmailDomains(config.allowedEmailDomains),
 	};
+	if (baseConfig.issuer === DISCORD_ISSUER || baseConfig.issuer === `${DISCORD_ISSUER}/`) {
+		Object.assign(baseConfig, discordOAuth, {issuer: DISCORD_ISSUER, jwksUrl: null});
+	}
 	const isTestProvider = isTestSsoProvider(baseConfig, options.testModeEnabled);
 	const skipUrlValidation = isTestProvider || !baseConfig.enabled;
 	const normalized: SsoConfigValidationInput = {

@@ -9,9 +9,11 @@ import {
 	setUserACLs,
 	type TestAccount,
 } from '@app/api/auth/tests/AuthTestUtils';
+import {getInstanceConfigRepository} from '@app/api/middleware/ServiceSingletons';
 import type {ApiTestHarness} from '@app/api/test/ApiTestHarness';
 import {server} from '@app/api/test/msw/server';
 import {createBuilder, createBuilderWithoutAuth} from '@app/api/test/TestRequestBuilder';
+import {DISCORD_SSO_TRAIT} from '@fluxer/constants/src/SsoConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {exportJWK, generateKeyPair, SignJWT} from 'jose';
 import {HttpResponse, http} from 'msw';
@@ -127,7 +129,7 @@ describe('SSO requests to the provider', () => {
 		return createBuilderWithoutAuth<SsoStartResponse>(harness).post('/auth/sso/start').body({}).execute();
 	}
 
-	async function complete(status: number, code = 'provider-code'): Promise<ErrorBody> {
+	async function complete(status: number, code = 'provider-code'): Promise<ErrorBody & {user_id?: string}> {
 		const {state, client_binding} = await start();
 		return createBuilderWithoutAuth<ErrorBody>(harness)
 			.post('/auth/sso/complete')
@@ -145,6 +147,78 @@ describe('SSO requests to the provider', () => {
 		return (body.errors ?? []).map((error) => error.code);
 	}
 
+	describe('Discord OAuth', () => {
+		const profile = {id: '123456789012345678', username: 'jedi', global_name: 'Jedi', verified: true, email: ''};
+		beforeEach(async () => {
+			profile.email = createUniqueEmail('discord');
+			server.use(
+				http.post('https://discord.com/api/oauth2/token', async ({request}) => {
+					tokenRequests.push({
+						authorization: request.headers.get('authorization'),
+						body: new URLSearchParams(await request.text()),
+					});
+					return HttpResponse.json({access_token: 'discord-test', token_type: 'Bearer'});
+				}),
+				http.get('https://discord.com/api/users/@me', ({request}) =>
+					request.headers.get('authorization') === 'Bearer discord-test'
+						? HttpResponse.json(profile)
+						: new HttpResponse(null, {status: 401}),
+				),
+			);
+			await createBuilder(harness, admin.token)
+				.patch('/admin/instance/config')
+				.body({
+					sso: {
+						enabled: true,
+						enforced: false,
+						issuer: 'https://discord.com',
+						client_id: CLIENT_ID,
+						client_secret: SECRET,
+						auto_provision: true,
+					},
+				})
+				.execute();
+		});
+		it('provisions once and follows the Discord ID across email changes', async () => {
+			const status = await createBuilderWithoutAuth(harness).get('/auth/sso/status').execute();
+			expect(status).toMatchObject({display_name: 'Discord', provider_trait: DISCORD_SSO_TRAIT, enabled: true});
+			const {authorization_url} = await start();
+			const url = new URL(authorization_url);
+			expect(url.origin + url.pathname).toBe('https://discord.com/oauth2/authorize');
+			expect(url.searchParams.get('scope')).toBe('identify email');
+			expect(url.searchParams.has('client_secret')).toBe(false);
+			const first = await complete(200);
+			expect(first).toHaveProperty('user_id');
+			expect(tokenRequests[0]?.body.get('client_secret')).toBe(SECRET);
+			profile.email = createUniqueEmail('changed');
+			expect(await complete(200)).toHaveProperty('user_id', first.user_id);
+		});
+		it('refuses to take over an existing Fluxer account by email', async () => {
+			profile.email = admin.email;
+			expect(errorCodes(await complete(400))).toContain(ValidationErrorCodes.SSO_ACCOUNT_LINK_REQUIRES_SIGN_IN);
+		});
+		it('respects closed registrations without disabling returning users', async () => {
+			const first = await complete(200);
+			await getInstanceConfigRepository().setRegistrationConfig({mode: 'closed'});
+			expect(await complete(200)).toHaveProperty('user_id', first.user_id);
+			server.use(
+				http.get('https://discord.com/api/users/@me', () =>
+					HttpResponse.json({...profile, id: '223456789012345678', email: createUniqueEmail('closed')}),
+				),
+			);
+			expect((await complete(403)).code).toBe('REGISTRATION_CLOSED');
+		});
+		it('rejects a malformed subject even with a verified email', async () => {
+			server.use(
+				http.get('https://discord.com/api/users/@me', () => HttpResponse.json({...profile, id: 'not-a-snowflake'})),
+			);
+			expect(errorCodes(await complete(400))).toContain(ValidationErrorCodes.INVALID_SSO_TOKEN);
+		});
+		it('rejects an unverified email', async () => {
+			server.use(http.get('https://discord.com/api/users/@me', () => HttpResponse.json({...profile, verified: false})));
+			expect(errorCodes(await complete(400))).toContain(ValidationErrorCodes.SSO_EMAIL_NOT_VERIFIED);
+		});
+	});
 	describe('client authentication', () => {
 		it('sends the secret in the body when the provider lists both methods', async () => {
 			await useProvider({authMethods: ['client_secret_basic', 'client_secret_post']});
