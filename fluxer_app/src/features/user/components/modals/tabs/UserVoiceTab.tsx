@@ -43,6 +43,7 @@ import {
 	RELEASE_DELAY_DESCRIPTOR,
 } from '@app/features/user/utils/UserMessageDescriptors';
 import * as VoiceSettingsCommands from '@app/features/voice/commands/VoiceSettingsCommands';
+import {NoiseSuppressionStrengthRow} from '@app/features/voice/components/NoiseSuppressionStrengthRow';
 import MediaEngine from '@app/features/voice/engine/MediaEngineFacade';
 import {supportsVoiceOutputDeviceSelection} from '@app/features/voice/engine/VoiceSharedAudioContext';
 import type VoiceSettings from '@app/features/voice/state/VoiceSettings';
@@ -508,6 +509,11 @@ export const VoiceTab: React.FC<VoiceTabProps> = observer(({voiceSettings}) => {
 				dataFlx="user.voice-tab.render-custom-profile.select.set-noise-suppression-method"
 				data-flx="user.user-voice-tab.render-custom-profile.compact-combobox-row.set-noise-suppression-method"
 			/>
+			<NoiseSuppressionStrengthRow
+				controlWidth="medium"
+				dataFlx="user.voice-tab.render-custom-profile.noise-suppression-strength"
+				data-flx="user.user-voice-tab.render-custom-profile.noise-suppression-strength-row"
+			/>
 			{renderStereoMicrophoneSwitch('user.voice-tab.render-custom-profile.switch.set-stereo-microphone')}
 			<Switch
 				label={i18n._(VOICE_ECHO_CANCELLATION_DESCRIPTOR)}
@@ -700,6 +706,11 @@ export const VoiceTab: React.FC<VoiceTabProps> = observer(({voiceSettings}) => {
 						)}
 						{voiceProcessingMode === 'voice' && (
 							<div className={styles.profileSubSection} data-flx="user.voice-tab.profile-sub-section">
+								<NoiseSuppressionStrengthRow
+									controlWidth="medium"
+									dataFlx="user.voice-tab.voice-profile.noise-suppression-strength"
+									data-flx="user.user-voice-tab.voice-tab.noise-suppression-strength-row"
+								/>
 								{renderPttControls()}
 								{renderAutoGainControlSwitch()}
 							</div>

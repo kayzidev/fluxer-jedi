@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Capture micro</title>
+<script>
+	window.runCapture = async (config, seconds) => {
+		const stream = await navigator.mediaDevices.getUserMedia({
+			audio: {
+				echoCancellation: config.ec,
+				noiseSuppression: config.ns,
+				autoGainControl: config.agc,
+				channelCount: 1,
+				sampleRate: 48000,
+			},
+		});
+		const track = stream.getAudioTracks()[0];
+		const settings = track.getSettings();
+		const context = new AudioContext({sampleRate: 48000});
+		await context.audioWorklet.addModule('recorder.worklet.js');
+		const source = context.createMediaStreamSource(stream);
+		const recorder = new AudioWorkletNode(context, 'bench-recorder', {
+			numberOfInputs: 1,
+			numberOfOutputs: 0,
+			channelCount: 1,
+			channelCountMode: 'explicit',
+		});
+		source.connect(recorder);
+		let received = 0;
+		await new Promise((resolve) => {
+			recorder.port.onmessage = (event) => {
+				const bytes = new Uint8Array(event.data.buffer);
+				let binary = '';
+				for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+				window.pushChunk(btoa(binary));
+				received++;
+				if (received >= seconds) resolve();
+			};
+		});
+		track.stop();
+		await context.close();
+		return settings;
+	};
+</script>

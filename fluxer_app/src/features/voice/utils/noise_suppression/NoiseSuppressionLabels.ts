@@ -6,6 +6,7 @@ import {
 	readEffectiveNoiseSuppressionBackend,
 	readRequestedNoiseSuppressionBackend,
 } from '@app/features/voice/utils/noise_suppression/NoiseSuppressionRuntime';
+import type {NoiseSuppressionStrength} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionStrength';
 import type {I18n, MessageDescriptor} from '@lingui/core';
 import {msg} from '@lingui/core/macro';
 
@@ -19,6 +20,31 @@ const NOISE_SUPPRESSION_GATE_DESCRIPTOR = msg({
 	comment: 'Noise suppression option label for the noise gate backend. Keep it concise.',
 	context: 'noise-suppression-option',
 });
+const NOISE_SUPPRESSION_STRENGTH_DESCRIPTOR = msg({
+	message: 'Suppression strength',
+	comment: 'Label of the setting that chooses how strongly DeepFilterNet removes background noise. Keep it concise.',
+});
+const NOISE_SUPPRESSION_STRENGTH_DESCRIPTION_DESCRIPTOR = msg({
+	message: 'Strong silences the most noise between your words; light keeps more of your room.',
+	comment: 'Description of the noise suppression strength setting in the voice settings.',
+});
+const NOISE_SUPPRESSION_STRENGTH_LABELS: Readonly<Record<NoiseSuppressionStrength, MessageDescriptor>> = {
+	light: msg({
+		message: 'Light',
+		comment: 'Noise suppression strength option that removes the least noise.',
+		context: 'noise-suppression-strength',
+	}),
+	normal: msg({
+		message: 'Normal',
+		comment: 'Default noise suppression strength option.',
+		context: 'noise-suppression-strength',
+	}),
+	strong: msg({
+		message: 'Strong',
+		comment: 'Noise suppression strength option that removes the most noise.',
+		context: 'noise-suppression-strength',
+	}),
+};
 const STEREO_MICROPHONE_DESCRIPTOR = msg({
 	message: 'Stereo microphone',
 	comment: 'Switch label in the voice settings that sends both channels of a stereo microphone. Keep it concise.',
@@ -48,6 +74,10 @@ export function getNoiseSuppressionChoiceLabel(i18n: I18n, backend: VoiceNoiseSu
 	return descriptor ? i18n._(descriptor) : backend;
 }
 
+export function getNoiseSuppressionStrengthLabel(i18n: I18n, strength: NoiseSuppressionStrength): string {
+	return i18n._(NOISE_SUPPRESSION_STRENGTH_LABELS[strength]);
+}
+
 export function getNoiseSuppressionFallbackMessage(i18n: I18n): string | null {
 	const requested = readRequestedNoiseSuppressionBackend();
 	const fallback = NoiseSuppressionAvailability.getFallback(requested);
@@ -59,4 +89,9 @@ export function getNoiseSuppressionFallbackMessage(i18n: I18n): string | null {
 		: i18n._(msg`${requestedLabel} could not start. Using ${effectiveLabel} instead.`);
 }
 
-export {STEREO_MICROPHONE_DESCRIPTION_DESCRIPTOR, STEREO_MICROPHONE_DESCRIPTOR};
+export {
+	NOISE_SUPPRESSION_STRENGTH_DESCRIPTION_DESCRIPTOR,
+	NOISE_SUPPRESSION_STRENGTH_DESCRIPTOR,
+	STEREO_MICROPHONE_DESCRIPTION_DESCRIPTOR,
+	STEREO_MICROPHONE_DESCRIPTOR,
+};

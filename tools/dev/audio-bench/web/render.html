@@ -1,0 +1,107 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Rendu hors ligne</title>
+<script>
+	const cache = new Map();
+	async function bytes(url) {
+		if (!cache.has(url)) cache.set(url, await (await fetch(url)).arrayBuffer());
+		return cache.get(url);
+	}
+	let deepFilterModule = null;
+	const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+	function decode(b64) {
+		const binary = atob(b64);
+		const out = new Uint8Array(binary.length);
+		for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+		return new Float32Array(out.buffer);
+	}
+
+	function encode(samples) {
+		const bytesView = new Uint8Array(samples.buffer);
+		let binary = '';
+		for (let i = 0; i < bytesView.length; i += 0x8000) binary += String.fromCharCode(...bytesView.subarray(i, i + 0x8000));
+		return btoa(binary);
+	}
+
+	// Même égalisation que VoiceWarmth.ts (mode Voix).
+	function warmth(context, input) {
+		const highPass = new BiquadFilterNode(context, {type: 'highpass', frequency: 70, Q: 20 * Math.log10(Math.SQRT1_2)});
+		const body = new BiquadFilterNode(context, {type: 'peaking', frequency: 180, Q: 0.8, gain: 2});
+		const presence = new BiquadFilterNode(context, {type: 'peaking', frequency: 3500, Q: 1, gain: -1});
+		input.connect(highPass).connect(body).connect(presence);
+		return presence;
+	}
+
+	async function sapphi(context, engine) {
+		await context.audioWorklet.addModule(`/sapphi/${engine}/workletProcessor.js`);
+		const wasm = engine === 'rnnoise' ? 'rnnoise_simd.wasm' : `${engine}.wasm`;
+		return new AudioWorkletNode(context, `@sapphi-red/web-noise-suppressor/${engine}`, {
+			channelCount: 1,
+			channelCountMode: 'explicit',
+			outputChannelCount: [1],
+			processorOptions: {maxChannels: 1, wasmBinary: (await bytes(`/sapphi/${wasm}`)).slice(0)},
+		});
+	}
+
+	async function deepFilter(context, config) {
+		await context.audioWorklet.addModule('/app-ns/deepFilterProcessor.worklet.js');
+		deepFilterModule ??= await WebAssembly.compile(await bytes('/app-ns/deepfilternet3/df_bg.wasm'));
+		const node = new AudioWorkletNode(context, 'fluxer-deep-filter', {
+			numberOfInputs: 1,
+			numberOfOutputs: 1,
+			outputChannelCount: [1],
+			channelCount: 1,
+			channelCountMode: 'explicit',
+			processorOptions: {
+				wasmModule: deepFilterModule,
+				modelBytes: (await bytes('/app-ns/deepfilternet3/DeepFilterNet3_onnx.tar.gz')).slice(0),
+				attenLimDb: config.attenLimDb,
+				postFilterBeta: config.postFilterBeta,
+				highPassHz: 60,
+			},
+		});
+		await new Promise((resolve, reject) => {
+			node.port.onmessage = (event) => {
+				if (event.data.type === 'ready') resolve();
+				if (event.data.type === 'error') reject(new Error(event.data.message));
+			};
+		});
+		return node;
+	}
+
+	window.render = async (b64, config) => {
+		const input = decode(b64);
+		const context = new OfflineAudioContext({numberOfChannels: 1, length: input.length, sampleRate: 48000});
+		const buffer = context.createBuffer(1, input.length, 48000);
+		buffer.copyToChannel(input, 0);
+		const source = new AudioBufferSourceNode(context, {buffer});
+		let last = source;
+		if (config.inputGain) last = last.connect(new GainNode(context, {gain: config.inputGain}));
+		if (config.engine === 'deep_filter') {
+			const node = await deepFilter(context, config);
+			last = last.connect(node);
+			if (config.tune) {
+				// réglage à chaud, comme un changement d'intensité pendant un appel
+				context.suspend(0.5).then(async () => {
+					node.port.postMessage({type: 'tune', ...config.tune});
+					await sleep(300);
+					context.resume();
+				});
+			}
+		} else if (config.engine !== 'none') {
+			last = last.connect(await sapphi(context, config.engine));
+			// laisse le WebAssembly des worklets se compiler avant le rendu
+			context.suspend(0.01).then(async () => {
+				await sleep(2500);
+				context.resume();
+			});
+		}
+		if (config.inputGain) last = last.connect(new GainNode(context, {gain: 1 / config.inputGain}));
+		if (config.eq) last = warmth(context, last);
+		last.connect(context.destination);
+		source.start();
+		const output = await context.startRendering();
+		return encode(output.getChannelData(0));
+	};
+</script>

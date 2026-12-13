@@ -118,6 +118,12 @@ function createDeepFilterBindings(module) {
 			const ptr = passFloat32Array(input);
 			return wasm.df_process_frame(handle, ptr, vectorLength);
 		},
+		setAttenLim(handle, attenLimDb) {
+			wasm.df_set_atten_lim(handle, attenLimDb);
+		},
+		setPostFilterBeta(handle, beta) {
+			wasm.df_set_post_filter_beta(handle, beta);
+		},
 		free(handle) {
 			wasm.__wbg_dfstate_free(handle, 1);
 		},
@@ -147,8 +153,6 @@ class DeepFilterProcessor extends AudioWorkletProcessor {
 	constructor(options) {
 		super();
 		const config = options.processorOptions;
-		this.inputGain = config.inputGain;
-		this.outputGain = config.outputGain;
 		this.highPassHz = config.highPassHz;
 		this.highPass = createHighPass(this.highPassHz, sampleRate);
 		this.bindings = null;
@@ -170,6 +174,7 @@ class DeepFilterProcessor extends AudioWorkletProcessor {
 			this.bindings = createDeepFilterBindings(config.wasmModule);
 			this.handle = this.bindings.create(new Uint8Array(config.modelBytes), config.attenLimDb);
 			this.frameLength = this.bindings.frameLength(this.handle);
+			this.bindings.setPostFilterBeta(this.handle, config.postFilterBeta);
 			this.ringSize = this.frameLength * 4;
 			this.inputRing = new Float32Array(this.ringSize);
 			this.outputRing = new Float32Array(this.ringSize);
@@ -205,6 +210,11 @@ class DeepFilterProcessor extends AudioWorkletProcessor {
 			this.resetRings();
 			return;
 		}
+		if (message.type === 'tune' && this.running) {
+			this.bindings.setAttenLim(this.handle, message.attenLimDb);
+			this.bindings.setPostFilterBeta(this.handle, message.postFilterBeta);
+			return;
+		}
 		if (message.type === 'dispose') this.dispose();
 	}
 
@@ -232,7 +242,6 @@ class DeepFilterProcessor extends AudioWorkletProcessor {
 
 	writeInput(input) {
 		const highPass = this.highPass;
-		const gain = this.inputGain;
 		for (let i = 0; i < input.length; i++) {
 			let sample = input[i];
 			if (!Number.isFinite(sample)) {
@@ -253,7 +262,7 @@ class DeepFilterProcessor extends AudioWorkletProcessor {
 				highPass.y1 = filtered;
 				sample = filtered;
 			}
-			this.inputRing[this.inputWrite] = sample * gain;
+			this.inputRing[this.inputWrite] = sample;
 			this.inputWrite = (this.inputWrite + 1) % this.ringSize;
 		}
 		this.healthSamples += input.length;
@@ -285,7 +294,7 @@ class DeepFilterProcessor extends AudioWorkletProcessor {
 				}
 			}
 			for (let i = 0; i < processed.length; i++) {
-				const sample = finite ? processed[i] * this.outputGain : 0;
+				const sample = finite ? processed[i] : 0;
 				this.healthOutputEnergy += sample * sample;
 				this.outputRing[this.outputWrite] = sample;
 				this.outputWrite = (this.outputWrite + 1) % this.ringSize;

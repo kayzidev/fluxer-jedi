@@ -1,0 +1,16 @@
+{
+	"none": {"engine": "none"},
+	"gtcrn": {"engine": "gtcrn"},
+	"rnnoise": {"engine": "rnnoise"},
+	"speex": {"engine": "speex"},
+	"dfn_legacy": {"engine": "deep_filter", "attenLimDb": 30, "postFilterBeta": 0, "inputGain": 10},
+	"dfn_light": {"engine": "deep_filter", "attenLimDb": 30, "postFilterBeta": 0},
+	"dfn_normal": {"engine": "deep_filter", "attenLimDb": 60, "postFilterBeta": 0},
+	"dfn_strong": {"engine": "deep_filter", "attenLimDb": 100, "postFilterBeta": 0.02},
+	"dfn_light_to_normal": {
+		"engine": "deep_filter",
+		"attenLimDb": 30,
+		"postFilterBeta": 0,
+		"tune": {"attenLimDb": 60, "postFilterBeta": 0}
+	}
+}

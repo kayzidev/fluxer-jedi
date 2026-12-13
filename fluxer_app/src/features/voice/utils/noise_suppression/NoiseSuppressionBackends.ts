@@ -132,7 +132,7 @@ export function isNoiseSuppressionBackendSupported(
 export function selectUsableNoiseSuppressionBackend(
 	requested: VoiceNoiseSuppressionBackend,
 	capabilities: NoiseSuppressionRuntimeCapabilities,
-	fallbackOrder: ReadonlyArray<VoiceNoiseSuppressionBackend> = ['standard', 'none'],
+	fallbackOrder: ReadonlyArray<VoiceNoiseSuppressionBackend> = ['rnnoise', 'standard', 'none'],
 ): VoiceNoiseSuppressionBackend {
 	if (isNoiseSuppressionBackendSupported(requested, capabilities)) return requested;
 	for (const candidate of fallbackOrder) {
