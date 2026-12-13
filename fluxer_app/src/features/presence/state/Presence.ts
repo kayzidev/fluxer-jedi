@@ -350,6 +350,10 @@ class Presence {
 		const localCustomStatus = LocalPresence.customStatus;
 		this.resetPresencesToOffline();
 		this.statuses.set(selfUserId, localStatus);
+		const ownPresence = presences.get(selfUserId);
+		if (ownPresence && !isOfflineStatus(localStatus) && !isOfflineStatus(normalizeStatus(ownPresence.status))) {
+			this.activities.set(selfUserId, fromGatewayActivities(ownPresence.activities));
+		}
 		this.customStatuses.set(selfUserId, localCustomStatus);
 		this.suppressVersionBump = true;
 		try {

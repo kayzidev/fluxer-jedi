@@ -47371,3 +47371,27 @@ msgstr "Activer mes quêtes"
 #: src/features/quests/QuestPanel.tsx
 msgid "Waiting for a Steam game"
 msgstr "En attente d’un jeu Steam"
+
+#: src/features/connection/components/SteamPresence.tsx
+msgid "Link once for web and desktop. Your current game appears on your profile while activity sharing is on."
+msgstr "Une seule liaison suffit pour le Web et l’application de bureau. Ton jeu en cours apparaît sur ton profil quand le partage d’activité est activé."
+
+#: src/features/connection/components/SteamPresence.tsx
+msgid "Link Steam"
+msgstr "Lier Steam"
+
+#: src/features/connection/components/SteamPresence.tsx
+msgid "Steam activity hidden · Manage visibility"
+msgstr "Activité Steam masquée · Gérer la visibilité"
+
+#: src/features/connection/components/SteamPresence.tsx
+msgid "Steam game activity"
+msgstr "Activité de jeu Steam"
+
+#: src/features/connection/components/SteamPresence.tsx
+msgid "Steam is not enabled on this instance."
+msgstr "Steam n’est pas activé sur cette instance."
+
+#: src/features/connection/components/SteamPresence.tsx
+msgid "Steam linked. No game detected. Check that your Steam game details are public."
+msgstr "Steam est lié. Aucun jeu détecté. Vérifie que les détails de tes jeux sont publics dans les paramètres de confidentialité Steam."

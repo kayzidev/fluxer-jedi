@@ -43490,6 +43490,10 @@
 				"type": "object",
 				"properties": {
 					"id": {"type": "string", "description": "Provider id used in connection routes"},
+					"steam": {
+						"description": "Whether this provider uses Steam OpenID and Steam game presence",
+						"type": "boolean"
+					},
 					"name": {"type": "string", "description": "Name of the provider shown to people"},
 					"icon_url": {"description": "Media proxy URL of the provider icon", "type": ["string", "null"]}
 				},

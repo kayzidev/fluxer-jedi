@@ -395,6 +395,7 @@ export type InstanceCommunity = z.infer<typeof InstanceCommunitySchema>;
 export const InstanceConnectionProviderSchema = z
 	.object({
 		id: z.string().describe('Provider id used in connection routes'),
+		steam: z.boolean().optional().describe('Whether this provider uses Steam OpenID and Steam game presence'),
 		name: z.string().describe('Name of the provider shown to people'),
 		icon_url: z.string().nullable().describe('Media proxy URL of the provider icon'),
 	})

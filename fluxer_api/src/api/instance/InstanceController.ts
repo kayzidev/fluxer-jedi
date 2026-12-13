@@ -306,6 +306,7 @@ export function InstanceController(app: Hono<HonoEnv>) {
 				.filter(({provider}) => provider.enabled)
 				.map(({provider}) => ({
 					id: provider.id,
+					steam: provider.kind === 'steam',
 					name: provider.name,
 					icon_url: provider.icon_url ? mediaService.getExternalMediaProxyURL(provider.icon_url) : null,
 				}));

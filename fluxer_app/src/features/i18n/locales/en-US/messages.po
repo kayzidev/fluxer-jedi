@@ -47371,3 +47371,27 @@ msgstr "Track my quests"
 #: src/features/quests/QuestPanel.tsx
 msgid "Waiting for a Steam game"
 msgstr "Waiting for a Steam game"
+
+#: src/features/connection/components/SteamPresence.tsx
+msgid "Link once for web and desktop. Your current game appears on your profile while activity sharing is on."
+msgstr "Link once for web and desktop. Your current game appears on your profile while activity sharing is on."
+
+#: src/features/connection/components/SteamPresence.tsx
+msgid "Link Steam"
+msgstr "Link Steam"
+
+#: src/features/connection/components/SteamPresence.tsx
+msgid "Steam activity hidden · Manage visibility"
+msgstr "Steam activity hidden · Manage visibility"
+
+#: src/features/connection/components/SteamPresence.tsx
+msgid "Steam game activity"
+msgstr "Steam game activity"
+
+#: src/features/connection/components/SteamPresence.tsx
+msgid "Steam is not enabled on this instance."
+msgstr "Steam is not enabled on this instance."
+
+#: src/features/connection/components/SteamPresence.tsx
+msgid "Steam linked. No game detected. Check that your Steam game details are public."
+msgstr "Steam linked. No game detected. Check that your Steam game details are public."

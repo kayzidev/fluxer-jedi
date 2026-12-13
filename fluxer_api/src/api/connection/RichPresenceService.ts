@@ -248,10 +248,10 @@ export class RichPresenceService {
 					subject: available.parsed.subject,
 					connection,
 				};
-				if (provider.id === 'twitch') {
-					twitchTargets.push(target);
-				} else if (provider.kind === 'steam' || provider.id === 'steam') {
+				if (provider.kind === 'steam') {
 					steamTargets.push(target);
+				} else if (provider.id === 'twitch') {
+					twitchTargets.push(target);
 				} else if (provider.id === 'spotify' && connection.oauth_grant_id) {
 					spotifyTargets.push(target);
 				}
@@ -260,7 +260,11 @@ export class RichPresenceService {
 
 		const [twitchActivities, steamActivities, spotifyActivities] = await Promise.all([
 			this.pollTwitch(twitchTargets),
-			this.pollSteam(steamTargets),
+			Promise.all(
+				Array.from(Map.groupBy(steamTargets, (target) => target.provider).entries(), ([provider, targets]) =>
+					this.pollSteam(provider, targets),
+				),
+			).then((groups) => groups.flat()),
 			this.pollSpotify(spotifyTargets),
 		]);
 
@@ -440,9 +444,10 @@ export class RichPresenceService {
 		return results;
 	}
 
-	private async pollSteam(targets: ReadonlyArray<ActiveConnectionTarget>): Promise<Array<[string, GatewayActivity]>> {
-		if (targets.length === 0) return [];
-		const provider = targets[0]!.provider;
+	private async pollSteam(
+		provider: StoredConnectionProvider,
+		targets: ReadonlyArray<ActiveConnectionTarget>,
+	): Promise<Array<[string, GatewayActivity]>> {
 		if (!provider.client_secret) return [];
 
 		const targetsBySteamId = new Map<string, Array<ActiveConnectionTarget>>();

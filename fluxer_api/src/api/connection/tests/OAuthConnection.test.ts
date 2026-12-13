@@ -2,14 +2,19 @@
 
 import {createHash} from 'node:crypto';
 import {createAuthHarness, createTestAccount, setUserACLs, type TestAccount} from '@app/api/auth/tests/AuthTestUtils';
+import {createUserID} from '@app/api/BrandedTypes';
 import {getConfig} from '@app/api/Config';
+import {RichPresenceService} from '@app/api/connection/RichPresenceService';
+import {getInstanceConfigRepository} from '@app/api/middleware/ServiceSingletons';
 import type {ApiTestHarness} from '@app/api/test/ApiTestHarness';
 import {server} from '@app/api/test/msw/server';
+import {NoopGatewayService} from '@app/api/test/NoopGatewayService';
 import {createBuilder, createBuilderWithoutAuth} from '@app/api/test/TestRequestBuilder';
+import {ConnectionVisibilityFlags} from '@fluxer/constants/src/ConnectionConstants';
 import type {ConnectionResponse} from '@fluxer/schema/src/domains/connection/ConnectionSchemas';
 import {type CryptoKey, exportJWK, generateKeyPair, type JWK, type JWTPayload, SignJWT} from 'jose';
 import {HttpResponse, http} from 'msw';
-import {afterAll, beforeAll, beforeEach, describe, expect, it} from 'vitest';
+import {afterAll, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
 
 const ISSUER = 'https://1.1.1.1/realms/connections';
 const OAUTH2_HOST = 'https://8.8.8.8';
@@ -21,7 +26,7 @@ interface ProviderInput {
 	id: string;
 	name: string;
 	enabled: boolean;
-	kind: 'oidc' | 'oauth2';
+	kind: 'oidc' | 'oauth2' | 'steam';
 	client_id: string;
 	scope: string;
 	client_secret?: string;
@@ -194,6 +199,94 @@ describe('OAuth and OpenID Connect profile connections', () => {
 		return location.searchParams.get('status') === 'connected' ? 'connected' : location.searchParams.get('reason');
 	}
 
+	it('links Steam from an external browser and publishes only visible game activity', async () => {
+		const providerId = 'temple-steam';
+		const steamId = '76561198000000000';
+		const login = `${OAUTH2_HOST}/openid/login`;
+		const summaries = `${OAUTH2_HOST}/summaries`;
+		await saveProviders([
+			{
+				id: providerId,
+				name: 'Steam',
+				enabled: true,
+				kind: 'steam',
+				client_id: 'steam',
+				scope: 'openid',
+				client_secret: SECRET,
+				authorization_url: login,
+				userinfo_url: summaries,
+			},
+		]);
+		const discovery = await createBuilderWithoutAuth<{services: {connection_providers: Array<unknown>}}>(harness)
+			.get('/.well-known/fluxer')
+			.execute();
+		expect(discovery.services.connection_providers).toEqual([
+			{id: providerId, name: 'Steam', steam: true, icon_url: null},
+		]);
+		let playing = true;
+		server.use(
+			http.post(login, async ({request}) => {
+				const body = new URLSearchParams(await request.text());
+				return HttpResponse.text(`is_valid:${body.get('openid.mode') === 'check_authentication'}`);
+			}),
+			http.get(summaries, ({request}) => {
+				const params = new URL(request.url).searchParams;
+				if (params.get('key') !== SECRET || params.get('steamids') !== steamId)
+					return new HttpResponse(null, {status: 403});
+				return HttpResponse.json({
+					response: {
+						players: [
+							{steamid: steamId, personaname: 'Pilot', ...(playing ? {gameid: '42', gameextrainfo: 'Orbit'} : {})},
+						],
+					},
+				});
+			}),
+		);
+		async function begin() {
+			const url = await authorize(providerId);
+			expect(url.searchParams.get('openid.mode')).toBe('checkid_setup');
+			const target = new URL(url.searchParams.get('openid.return_to')!);
+			return {
+				state: target.searchParams.get('state')!,
+				'openid.return_to': target.href,
+				'openid.mode': 'id_res',
+				'openid.claimed_id': `https://steamcommunity.com/openid/id/${steamId}`,
+			};
+		}
+		const mismatch = await begin();
+		mismatch['openid.return_to'] += 'extra';
+		expect(reason(await callback(providerId, mismatch))).toBe('state_invalid');
+		const params = await begin();
+		expect(reason(await callback(providerId, params))).toBe('connected');
+		expect(reason(await callback(providerId, params))).toBe('state_invalid');
+		const [connection] = await listConnections();
+		expect(connection).toMatchObject({name: 'Pilot', verified: true, provider_id: providerId});
+		const gateway = new NoopGatewayService();
+		const id = createUserID(BigInt(account.userId));
+		vi.spyOn(gateway, 'listActivePresenceUsers').mockResolvedValue([id]);
+		const push = vi.spyOn(gateway, 'setPresenceActivities');
+		const quests = vi.fn(async () => {});
+		const service = new RichPresenceService(getInstanceConfigRepository(), gateway, quests);
+		await service.syncOnlineUsers();
+		expect(push).toHaveBeenLastCalledWith(id, [
+			expect.objectContaining({provider_id: 'steam', name: 'Orbit', url: 'https://store.steampowered.com/app/42'}),
+		]);
+		await service.syncOnlineUsers();
+		expect(push).toHaveBeenCalledTimes(1);
+		expect(quests).toHaveBeenCalledTimes(2);
+		playing = false;
+		await service.syncOnlineUsers();
+		expect(push).toHaveBeenLastCalledWith(id, []);
+		playing = true;
+		await createBuilder(harness, account.token)
+			.patch(`/users/@me/connections/oauth/${connection!.id}`)
+			.body({visibility_flags: ConnectionVisibilityFlags.EVERYONE | ConnectionVisibilityFlags.HIDE_ACTIVITY})
+			.expect(204)
+			.execute();
+		await service.syncOnlineUsers();
+		expect(quests).toHaveBeenCalledTimes(2);
+		expect(push).toHaveBeenCalledTimes(2);
+	});
 	it('links an OpenID Connect account with PKCE, state and nonce', async () => {
 		await saveProviders([oidcProvider()]);
 		const url = await authorize();

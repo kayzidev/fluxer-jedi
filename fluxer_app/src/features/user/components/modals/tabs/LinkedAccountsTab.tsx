@@ -16,6 +16,7 @@ import {
 	connectionLabel,
 	isConnectionUnavailable,
 	ProviderIcon,
+	supportsActivity,
 	UNAVAILABLE_CONNECTION_DESCRIPTOR,
 } from '@app/features/connection/components/ConnectionIcon';
 import {
@@ -24,6 +25,7 @@ import {
 	providerChoice,
 } from '@app/features/connection/components/modals/AddConnectionModal';
 import {EditConnectionModal} from '@app/features/connection/components/modals/EditConnectionModal';
+import {SteamPresence} from '@app/features/connection/components/SteamPresence';
 import type {Connection} from '@app/features/connection/models/Connection';
 import UserConnection from '@app/features/connection/state/UserConnection';
 import {CONNECTIONS_DESCRIPTOR, DOMAIN_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
@@ -40,6 +42,7 @@ import {VerifiedConnectionIcon} from '@app/features/ui/components/icons/Verified
 import {Spinner} from '@app/features/ui/components/Spinner';
 import {useDragAutoScroll} from '@app/features/ui/hooks/useDragAutoScroll';
 import {Tooltip} from '@app/features/ui/tooltip/Tooltip';
+import {getElectronAPI} from '@app/features/ui/utils/NativeUtils';
 import styles from '@app/features/user/components/modals/tabs/LinkedAccountsTab.module.css';
 import {REMOVE_DESCRIPTOR} from '@app/features/user/components/settings_utils/section_registry/SharedDescriptors';
 import Users from '@app/features/user/state/Users';
@@ -48,11 +51,7 @@ import {
 	THIS_CONNECTION_HAS_BEEN_VERIFIED_DESCRIPTOR,
 	THIS_CONNECTION_HAS_NOT_BEEN_VERIFIED_DESCRIPTOR,
 } from '@app/features/user/utils/UserMessageDescriptors';
-import {
-	ConnectionTypes,
-	ConnectionVisibilityFlags,
-	isRichPresenceProviderId,
-} from '@fluxer/constants/src/ConnectionConstants';
+import {ConnectionTypes, ConnectionVisibilityFlags} from '@fluxer/constants/src/ConnectionConstants';
 import {msg, ph} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
 import {DotsSixVerticalIcon, GlobeSimpleIcon, PencilSimpleIcon, TrashIcon, UserListIcon} from '@phosphor-icons/react';
@@ -179,8 +178,7 @@ const ConnectionCard: React.FC<ConnectionCardProps> = observer(
 		);
 		const mergedRef = useMergeRefs([dropConnectorRef, cardRef]);
 		const unavailable = isConnectionUnavailable(connection);
-		const supportsRichPresence =
-			!unavailable && connection.type === ConnectionTypes.OAUTH && isRichPresenceProviderId(connection.providerId);
+		const supportsRichPresence = supportsActivity(connection);
 		const activityEnabled =
 			(connection.visibilityFlags & ConnectionVisibilityFlags.HIDE_ACTIVITY) !==
 			ConnectionVisibilityFlags.HIDE_ACTIVITY;
@@ -342,6 +340,11 @@ const LinkedAccountsTab: React.FC = observer(() => {
 			if (document.visibilityState === 'visible') {
 				ConnectionCommands.fetchConnections();
 			}
+		}
+		// The system browser takes focus from Electron without hiding its document.
+		if (getElectronAPI()) {
+			window.addEventListener('focus', handleVisibilityChange);
+			return () => window.removeEventListener('focus', handleVisibilityChange);
 		}
 		document.addEventListener('visibilitychange', handleVisibilityChange);
 		return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -518,6 +521,11 @@ const LinkedAccountsTab: React.FC = observer(() => {
 						</DndProvider>
 					)}
 				</SettingsSection>
+				<SteamPresence
+					onLink={(id) => handleAddConnection(providerChoice(id))}
+					onEdit={handleEdit}
+					data-flx="user.linked-accounts-tab.steam-presence"
+				/>
 				<QuestPanel key={Users.getCurrentUser()?.id} data-flx="user.linked-accounts-tab.quest-panel" />
 			</SettingsTabContent>
 		</SettingsTabContainer>

@@ -412,6 +412,7 @@ function readConnectionProviders(value: unknown): Array<InstanceConnectionProvid
 		return {
 			id: readNonEmptyString(source, 'id', `${path}.id`),
 			name: readNonEmptyString(source, 'name', `${path}.name`),
+			steam: typeof source['steam'] === 'boolean' ? source['steam'] : source['id'] === 'steam',
 			icon_url: readNullableAbsoluteHttpUrl(source, 'icon_url', `${path}.icon_url`),
 		};
 	});
