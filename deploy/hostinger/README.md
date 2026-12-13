@@ -76,10 +76,11 @@ l'accès et le proxy validés.
 Après le premier run, vérifier le digest réellement lancé, la santé
 conteneur, HTTPS et l'assistant d'installation. Le volume du projet Compose
 est conservé, et une sauvegarde locale est prise avant chaque remplacement.
-Ces sauvegardes peuvent contenir des secrets, les garder protégées et gérer
-leur rétention selon l'espace disponible. Le script ne restaure jamais une
-base automatiquement ; si le nouveau conteneur ne démarre pas, vérifier le
-schéma et la sauvegarde avant de restaurer ou relancer une ancienne image.
+Ces sauvegardes peuvent contenir des secrets, les garder protégées. Après un
+déploiement réussi, le script ne garde que les 2 dernières. Le script ne
+restaure jamais une base automatiquement ; si le nouveau conteneur ne démarre
+pas, vérifier le schéma et la sauvegarde avant de restaurer ou relancer une
+ancienne image.
 
 Sources : [construction Fluxer](https://docs.fluxer.com/operator/build-from-source/),
 [reverse proxy](https://docs.fluxer.com/operator/reverse-proxy/) et

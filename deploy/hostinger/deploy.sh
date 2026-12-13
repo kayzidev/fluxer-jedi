@@ -58,3 +58,7 @@ fi
 printf '%s\n' "$next" > .current-image.new
 mv -- .current-image.new current-image
 printf 'Image active : %s\n' "$next"
+
+# Ne garder que les 2 dernières sauvegardes de déploiement (noms horodatés, donc triés par date).
+predeploy=(backups/predeploy-*.tar.zst)
+for ((i = 0; i < ${#predeploy[@]} - 2; i++)); do rm -f -- "${predeploy[i]}"; done
