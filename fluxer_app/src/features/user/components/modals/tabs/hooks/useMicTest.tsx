@@ -236,6 +236,7 @@ export const useMicTest = (settings: MicTestSettings) => {
 				sourceTrack,
 				channelCount: profile.stereoCapture ? 2 : 1,
 				resolveConfig: () => ({
+					mode: profile.mode,
 					backend: resolveVoiceProcessing(settings, readEffectiveNoiseSuppressionBackend(), false)
 						.noiseSuppressionBackend,
 					inputVolumePercent: inputVolumeRef.current,

@@ -15,6 +15,7 @@
 		".": "./src/index.tsx"
 	},
 	"scripts": {
+		"test": "tsx --test tests/*.test.ts",
 		"build": "pnpm codegen && rm -rf dist && rspack build --mode production && pnpm tsx scripts/build-sw.mjs",
 		"build:desktop": "pnpm codegen && pnpm build:renderer",
 		"build:renderer": "FLUXER_DESKTOP_RENDERER=true rspack build --mode production",
