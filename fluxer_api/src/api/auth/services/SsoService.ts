@@ -213,6 +213,20 @@ function isClientBindingValid(
 	return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
+type SsoStateRejection = 'state_not_found' | 'provider_changed' | 'client_binding_mismatch';
+
+function describeStateRejection(
+	statePayload: SsoStatePayload | null,
+	providerId: string,
+	state: string,
+	clientBinding: string | undefined,
+): SsoStateRejection | null {
+	if (!statePayload) return 'state_not_found';
+	if (statePayload.providerId !== providerId) return 'provider_changed';
+	if (!isClientBindingValid(state, statePayload.clientBindingHash, clientBinding)) return 'client_binding_mismatch';
+	return null;
+}
+
 function isMobileSsoRedirectUri(requestedRedirectUri: string | undefined, defaultRedirectUri: string): boolean {
 	const trimmed = requestedRedirectUri?.trim();
 	if (!trimmed || trimmed === defaultRedirectUri) return false;
@@ -580,11 +594,16 @@ export class SsoService {
 		const statePayload =
 			(await cache.getAndDelete<SsoStatePayload>(buildStateCacheKey(state))) ??
 			(await cache.getAndDelete<SsoStatePayload>(buildLinkStateCacheKey(state)));
-		if (
-			!statePayload ||
-			statePayload.providerId !== config.providerId ||
-			!isClientBindingValid(state, statePayload.clientBindingHash, clientBinding)
-		) {
+		const stateRejection = describeStateRejection(statePayload, config.providerId, state, clientBinding);
+		if (!statePayload || stateRejection !== null) {
+			getLogger().warn(
+				{
+					reason: stateRejection,
+					has_client_binding: clientBinding !== undefined,
+					is_mobile_state: state.startsWith(SSO_MOBILE_STATE_PREFIX),
+				},
+				'Rejected an SSO completion with an invalid or expired state',
+			);
 			throw InputValidationError.fromCode('state', ValidationErrorCodes.INVALID_OR_EXPIRED_SSO_STATE);
 		}
 		const tokenResponse = await this.exchangeCode({
