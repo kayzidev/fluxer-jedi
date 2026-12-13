@@ -172,7 +172,11 @@ export function InstancePickerRows({
 				role="list"
 				data-flx="auth.flow.instance-selector.instance-picker-rows.instance-group"
 			>
-				<JediInstanceRow disabled={disabled || isDiscovering} onSelect={onSelectJedi} data-flx="auth.flow.instance-selector.instance-picker-rows.jedi-instance-row.select-jedi" />
+				<JediInstanceRow
+					disabled={disabled || isDiscovering}
+					onSelect={onSelectJedi}
+					data-flx="auth.flow.instance-selector.instance-picker-rows.jedi-instance-row.select-jedi"
+				/>
 				<div
 					className={styles.instanceRow}
 					role="listitem"
