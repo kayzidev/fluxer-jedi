@@ -30,7 +30,7 @@ Pour garder les futurs changements lisibles et les patchs sur les fichiers « hi
 | **Rust 1.98.1 (Edition 2024)** | `Cargo.toml`, `rust-toolchain.toml` | Services backend (`fluxer_users`, `fluxer_messages`, `fluxer_snowflakes`, `fluxer_unfurl`, `fluxer_gifs`, `fluxer_push`, `fluxer_admin`, `fluxer_app_proxy`, `fluxer_media_proxy`) regroupés dans le binaire unifié `fluxer_server` ; crates WASM (`fluxer_app/rust/*`) ; outils `tools/dev` & `tools/ci` |
 | **Gleam + Erlang/OTP 28.5 + Rust** | `fluxer_gateway` | Passerelle WebSocket temps réel (+ `bouncer`, `bouncer_proto`, NIF `fluxer_gateway/rust`) |
 | **Go 1.27** | `fluxer_native`, `fluxer_rexctl`, `fluxer_stage_relay` | Superviseur `fluxerd` (Caddy + NATS + orchestration de toute l'instance), CLI `rexctl`, relais Stage |
-| **Déploiement Hostinger** | `deploy/hostinger/`, `.github/workflows/jedi-hostinger.yml`, `packaging/monolith/Dockerfile` | Image Docker monolithique avec cache GHCR + rebuild incrémental (`patched`), smoke test Docker isolé, push GHCR par digest, déploiement SSH restreint avec sauvegarde pré-déploiement |
+| **Déploiement Hostinger** | `deploy/hostinger/`, `.github/workflows/jedi-hostinger.yml`, `packaging/monolith/Dockerfile` | Image Docker monolithique avec cache GHCR + rebuild incrémental (`patched`), smoke test Docker isolé, push GHCR par digest, récupération du digest de production par le VPS avec sauvegarde pré-déploiement |
 
 ### Points d'entrée utiles au quotidien
 
@@ -87,7 +87,7 @@ Exécuter les vérifications correspondant aux fichiers touchés avant tout comm
 | **Go (`fluxer_native`, `fluxer_rexctl`, `fluxer_stage_relay`)** | `go vet ./...`, `go test ./...`, `go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...` (dans chaque module ; chemin d'import `github.com/kayzidev/fluxer-jedi/<module>`) |
 | **Workflows GitHub** | `actionlint` (config `.github/actionlint.yaml`) |
 | **Documentation (`fluxer_docs`)** | `pnpm docs:build` et `cd fluxer_rexctl && go run ./internal/lint/doclinks ..` |
-| **Déploiement Hostinger** | `bash -n deploy/hostinger/deploy.sh deploy/hostinger/ssh-entrypoint.sh deploy/hostinger/plan-build.sh` et `FLUXER_IMAGE=ghcr.io/kayzidev/fluxer-jedi:test docker compose -f deploy/hostinger/compose.yaml config --quiet` |
+| **Déploiement Hostinger** | `for f in deploy/hostinger/*.sh; do bash -n "$f" || exit 1; done`, `bash deploy/hostinger/test-pull.sh` et `FLUXER_IMAGE=ghcr.io/kayzidev/fluxer-jedi:test docker compose -f deploy/hostinger/compose.yaml config --quiet` |
 
 > **État de la CI** : les runs `Tests` sur `main` doivent être verts ; un job qui reste « pending » ou rouge est un bug à traiter, pas à contourner. Ne jamais désactiver, ignorer ou mettre en `skip` un test pour passer au vert. Les installations lourdes (pnpm, Rust workspace complet, libs desktop) peuvent ne pas tourner hors CI : dans ce cas, le dire dans la PR et s'appuyer sur la CI.
 
@@ -107,7 +107,7 @@ Le pipeline évite les recompilations monolithiques inutiles :
 3. **Profil Rust `release-fast` par défaut** :
    - Utilise `PROFILE=release-fast` (`lto = "thin"`, `codegen-units = 16`) au lieu de `release` (`lto = "fat"`, `codegen-units = 1`), surchargeable via `FLUXER_BUILD_PROFILE` ou `workflow_dispatch`.
 4. **Validation avant mise en production** :
-   - Toute image (`full` ou `patched`) est démarrée dans un `docker compose` jetable et vérifiée en HTTP (`fluxer.kayzi.fr`) avant push GHCR (`sha-<commit>`, `latest-<arch>`, `base-<arch>`) et déploiement SSH restreint par digest `sha256` avec sauvegarde pré-déploiement.
+   - Toute image (`full` ou `patched`) est démarrée dans un `docker compose` jetable et vérifiée en HTTP (`fluxer.kayzi.fr`) avant push GHCR (`sha-<commit>`, `latest-<arch>`, `base-<arch>`) puis promotion du digest testé sous `production-<arch>`. Le minuteur `fluxer-jedi-pull.timer` du VPS vérifie ce canal toutes les deux minutes et déploie par digest avec sauvegarde pré-déploiement. La réussite du job GitHub confirme la promotion. Vérifier la révision du conteneur pour confirmer l’activation.
 
 ## 6. Client desktop et mises à jour (`.github/workflows/jedi-desktop.yml`)
 

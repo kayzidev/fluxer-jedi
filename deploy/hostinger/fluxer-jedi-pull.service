@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[Unit]
+Description=Install the approved Fluxer Jedi image from GHCR
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+ConditionPathExists=/opt/fluxer-jedi/current-image
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/fluxer-jedi-pull
+TimeoutStartSec=35min
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=read-only

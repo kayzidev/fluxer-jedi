@@ -20,58 +20,80 @@ build minimale :
 Par défaut, les builds CI utilisent `PROFILE=release-fast` (`lto = "thin"`,
 `codegen-units = 16`, surchargeable via `FLUXER_BUILD_PROFILE` ou
 `workflow_dispatch`). Avant toute publication dans GHCR, l'image est démarrée
-dans une instance Docker jetable pour vérifier son état. Le VPS reçoit uniquement
-le digest de cette image. Le déploiement est désactivé tant que la variable de
-dépôt `FLUXER_DEPLOY_ENABLED` n'est pas à `true`.
+dans une instance Docker jetable pour vérifier son état. Le job `deploy` publie la même image sous
+`production-<arch>` dans GHCR. Un minuteur systemd sur le VPS vérifie ce canal
+toutes les deux minutes. Le serveur n’a besoin d’aucune connexion SSH entrante
+depuis GitHub Actions.
+
+## Contrat de déploiement
+
+Les mots-clés MUST, MUST NOT, SHOULD, SHOULD NOT et MAY ont le sens du BCP 14
+([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) et
+[RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) uniquement en majuscules.
+
+- Le workflow MUST réserver la promotion à la tête de `main`, après validation,
+  construction, démarrage et test HTTP de l’image, dans l’environnement GitHub
+  `fluxer-production`. Il MUST NOT promouvoir une PR, un build ignoré, un
+  lancement avec `skip_deploy=true` ou un build sans `FLUXER_DEPLOY_ENABLED=true`.
+- Le tag `production-<arch>` MUST désigner le digest testé. Le VPS MUST vérifier
+  le format du digest et la révision OCI de l’image par digest, comparer cette
+  révision à `main` et relire le canal avant de déployer. Il MUST NOT installer
+  une image depuis `latest-<arch>`, `base-<arch>` ou un tag de commit.
+- Un canal absent ou un digest déjà installé MUST laisser le conteneur intact.
+  Une erreur réseau MUST empêcher l’installation et le minuteur MUST réessayer
+  au cycle suivant. Si le conteneur réel diffère de `current-image`, le service
+  MUST s’arrêter pour protéger la dernière sauvegarde saine.
+- Le script de déploiement MUST conserver le verrou, le contrôle d’espace
+  disque, la sauvegarde et le contrôle de santé avant de marquer l’image active.
 
 ## Préparer le VPS
 
-1. Vérifier l'architecture (x86-64 ou ARM64), l'espace disque, la RAM, les ports
-   et le proxy en place. Installer Docker Engine et le plugin Compose v2 si
-   nécessaire. Choisir `FLUXER_RUNNER=ubuntu-24.04-arm` si le VPS est ARM64.
+1. Installer Git, Docker Engine, Buildx et Compose v2 sur un hôte systemd.
+   Autoriser les connexions HTTPS sortantes vers GitHub et GHCR. Utiliser
+   `FLUXER_RUNNER=ubuntu-24.04-arm` si le VPS est ARM64.
 2. Installer `compose.yaml` et une copie de `fluxer.env.example` appelée
-   `fluxer.env` dans `/opt/fluxer-jedi`, contrôlé par root. Installer
-   `deploy.sh` dans `/usr/local/sbin/fluxer-jedi-deploy` et
-   `ssh-entrypoint.sh` dans `/usr/local/sbin/fluxer-jedi-ssh`, root:root, mode
-   0755. Ne pas donner ce répertoire ou le groupe Docker au compte CI.
+   `fluxer.env` dans `/opt/fluxer-jedi`, contrôlé par root. Installer `deploy.sh`
+   comme `/usr/local/sbin/fluxer-jedi-deploy`, root:root, mode 0755.
 3. Ajouter le vhost HTTPS `fluxer.kayzi.fr` au proxy existant, vers
    `127.0.0.1:18080` si le proxy tourne directement sur l'hôte. Si le proxy
-   est conteneurisé, adapter la topologie réseau plutôt que d'utiliser
-   `127.0.0.1` depuis le proxy. Autoriser les WebSockets. Ne pas remplacer
-   le proxy ou ouvrir de ports avant d'avoir vérifié les services en place.
-   L'audio/vidéo est désactivé par défaut dans cet exemple : l'activer
-   séparément après vérification de la configuration LiveKit et des ports.
-4. Le package GHCR peut rester privé. Le pipeline transmet sur SSH un jeton
-   GitHub Actions éphémère, limité à la lecture des packages. Docker le reçoit
-   sur stdin et n'en conserve pas la configuration après le pull.
+   est conteneurisé, adapter la topologie réseau. Autoriser les WebSockets.
+   Vérifier la configuration LiveKit et les ports avant d’activer l’audio/vidéo.
+4. Le package GHCR public se lit anonymement. Un package privé nécessite
+   des droits de lecture sur le VPS dans la configuration Docker de root.
+   Le jeton d’écriture du workflow reste sur le runner GitHub.
+5. Pour une instance neuve, initialiser la première image validée avec
+   `fluxer-jedi-deploy` en passant son digest sur l’entrée standard. Le minuteur
+   nécessite un fichier `current-image` déjà créé et un conteneur existant.
 
-## Activer le déploiement
+## Activer et contrôler les mises à jour
 
-Créer un compte de service SSH dédié `fluxer-deploy`, sans mot de passe
-utilisable pour l'authentification, avec un shell autorisant l'exécution de
-la commande forcée. Faire installer une **clé dédiée au CI**, distincte de
-la clé personnelle. Limiter sa ligne `authorized_keys` :
+Restreindre l’environnement GitHub `fluxer-production` à `main`. Activer la
+variable du dépôt `FLUXER_DEPLOY_ENABLED=true`. Sur le VPS, depuis le dossier
+`deploy/hostinger` de la version examinée, installer les fichiers suivants.
 
-```text
-restrict,command="/usr/local/sbin/fluxer-jedi-ssh" ssh-ed25519 CLE_PUBLIQUE_CI
+```bash
+sudo install -o root -g root -m 0755 pull.sh /usr/local/sbin/fluxer-jedi-pull
+sudo install -o root -g root -m 0644 fluxer-jedi-pull.service fluxer-jedi-pull.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo /usr/local/sbin/fluxer-jedi-pull --check
+sudo systemctl enable --now fluxer-jedi-pull.timer
 ```
 
-Autoriser seulement la commande sans argument (le digest, validé, arrive sur
-stdin). Valider le fichier avec `visudo` :
+Le job GitHub confirme la publication. Le VPS confirme l’installation dans
+son journal. Le premier tag apparaît au prochain build autorisé. Les fichiers
+du minuteur sont installés séparément et ne se mettent pas à jour depuis Git.
 
-```sudoers
-fluxer-deploy ALL=(root) NOPASSWD: /usr/local/sbin/fluxer-jedi-deploy ""
+```bash
+systemctl list-timers fluxer-jedi-pull.timer
+sudo journalctl -u fluxer-jedi-pull.service -n 30 --no-pager
+sudo docker inspect --format '{{.State.Health.Status}} {{index .Config.Labels "org.opencontainers.image.revision"}}' fluxer-jedi-fluxer-1
 ```
 
-Dans l'environnement GitHub `fluxer-production`, définir les secrets
-`FLUXER_DEPLOY_KEY`, `FLUXER_KNOWN_HOSTS`, `FLUXER_SSH_HOST` et
-`FLUXER_SSH_PORT` (en tant que secrets et non variables de dépôt, afin qu'ils
-soient masqués dans les logs publics GitHub Actions). `FLUXER_KNOWN_HOSTS` est
-la ligne de clé publique de l'hôte vérifiée par un canal indépendant (format
-`[hôte]:port ssh-ed25519 …` pour un port non standard), pas une confiance
-aveugle au premier contact. Restreindre l'environnement à `main`. Dans les
-variables du dépôt, définir `FLUXER_DEPLOY_ENABLED=true` seulement une fois
-l'accès et le proxy validés.
+Pour suspendre les récupérations, utiliser `sudo systemctl disable --now
+fluxer-jedi-pull.timer`. Cela laisse finir une installation en cours. Désactiver
+la variable GitHub empêche seulement les prochaines promotions. Les anciens
+secrets SSH du workflow et la commande forcée ne sont plus nécessaires au
+nouveau mécanisme. Leur révocation est une opération distincte.
 
 Après le premier run, vérifier le digest réellement lancé, la santé
 conteneur, HTTPS et l'assistant d'installation. Le volume du projet Compose
