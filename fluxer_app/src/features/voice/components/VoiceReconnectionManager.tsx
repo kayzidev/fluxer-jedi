@@ -6,6 +6,7 @@ import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {modal} from '@app/features/ui/commands/ModalCommands';
 import {AudioPlaybackPermissionModal} from '@app/features/voice/components/modals/AudioPlaybackPermissionModal';
 import MediaEngine, {useMediaEngineVersion} from '@app/features/voice/engine/MediaEngineFacade';
+import {JediVoiceAutoRejoinManager} from '@app/features/voice/jedi/JediVoiceAutoRejoinManager';
 import {useAudioPlayback} from '@livekit/components-react';
 import type {Room} from 'livekit-client';
 import {observer} from 'mobx-react-lite';
@@ -80,6 +81,7 @@ export const VoiceReconnectionManager = observer(() => {
 	return (
 		<>
 			<AutoReconnectHandler data-flx="voice.voice-reconnection-manager.auto-reconnect-handler" />
+			<JediVoiceAutoRejoinManager data-flx="voice.voice-reconnection-manager.jedi-voice-auto-rejoin-manager" />
 			{room && <AudioPlaybackHandler room={room} data-flx="voice.voice-reconnection-manager.audio-playback-handler" />}
 		</>
 	);

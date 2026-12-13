@@ -156,6 +156,7 @@ import {VoiceEngineV2AppStatsHostAdapter} from '@app/features/voice/engine/v2/Vo
 import VoiceEngineV2AppSubscriptionAdapter from '@app/features/voice/engine/v2/VoiceEngineV2AppSubscriptionAdapter';
 import voiceEngineV2AppVoiceStateAdapter from '@app/features/voice/engine/v2/VoiceEngineV2AppVoiceStateAdapter';
 import type {DisplayScreenShareCaptureContext} from '@app/features/voice/engine/voice_screen_share_manager/shared';
+import {markVoiceLeftByUser} from '@app/features/voice/jedi/JediVoiceUserLeave';
 import ActiveScreenShareSource from '@app/features/voice/state/ActiveScreenShareSource';
 import CallMediaPrefs from '@app/features/voice/state/CallMediaPrefs';
 import {type ChannelE2EEStatus, computeChannelE2EEStatus} from '@app/features/voice/state/ChannelE2EEStatus';
@@ -369,6 +370,7 @@ class MediaEngineFacade extends Store {
 	private pendingServerDisconnectTimeout: NodeJS.Timeout | null = null;
 	private facadeSnapshot: MediaEngineFacadeSnapshot = createMediaEngineFacadeSnapshot();
 	private disconnectPromise: Promise<void> | null = null;
+	private silentRestoreChannelId: string | null = null;
 	private terminalUnloadVoiceDisconnectSent = false;
 	private voiceEngineV2EstablishedConnectionKey: string | null = null;
 	private lastVoiceConnectFailed = false;
@@ -1340,6 +1342,22 @@ class MediaEngineFacade extends Store {
 		sendVoiceStateConnect(guildId, channelId, initialViewerStreamKeys);
 	}
 
+	/** Fluxer Jedi: rejoin after an instance restart without moving the user's view. */
+	async restoreVoiceSessionSilently(
+		snapshot: VoiceSessionRestoreSnapshot,
+		options?: {
+			restoreVideo?: boolean;
+			restoreStream?: boolean;
+		},
+	): Promise<void> {
+		this.silentRestoreChannelId = snapshot.channelId;
+		try {
+			await this.restoreVoiceSession(snapshot, options);
+		} finally {
+			if (!voiceEngineV2AppConnectionHostAdapter.connecting) this.silentRestoreChannelId = null;
+		}
+	}
+
 	async restoreVoiceSession(
 		snapshot: VoiceSessionRestoreSnapshot,
 		options?: {
@@ -1407,6 +1425,8 @@ class MediaEngineFacade extends Store {
 	}
 
 	async disconnectFromVoiceChannel(reason: 'user' | 'error' | 'server' = 'user'): Promise<void> {
+		if (reason === 'user') markVoiceLeftByUser();
+		this.silentRestoreChannelId = null;
 		if (this.disconnectPromise) {
 			logger.debug('Voice teardown already in progress', {reason});
 			return this.disconnectPromise;
@@ -1677,7 +1697,9 @@ class MediaEngineFacade extends Store {
 					{
 						onConnected: async () => {
 							this.transitionFacadeState({type: 'connection.connected', guildId, channelId});
-							this.navigateToVoiceChannel(guildId, channelId);
+							const silent = this.silentRestoreChannelId === channelId;
+							this.silentRestoreChannelId = null;
+							if (!silent) this.navigateToVoiceChannel(guildId, channelId);
 							this.startTracking(room);
 							if (shouldPreserveLocalMedia) {
 								await this.restoreLocalMediaState(room);
