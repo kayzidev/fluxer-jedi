@@ -55,6 +55,8 @@ jobs:
           persist-credentials: false
       - run: |
           bash -n deploy/hostinger/deploy.sh
+          bash -n deploy/hostinger/pull.sh
+          bash deploy/hostinger/test-pull.sh
           bash -n deploy/hostinger/ssh-entrypoint.sh
           bash -n deploy/hostinger/plan-build.sh
           cp deploy/hostinger/fluxer.env.example deploy/hostinger/fluxer.env
@@ -313,42 +315,34 @@ jobs:
       vars.FLUXER_DEPLOY_ENABLED == 'true' &&
       github.event.inputs.skip_deploy != 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    # Un déploiement SSH en cours n'est jamais interrompu ; le suivant attend son tour.
+    timeout-minutes: 10
     concurrency:
       group: fluxer-jedi-deploy-production
       cancel-in-progress: false
     permissions:
-      packages: read
+      packages: write
       contents: read
     environment: fluxer-production
     steps:
-      - name: Deploy exact tested image over restricted SSH
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Promote the tested digest for the VPS to pull
         env:
-          PULL_TOKEN: ${{ github.token }}
-          DEPLOY_KEY: ${{ secrets.FLUXER_DEPLOY_KEY }}
-          KNOWN_HOSTS: ${{ secrets.FLUXER_KNOWN_HOSTS }}
           DIGEST: ${{ needs.image.outputs.digest }}
-          SSH_HOST: ${{ secrets.FLUXER_SSH_HOST }}
-          SSH_PORT: ${{ secrets.FLUXER_SSH_PORT }}
+          ARCH: ${{ needs.plan.outputs.arch }}
         run: |
           set -euo pipefail
-          if [[ -z "$SSH_HOST" || -z "$SSH_PORT" ]]; then
-            echo "Secrets FLUXER_SSH_HOST et FLUXER_SSH_PORT requis dans l'environnement fluxer-production." >&2
-            exit 1
-          fi
-          [[ -n "$DEPLOY_KEY" && -n "$KNOWN_HOSTS" && "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
-          [[ "$SSH_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ && "$SSH_PORT" =~ ^[1-9][0-9]{0,4}$ && "$SSH_PORT" -le 65535 ]]
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ && "$ARCH" =~ ^(amd64|arm64)$ ]]
           latest="$(git ls-remote --exit-code "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)"
           if [[ "$latest" != "$GITHUB_SHA" ]]; then
-            echo 'Un commit plus récent est sur main : déploiement ignoré.'
+            echo 'Un commit plus récent est sur main : publication ignorée.'
             exit 0
           fi
-          umask 077
-          ssh_dir="$(mktemp -d)"
-          trap 'rm -rf "$ssh_dir"' EXIT
-          printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key"
-          printf '%s\n' "$KNOWN_HOSTS" > "$ssh_dir/known_hosts"
-          printf '%s\n' "$GITHUB_ACTOR" "$PULL_TOKEN" | ssh -i "$ssh_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
-            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
-            -o ConnectTimeout=15 -p "$SSH_PORT" "fluxer-deploy@$SSH_HOST" "$DIGEST"
+          channel="$IMAGE:production-$ARCH"
+          docker buildx imagetools create --prefer-index=false --tag "$channel" "$IMAGE@$DIGEST"
+          actual="$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$channel")"
+          [[ "$actual" == "$DIGEST" ]]
+          echo "Image validée pour le VPS : $DIGEST. Activation asynchrone par le timer du VPS." >> "$GITHUB_STEP_SUMMARY"
