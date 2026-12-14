@@ -210,6 +210,9 @@ func (c Config) inputs() map[string]string {
 	return in
 }
 
+// Bundled reports whether fluxerd runs svc itself.
+func (c Config) Bundled(svc string) bool { return c.local(svc) }
+
 func (c Config) local(svc string) bool {
 	if c.VoiceOnly() {
 		return false

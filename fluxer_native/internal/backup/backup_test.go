@@ -325,3 +325,39 @@ func TestFilesystemModeBackup(t *testing.T) {
 		t.Fatalf("the restored data dir trips a mode guard: %v", err)
 	}
 }
+
+// Fluxer Jedi's pre-deploy backup keeps only the database, so it must not stop anything.
+func TestSkippingEveryVolumeLeavesServicesRunning(t *testing.T) {
+	ctx := context.Background()
+	base := t.TempDir()
+	l := spec.Layout{Data: filepath.Join(base, "data"), Runtime: filepath.Join(base, "run")}
+	envFile := filepath.Join(base, "fluxer.env")
+	writeFile(t, envFile, "FLUXER_DOMAIN=chat.example.com\n")
+	writeFile(t, filepath.Join(l.SeaweedFSDir(), "volume", "1.dat"), "weed data")
+	writeFile(t, filepath.Join(l.ValkeyDir(), "appendonly.aof"), "valkey data")
+	writeFile(t, filepath.Join(l.NATSDir(), "jetstream", "x"), "nats data")
+	writeFile(t, filepath.Join(edgeCADir(l), "root.crt"), "ca")
+	tg := Target{Layout: l, Env: spec.Env{
+		"FLUXER_DOMAIN":       "chat.example.com",
+		"FLUXER_POSTGRES_URL": "postgres://db.example/fluxer",
+	}}
+	sup := &fakeSupervisor{ps: []spec.PsEntry{
+		{Name: spec.Gateway, State: spec.StateRunning},
+		{Name: spec.API, State: spec.StateRunning},
+		{Name: spec.Valkey, State: spec.StateRunning},
+	}}
+	path, err := Create(ctx, tg, sup, CreateOptions{EnvFile: envFile, Skip: []string{PartUploads, PartSearch, PartValkey, PartNATS, PartCertificates}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sup.calls) != 0 {
+		t.Fatalf("supervisor calls %v, want none", sup.calls)
+	}
+	m, err := Verify(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(m.Volumes) != 0 {
+		t.Fatalf("volumes %v, want none", m.Volumes)
+	}
+}

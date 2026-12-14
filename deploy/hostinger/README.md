@@ -97,7 +97,38 @@ nouveau mécanisme. Leur révocation est une opération distincte.
 
 Après le premier run, vérifier le digest réellement lancé, la santé
 conteneur, HTTPS et l'assistant d'installation. Le volume du projet Compose
-est conservé, et une sauvegarde locale est prise avant chaque remplacement.
+est conservé, et une sauvegarde de la base est prise à chaud avant chaque
+remplacement. Elle n'arrête aucun service : les fichiers, l'index de recherche
+et les autres données restent dans le volume, repris tel quel par le nouveau
+conteneur. Pour une sauvegarde complète, lancer `fluxerd backup` à part, en
+heure creuse : elle affiche la page de maintenance le temps de copier les
+volumes.
+
+## Mises à jour sans couper les appels
+
+Une mise à jour redémarre tout le conteneur, LiveKit compris. Avant de
+redémarrer, `fluxer-jedi-deploy` demande donc au conteneur en place combien de
+personnes sont en appel (`fluxerd voice-active`). S'il y en a, il s'arrête avec
+le code 75 sans rien changer, et le minuteur réessaie deux minutes plus tard.
+La mise à jour s'installe ainsi dans les deux minutes qui suivent la fin du
+dernier appel. Le contrôle est refait juste avant le redémarrage. Si le
+comptage échoue (LiveKit arrêté, ancienne image sans la commande), la mise à
+jour est lancée quand même. Pour forcer une installation manuelle pendant un
+appel : `printf '%s\n' "$digest" | sudo /usr/local/sbin/fluxer-jedi-deploy --force`.
+
+Le reste de la coupure dure une vingtaine de secondes. Les clients se
+reconnectent seuls, et ceux qui étaient en vocal rejoignent leur salon.
+
+Les scripts installés sur le VPS ne suivent pas Git. Après la fusion d'un
+changement de `deploy.sh` ou `pull.sh`, attendre que la nouvelle image soit en
+place, puis les réinstaller :
+
+```bash
+sudo install -o root -g root -m 0755 deploy.sh /usr/local/sbin/fluxer-jedi-deploy
+sudo install -o root -g root -m 0755 pull.sh /usr/local/sbin/fluxer-jedi-pull
+sudo /usr/local/sbin/fluxer-jedi-pull --check
+sudo docker exec fluxer-jedi-fluxer-1 fluxerd voice-active
+```
 Ces sauvegardes peuvent contenir des secrets, les garder protégées. Le script
 refuse de déployer sous 10 Go libres. Après un déploiement réussi, il garde les
 2 dernières sauvegardes (3 au plus après des échecs) et les images de la version

@@ -75,6 +75,7 @@ commands:
   print-env <svc>              print the environment one service gets
   dial control|operator|api    connect standard input and output to a control socket or the API
   print-env --catalog [--json] print every setting fluxerd reads
+  voice-active                 print how many people are in a call on the bundled LiveKit
   voice-config --endpoint wss://host [--id id] [--region r] [--tcp-port n] [--udp-port n] [--ip a] [--lat n --long n] [--soft-limit n]
                                register a voice server and print its LiveKit config
 `
@@ -107,6 +108,7 @@ func dispatch(args []string) int {
 		"postgres-upgrade": cmdPostgresUpgrade,
 		"version":          cmdVersion,
 		"users":            cmdUsers,
+		"voice-active":     cmdVoiceActive,
 	}
 	name, rest := args[0], args[1:]
 	if _, known := commands[name]; known || name == "run" {

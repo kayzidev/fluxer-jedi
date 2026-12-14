@@ -40,13 +40,18 @@ git() {
   printf '%s\trefs/heads/main\n' "$revision"
 }
 install_digest() {
+  if [[ $scenario == in_call ]]; then return 75; fi
+  if [[ $scenario == broken ]]; then return 1; fi
   printf '%s\n' "$1" >> installed
 }
 echo "$live" > current-image
 for scenario in missing unchanged stale changed; do
   pull_approved
 done
-for scenario in invalid outage drift unsigned; do
+scenario=in_call
+pull_approved
+[[ ! -e installed ]]
+for scenario in invalid outage drift unsigned broken; do
   # Keep errexit enabled in the child, including failures inside command substitutions.
   set +e
   ( set -e; pull_approved ) 2>/dev/null
