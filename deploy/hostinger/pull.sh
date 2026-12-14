@@ -54,7 +54,11 @@ pull_approved() {
   # The deployment script takes its own lock, checks free space, backs up and waits for health.
   latest=$(promotion)
   [[ "$latest" == "$digest" ]] || return 0
-  install_digest "$digest"
+  # 75 : appel en cours, le déploiement s'est reporté de lui-même. Le minuteur réessaie.
+  local status=0
+  install_digest "$digest" || status=$?
+  (( status == 75 )) && return 0
+  return "$status"
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
