@@ -47,7 +47,7 @@ func Participants(ctx context.Context, client *http.Client, baseURL, apiKey, api
 		return 0, err
 	}
 	if res.StatusCode != http.StatusOK {
-		return 0, fmt.Errorf("LiveKit answered %s", res.Status)
+		return 0, fmt.Errorf("LiveKit refused the room list with %s", res.Status)
 	}
 	return countParticipants(body)
 }
